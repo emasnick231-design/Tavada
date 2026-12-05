@@ -47,6 +47,8 @@ class _ResetPasswordView extends StatelessWidget {
     return BlocConsumer<ResetPasswordCubit, ResetPasswordState>(
       listenWhen: (a, b) => a.status != b.status && b.status.isSuccess,
       listener: (context, state) {
+        // The token is spent: nothing of this reset may be reused.
+        AuthFlowMemory.clear();
         AppToast.show(
           context,
           l10n.authPasswordUpdated,

@@ -118,7 +118,10 @@ class _RestaurantListPageState extends State<RestaurantListPage> {
             showCuisine: false,
             showDeliveryFee: false,
             enableHero: !loading,
-            onTap: () => context.push(AppRoutes.restaurant(restaurant.id)),
+            onTap: () => context.push(
+              AppRoutes.restaurant(restaurant.id),
+              extra: restaurant,
+            ),
           ).entrance(index: i);
         },
       ),

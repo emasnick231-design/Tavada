@@ -23,6 +23,7 @@ class RestaurantCard extends StatelessWidget {
     this.showCuisine = true,
     this.showDeliveryFee = true,
     this.enableHero = true,
+    this.heroTag,
   });
 
   final Restaurant restaurant;
@@ -36,6 +37,10 @@ class RestaurantCard extends StatelessWidget {
   /// Figma list/results cards show only "★ rating · distance".
   final bool showDeliveryFee;
   final bool enableHero;
+
+  /// Overrides the cover's hero tag — scope it (e.g. per rail) when the same
+  /// restaurant can be on screen twice, and hand it to the restaurant page.
+  final Object? heroTag;
 
   /// Fake data with realistic lengths for skeleton loading.
   static Restaurant placeholderRestaurant([int seed = 0]) => Restaurant(
@@ -89,7 +94,7 @@ class RestaurantCard extends StatelessWidget {
                       width: width,
                       height: imageHeight,
                       borderRadius: AppRadii.lgAll,
-                      heroTag: enableHero ? r.coverHeroTag : null,
+                      heroTag: enableHero ? heroTag ?? r.coverHeroTag : null,
                     ),
                   ),
                   if (r.promoLabel != null)

@@ -22,7 +22,18 @@ class MockApiInterceptor extends Interceptor {
       return;
     }
 
-    final result = await _server.handle(MockRequest.fromOptions(options));
+    final MockResponse result;
+    try {
+      result = await _server.handle(MockRequest.fromOptions(options));
+    } on Object catch (e, s) {
+      // Dio ignores the Future of an async onRequest: an uncaught error here
+      // would leave the request pending forever.
+      handler.reject(
+        DioException(requestOptions: options, error: e, stackTrace: s),
+        true,
+      );
+      return;
+    }
 
     if (options.cancelToken?.isCancelled ?? false) {
       handler.reject(

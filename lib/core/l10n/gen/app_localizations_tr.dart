@@ -39,6 +39,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get commonRetry => 'Tekrar dene';
 
   @override
+  String get commonLoading => 'Yükleniyor';
+
+  @override
   String get commonClose => 'Kapat';
 
   @override
@@ -236,6 +239,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backOnlineBanner => 'Tekrar çevrimiçi';
 
   @override
+  String get offlineBannerTitle => 'Çevrimdışısınız';
+
+  @override
+  String get offlineBannerMessage => 'Otomatik olarak yeniden bağlanacağız';
+
+  @override
+  String get backOnlineBannerMessage => 'Bağlantınız yeniden kuruldu';
+
+  @override
   String get emptyGenericTitle => 'Henüz burada bir şey yok';
 
   @override
@@ -427,6 +439,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get authErrorEmailTaken =>
       'Bu e-postayla bir hesap zaten var. Giriş yapmak ister misin?';
+
+  @override
+  String get authErrorPhoneTaken =>
+      'Bu numara başka bir hesaba bağlı. Giriş yapmak ister misin?';
 
   @override
   String get authErrorInvalidEmail => 'Geçerli bir e-posta adresi gir';
@@ -770,6 +786,21 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String checkoutTotalChanged(String previous, String total) {
+    return 'Toplamınız $previous tutarından $total tutarına değişti. Ödeme alınmadı: kontrol edip Ödeme yap\'a dokunun.';
+  }
+
+  @override
+  String checkoutClosedBannerNow(String store) {
+    return '$store şu anda kapalı.';
+  }
+
+  @override
+  String checkoutClosedShortNow(String store) {
+    return '$store kapalı';
+  }
+
+  @override
   String get homeNow => 'Şimdi';
 
   @override
@@ -923,6 +954,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get locationFallbackToast =>
       'Konumunu alamadık, bu yüzden seni Londra\'dan başlattık.';
+
+  @override
+  String get locationUnavailableToast =>
+      'Konumunu alamadık. Adresini belirlemek için haritayı kaydır.';
 
   @override
   String locationDeliveringTo(String address) {
@@ -1603,6 +1638,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dishNoteTitle => 'Özel istekler';
+
+  @override
+  String get restaurantClosedNow => 'Kapalı';
 
   @override
   String get searchHint => 'Afrika yemekleri ve restoranları ara';

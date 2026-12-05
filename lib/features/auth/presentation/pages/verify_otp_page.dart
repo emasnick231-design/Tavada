@@ -79,16 +79,12 @@ class _VerifyOtpViewState extends State<_VerifyOtpView> {
     }
     final token = state.resetToken;
     if (token != null) {
-      unawaited(
-        context.push(
-          AppRoutes.resetPassword,
-          extra: ResetPasswordArgs(
-            email: widget.args.destination,
-            resetToken: token,
-            flow: widget.args.flow,
-          ),
-        ),
+      final reset = ResetPasswordArgs(
+        email: widget.args.destination,
+        resetToken: token,
+        flow: widget.args.flow,
       );
+      unawaited(context.push(reset.location, extra: reset));
     }
   }
 

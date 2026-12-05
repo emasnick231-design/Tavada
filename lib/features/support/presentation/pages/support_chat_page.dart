@@ -11,6 +11,7 @@ import 'package:tavada_eats/core/l10n/l10n.dart';
 import 'package:tavada_eats/core/session/session_cubit.dart';
 import 'package:tavada_eats/core/theme/theme.dart';
 import 'package:tavada_eats/core/utils/formatters.dart';
+import 'package:tavada_eats/features/profile/presentation/bloc/account_bloc.dart';
 import 'package:tavada_eats/features/support/domain/entities/chat.dart';
 import 'package:tavada_eats/features/support/presentation/bloc/support_chat_cubit.dart';
 import 'package:tavada_eats/gen/assets.gen.dart';
@@ -25,7 +26,12 @@ class SupportChatPage extends StatelessWidget {
     final name = context.read<SessionCubit>().state.user?.firstName;
     return BlocProvider(
       create: (_) {
-        final cubit = SupportChatCubit(sl(), customerName: name);
+        final cubit = SupportChatCubit(
+          sl(),
+          customerName: name,
+          // Agents can refund to the wallet: keep the balance current.
+          onAgentReplied: () => sl<AccountBloc>().add(const AccountRefreshed()),
+        );
         unawaited(cubit.load());
         return cubit;
       },
@@ -114,9 +120,9 @@ class _ChatViewState extends State<_ChatView> {
                       failure: state.failure,
                       onRetry: context.read<SupportChatCubit>().load,
                     ),
-                  // First load: a spinner, not "no messages yet".
+                  // First load: a loader, not "no messages yet".
                   _ when messages.isEmpty && state.status.isBusy =>
-                    const Center(child: CircularProgressIndicator()),
+                    const AppLoadingView(),
                   // Figma places the empty state in the upper half.
                   _ when messages.isEmpty && !state.agentTyping => Align(
                     alignment: const Alignment(0, -0.35),
@@ -402,17 +408,18 @@ class _AgentTyping extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.sm,
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.md,
                   ),
+                  // Same silhouette as the agent's message bubbles.
                   decoration: BoxDecoration(
                     color: colors.surfaceMuted,
-                    borderRadius: AppRadii.lgAll,
+                    borderRadius: AppRadii.xxxlAll,
                   ),
                   child: BouncingDots(
                     color: colors.textTertiary,
-                    dotSize: 5,
-                    spacing: 3,
+                    dotSize: 6,
+                    spacing: 4,
                   ),
                 ),
               ],

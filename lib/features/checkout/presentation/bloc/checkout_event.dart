@@ -63,10 +63,18 @@ final class CheckoutQuoteRetried extends CheckoutEvent {
 /// The session changed from guest to a signed-in user. [submit] resumes the
 /// payment the guest started.
 final class CheckoutAccountChanged extends CheckoutEvent {
-  const CheckoutAccountChanged({required this.submit, this.address});
+  const CheckoutAccountChanged({
+    required this.submit,
+    this.address,
+    this.agreedTotal,
+  });
 
   final bool submit;
   final DeliveryAddress? address;
+
+  /// The total shown when the guest tapped "Make payment". If the signed-in
+  /// price differs, nothing is charged until the customer confirms it.
+  final Money? agreedTotal;
 }
 
 /// Internal: re-price the basket (debounced so stepper taps don't spam).

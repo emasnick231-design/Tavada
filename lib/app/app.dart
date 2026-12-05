@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,11 +9,15 @@ import 'package:tavada_eats/app/router/app_router.dart';
 import 'package:tavada_eats/core/di/injection.dart';
 import 'package:tavada_eats/core/l10n/l10n.dart';
 import 'package:tavada_eats/core/session/session_cubit.dart';
+import 'package:tavada_eats/core/session/user_data_vault.dart';
 import 'package:tavada_eats/core/settings/settings_cubit.dart';
+import 'package:tavada_eats/core/storage/local_storage.dart';
 import 'package:tavada_eats/core/theme/theme.dart';
 import 'package:tavada_eats/core/utils/haptics.dart';
+import 'package:tavada_eats/features/auth/presentation/flow/auth_flow.dart';
 import 'package:tavada_eats/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:tavada_eats/features/profile/presentation/bloc/account_bloc.dart';
+import 'package:tavada_eats/features/search/presentation/bloc/search_cubit.dart';
 import 'package:tavada_eats/shared/widgets/feedback/offline_banner.dart';
 
 /// Root widget: app-scoped blocs, theme, localization and router.
@@ -77,12 +83,39 @@ class TavadaApp extends StatelessWidget {
 
   static String? _previousUserId;
 
-  /// Signing out (or switching account) drops the previous customer's
-  /// basket and cached wallet; a guest who signs in keeps their basket.
+  /// Signing out (or switching account) removes everything about the
+  /// previous customer from the app: basket, cached wallet, recent searches
+  /// (and, in [SessionCubit], the delivery address). Their basket and
+  /// searches are put away in the [UserDataVault] and come back when they
+  /// sign in again; a guest who signs in keeps theirs too. Half-finished
+  /// auth flows never carry over.
   static void _onUserChanged(BuildContext context, SessionState session) {
     sl<AccountBloc>().add(const AccountReset());
-    if (_previousUserId != null) {
-      context.read<CartBloc>().add(const CartCleared());
+    AuthFlowMemory.clear();
+    final vault = sl<UserDataVault>();
+    final storage = sl<LocalStorage>();
+    final cart = context.read<CartBloc>();
+    var recent = storage.getStringList(StorageKeys.recentSearches);
+
+    final previous = _previousUserId;
+    if (previous != null) {
+      unawaited(vault.saveBasket(previous, cart.state.toJson()));
+      unawaited(vault.saveRecentSearches(previous, recent));
+      cart.add(const CartCleared());
+      recent = const [];
     }
+
+    final next = session.user?.id;
+    if (next != null) {
+      final basket = vault.basket(next);
+      if (basket != null) cart.add(CartRestored(basket));
+      recent = {...recent, ...vault.recentSearches(next)}.take(8).toList();
+    }
+
+    unawaited(
+      recent.isEmpty
+          ? SearchCubit.clearStoredRecent(storage)
+          : storage.setStringList(StorageKeys.recentSearches, recent),
+    );
   }
 }

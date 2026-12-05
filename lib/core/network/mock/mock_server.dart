@@ -37,7 +37,16 @@ class MockServer {
     }
 
     for (final route in _routes) {
-      final params = route.match(request.method, request.path);
+      final Map<String, String>? params;
+      try {
+        params = route.match(request.method, request.path);
+      } on FormatException {
+        // Matching decodes path segments, which throws on malformed percent
+        // escapes (e.g. a mangled deep-link id): that's a 404, not a hang.
+        return MockResponse.notFound(
+          'No mock route for ${request.method} ${request.path}',
+        );
+      }
       if (params == null) continue;
       try {
         return await route.handler(request.copyWith(pathParams: params));

@@ -66,7 +66,6 @@ class QuantityStepper extends StatelessWidget {
 
     return Container(
       height: AppSizes.buttonSm,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
         color: colors.surfaceMuted,
         borderRadius: AppRadii.pillAll,
@@ -79,7 +78,13 @@ class QuantityStepper extends StatelessWidget {
             enabled: _canDecrement,
             onTap: () => onChanged(value - 1),
           ),
-          SizedBox(width: 30, child: Center(child: count)),
+          // The buttons carry 6pt of tappable padding on this side.
+          SizedBox(
+            width: 24,
+            child: Center(
+              child: FittedBox(fit: BoxFit.scaleDown, child: count),
+            ),
+          ),
           _SmallButton(
             symbol: '+',
             enabled: _canIncrement,
@@ -91,20 +96,44 @@ class QuantityStepper extends StatelessWidget {
   }
 }
 
-class _RollingCount extends StatelessWidget {
+/// Digits roll up when the count grows and down when it shrinks.
+class _RollingCount extends StatefulWidget {
   const _RollingCount({required this.value, required this.style});
 
   final int value;
   final TextStyle style;
 
   @override
+  State<_RollingCount> createState() => _RollingCountState();
+}
+
+class _RollingCountState extends State<_RollingCount> {
+  bool _increasing = true;
+
+  @override
+  void didUpdateWidget(_RollingCount oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.value != oldWidget.value) {
+      _increasing = widget.value > oldWidget.value;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final value = widget.value;
     return AnimatedSwitcher(
-      duration: AppDurations.normal,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppDurations.normal,
+      switchInCurve: AppCurves.emphasized,
+      switchOutCurve: AppCurves.emphasized,
       transitionBuilder: (child, animation) {
         final incoming = child.key == ValueKey(value);
+        // New digits come from below when counting up, from above when
+        // counting down; old ones leave the opposite way.
+        final from = (incoming ? 0.7 : -0.7) * (_increasing ? 1 : -1);
         final offset = Tween<Offset>(
-          begin: Offset(0, incoming ? 0.6 : -0.6),
+          begin: Offset(0, from),
           end: Offset.zero,
         ).animate(animation);
         return ClipRect(
@@ -114,7 +143,7 @@ class _RollingCount extends StatelessWidget {
           ),
         );
       },
-      child: Text('$value', key: ValueKey(value), style: style),
+      child: Text('$value', key: ValueKey(value), style: widget.style),
     );
   }
 }
@@ -133,23 +162,28 @@ class _SmallButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    // The pill's side padding belongs to the button, so the whole 36pt-high
+    // end of the pill is tappable while the white dot stays 24pt.
     return PressableScale(
       onTap: enabled ? onTap : null,
       scale: 0.85,
-      child: Container(
-        width: 24,
-        height: 24,
-        decoration: BoxDecoration(
-          color: colors.surface,
-          shape: BoxShape.circle,
-          boxShadow: AppShadows.xs,
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          symbol,
-          style: AppTypography.labelLarge.copyWith(
-            color: enabled ? colors.textPrimary : colors.textDisabled,
-            height: 1,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        child: Container(
+          width: 24,
+          height: 24,
+          decoration: BoxDecoration(
+            color: colors.surface,
+            shape: BoxShape.circle,
+            boxShadow: AppShadows.xs,
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            symbol,
+            style: AppTypography.labelLarge.copyWith(
+              color: enabled ? colors.textPrimary : colors.textDisabled,
+              height: 1,
+            ),
           ),
         ),
       ),

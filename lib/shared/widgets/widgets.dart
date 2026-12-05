@@ -13,6 +13,8 @@ export 'display/misc_display.dart';
 export 'display/rating.dart';
 export 'display/segmented_tabs.dart';
 export 'feedback/app_dialog.dart';
+export 'feedback/app_loader.dart';
+export 'feedback/app_refresh_indicator.dart';
 export 'feedback/app_skeleton.dart';
 export 'feedback/app_toast.dart';
 export 'feedback/async_view.dart';

@@ -56,7 +56,7 @@ class _OrderTrackingView extends StatelessWidget {
                     failure: state.failure,
                     onRetry: context.read<OrderCubit>().load,
                   )
-                : const Center(child: CircularProgressIndicator()),
+                : const AppLoadingView(),
           );
         }
         final delivered = order.status == OrderStatus.delivered;
@@ -353,7 +353,8 @@ class _Arrived extends StatelessWidget {
                 value: order.rating ?? 0,
                 onChanged: (v) async {
                   final failure = await cubit.rate(v);
-                  if (!context.mounted) return;
+                  // A newer tap is still saving: it will report instead.
+                  if (!context.mounted || cubit.state.isRating) return;
                   AppToast.show(
                     context,
                     failure == null

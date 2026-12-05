@@ -64,11 +64,16 @@ abstract final class SupportAgentScript {
     return _Intent.fallback;
   }
 
+  /// [alreadyRefunded]: this conversation already credited the wallet, so
+  /// no second refund is promised. [orderArrivesIn]: time left on the
+  /// customer's order on its way (`null` when none is).
   static AgentReply reply({
     required String pendingText,
     required bool hasPhoto,
     required String lang,
     String? customerName,
+    bool alreadyRefunded = false,
+    Duration? orderArrivesIn,
   }) {
     final tr = lang == 'tr';
     final name = (customerName?.isEmpty ?? true) ? null : customerName;
@@ -76,7 +81,37 @@ abstract final class SupportAgentScript {
     final en = name == null ? '' : ', $name';
     final trPrefix = name == null ? '' : '$name, ';
 
-    return switch (_detect(pendingText, hasPhoto: hasPhoto)) {
+    final reply = _scripted(
+      _detect(pendingText, hasPhoto: hasPhoto),
+      tr: tr,
+      name: name,
+      en: en,
+      trPrefix: trPrefix,
+      orderArrivesIn: orderArrivesIn,
+    );
+    if (reply.walletCredit > 0 && alreadyRefunded) {
+      return AgentReply(
+        tr
+            ? 'Bu konuşmada cüzdanınıza zaten iade ekledim; bir sonraki '
+                  'siparişinizde kullanabilirsiniz. Başka bir konuda yardımcı '
+                  'olabilir miyim?'
+            : 'I’ve already added a refund to your wallet in this chat — '
+                  'it’s ready for your next order. Is there anything else I '
+                  'can help with?',
+      );
+    }
+    return reply;
+  }
+
+  static AgentReply _scripted(
+    _Intent intent, {
+    required bool tr,
+    required String? name,
+    required String en,
+    required String trPrefix,
+    required Duration? orderArrivesIn,
+  }) {
+    return switch (intent) {
       _Intent.photo => AgentReply(
         tr
             ? '${trPrefix}fotoğraf için teşekkürler — bu kesinlikle olmaması '
@@ -111,15 +146,7 @@ abstract final class SupportAgentScript {
                   'condition. Could you share a photo with the + button so I '
                   'can sort this out quickly?',
       ),
-      _Intent.late => AgentReply(
-        tr
-            ? 'Hemen kontrol ediyorum… Kuryeniz yolda ve yaklaşık 10 dakika '
-                  'içinde yanınızda olacak. Sepet sekmesinden canlı takip '
-                  'edebilirsiniz.'
-            : 'Let me check… Your rider is on the way and should be with you '
-                  'in about 10 minutes. You can follow them live from the '
-                  'Basket tab.',
-      ),
+      _Intent.late => AgentReply(_arrivalText(orderArrivesIn, tr: tr)),
       _Intent.cancel => AgentReply(
         tr
             ? 'Yardımcı olabilirim. Restoran hazırlamaya başlamadıysa '
@@ -150,6 +177,35 @@ abstract final class SupportAgentScript {
                   'away?',
       ),
     };
+  }
+
+  static String _arrivalText(Duration? left, {required bool tr}) {
+    if (left == null) {
+      return tr
+          ? 'Hemen kontrol ediyorum… Şu anda yolda olan bir siparişiniz '
+                'görünmüyor. Teslim edilen bir siparişte sorun varsa ne '
+                'olduğunu yazın, hemen çözelim.'
+          : 'Let me check… I can’t see an order on its way right now. If '
+                'something went wrong with a delivered order, tell me what '
+                'happened and I’ll sort it out.';
+    }
+    final minutes = (left.inSeconds / 60).ceil();
+    if (minutes <= 1) {
+      return tr
+          ? 'Hemen kontrol ediyorum… Kuryeniz neredeyse geldi, bir dakika '
+                'içinde yanınızda olacak. Sepet sekmesinden canlı takip '
+                'edebilirsiniz.'
+          : 'Let me check… Your rider is almost there and should be with you '
+                'in under a minute. You can follow them live from the Basket '
+                'tab.';
+    }
+    return tr
+        ? 'Hemen kontrol ediyorum… Kuryeniz yolda ve yaklaşık $minutes dakika '
+              'içinde yanınızda olacak. Sepet sekmesinden canlı takip '
+              'edebilirsiniz.'
+        : 'Let me check… Your rider is on the way and should be with you in '
+              'about $minutes minutes. You can follow them live from the '
+              'Basket tab.';
   }
 
   /// System line shown when the agent picks up the chat.

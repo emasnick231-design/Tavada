@@ -121,11 +121,13 @@ class AppBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Screens that slide up (full-screen dialogs) close rather than go back.
+    final route = ModalRoute.of(context);
+    final close =
+        useCloseIcon || (route is PageRoute && route.fullscreenDialog);
     return AppIconButton(
       // Figma close button: plain bold "×" in the white circle.
-      icon: useCloseIcon
-          ? Assets.icons.closeBold
-          : Assets.icons.arrowLeftLinear,
+      icon: close ? Assets.icons.closeBold : Assets.icons.arrowLeftLinear,
       variant: variant,
       tooltip: context.l10n.commonBack,
       onPressed:

@@ -6,6 +6,9 @@ abstract interface class AuthRepository {
   /// Succeeds when no account uses [email] yet.
   FutureResult<Unit> checkEmailAvailable(String email);
 
+  /// Succeeds when no account uses [phone] (E.164) yet.
+  FutureResult<Unit> checkPhoneAvailable(String phone);
+
   FutureResult<OtpDispatch> sendOtp({
     required String destination,
     required OtpPurpose purpose,

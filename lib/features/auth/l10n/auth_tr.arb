@@ -42,6 +42,7 @@
   "authErrorPhoneNotFound": "Bu numaraya ait bir hesap bulamadık. Kaydolmak ister misin?",
   "authErrorInvalidCode": "Kod hatalı. Kontrol edip tekrar dene.",
   "authErrorEmailTaken": "Bu e-postayla bir hesap zaten var. Giriş yapmak ister misin?",
+  "authErrorPhoneTaken": "Bu numara başka bir hesaba bağlı. Giriş yapmak ister misin?",
   "authErrorInvalidEmail": "Geçerli bir e-posta adresi gir",
   "authSelectCountry": "Ülke seç",
   "authSearchCountry": "Ülke ara",

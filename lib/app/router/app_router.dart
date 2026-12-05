@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tavada_eats/app/router/app_routes.dart';
+import 'package:tavada_eats/app/router/app_transitions.dart';
 import 'package:tavada_eats/app/view/app_shell.dart';
 import 'package:tavada_eats/core/error/failure.dart';
 import 'package:tavada_eats/core/l10n/l10n.dart';
@@ -54,7 +55,10 @@ class AppRouter {
       ...authRoutes,
       ...locationRoutes,
       StatefulShellRoute(
-        builder: (context, state, shell) => AppShell(navigationShell: shell),
+        // The tab shell fades/zooms in after launch and onboarding, and is
+        // what glides aside when a screen is pushed over it.
+        pageBuilder: (context, state, shell) =>
+            AppTransitions.root(state, AppShell(navigationShell: shell)),
         navigatorContainerBuilder: (context, shell, children) =>
             AnimatedBranchContainer(
               currentIndex: shell.currentIndex,
@@ -87,17 +91,31 @@ class AppRouter {
     final session = _session.state;
     if (location == AppRoutes.splash) return null;
 
+    // Detours through welcome / location keep the original target (a
+    // cold-start deep link) in `from`, so onboarding can end there.
     if (!session.hasCompletedWelcome) {
       return AppRoutes.isOnboardingLocation(location)
           ? null
-          : AppRoutes.welcome;
+          : AppRoutes.withReturnTo(AppRoutes.welcome, state.uri);
     }
     if (session.needsAddress &&
         !location.startsWith(AppRoutes.locationIntro) &&
         !location.startsWith('/auth')) {
-      return AppRoutes.locationIntro;
+      return AppRoutes.withReturnTo(
+        AppRoutes.locationIntro,
+        location == AppRoutes.welcome
+            ? Uri.tryParse(
+                    state.uri.queryParameters[AppRoutes.fromParam] ?? '',
+                  ) ??
+                  Uri()
+            : state.uri,
+      );
     }
-    if (location == AppRoutes.welcome) return AppRoutes.home;
+    if (location == AppRoutes.welcome) {
+      return AppRoutes.afterOnboarding(
+        state.uri.queryParameters[AppRoutes.fromParam],
+      );
+    }
     // Account screens and orders belong to a signed-in customer: send
     // guests (deep links, stale back stacks) to log in and come back.
     if (session.isGuest && _needsAccount(location)) {

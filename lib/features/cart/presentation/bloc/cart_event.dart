@@ -49,3 +49,11 @@ final class CartStoreCleared extends CartEvent {
 final class CartCleared extends CartEvent {
   const CartCleared();
 }
+
+/// Puts back a customer's saved basket when they sign in again.
+final class CartRestored extends CartEvent {
+  const CartRestored(this.json);
+
+  /// A basket saved with [CartState.toJson].
+  final Map<String, dynamic> json;
+}

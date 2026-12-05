@@ -190,4 +190,34 @@ void main() {
     final result = await repo.getRestaurant('nope');
     expect(result.isLeft(), isTrue);
   });
+
+  // Review 4 #1: every store showed the same 105-review histogram, divided
+  // by its own review count (bars near-empty or over 100%).
+  test('each store has a histogram matching its rating and count', () async {
+    final repo = await buildRepository();
+    for (final id in ['nandos-peckham', 'wraps-and-co']) {
+      final summary = (await repo.getReviews(id)).requireValue.summary;
+      final counts = summary.distribution.values;
+      expect(counts.fold(0, (a, b) => a + b), summary.total, reason: id);
+      final mean =
+          summary.distribution.entries.fold<double>(
+            0,
+            (sum, e) => sum + int.parse(e.key) * e.value,
+          ) /
+          summary.total;
+      expect(mean, closeTo(summary.average, 0.1), reason: id);
+      final shares = [for (var s = 1; s <= 5; s++) summary.share(s)];
+      expect(shares.fold<double>(0, (a, b) => a + b), closeTo(1, 1e-9));
+    }
+  });
+
+  test('banner lists open with their section title', () async {
+    final feed = (await (await buildRepository()).getHomeFeed()).requireValue;
+    for (final banner in feed.banners) {
+      final link = Uri.parse(banner.deepLink ?? '');
+      if (link.path == '/restaurants') {
+        expect(link.queryParameters['title'], isNotEmpty, reason: banner.id);
+      }
+    }
+  });
 }

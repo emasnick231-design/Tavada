@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tavada_eats/core/extensions/context_x.dart';
 import 'package:tavada_eats/core/l10n/l10n.dart';
 import 'package:tavada_eats/core/theme/theme.dart';
+import 'package:tavada_eats/shared/widgets/animations/entrance.dart';
 import 'package:tavada_eats/shared/widgets/buttons/app_button.dart';
 
 /// Shows [builder] as a centered card over a blurred backdrop with a
@@ -45,8 +46,21 @@ Future<T?> showAppDialog<T>({
           FadeTransition(
             opacity: curved,
             child: ScaleTransition(
-              scale: Tween<double>(begin: 0.9, end: 1).animate(curved),
-              child: child,
+              // A touch of overshoot on the way in; a straight fade out.
+              scale: Tween<double>(begin: 0.9, end: 1).animate(
+                CurvedAnimation(
+                  parent: animation,
+                  curve: AppCurves.spring,
+                  reverseCurve: Curves.easeIn,
+                ),
+              ),
+              child: SlideTransition(
+                position: Tween(
+                  begin: const Offset(0, 0.03),
+                  end: Offset.zero,
+                ).animate(curved),
+                child: child,
+              ),
             ),
           ),
         ],
@@ -116,6 +130,8 @@ class AppDialog extends StatelessWidget {
           color: colors.surface,
           borderRadius: AppRadii.xxxlAll,
           clipBehavior: Clip.antiAlias,
+          elevation: 24,
+          shadowColor: AppShadows.ink.withValues(alpha: 0.35),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 400),
             child: Padding(
@@ -124,7 +140,7 @@ class AppDialog extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (icon != null) ...[
-                    icon!,
+                    icon!.popIn(delay: AppDurations.fast),
                     const SizedBox(height: AppSpacing.lg),
                   ],
                   Text(

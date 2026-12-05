@@ -41,14 +41,18 @@ class HomeCubit extends Cubit<HomeState> {
 
   final CatalogRepository _repository;
   int _resultsRequest = 0;
+  int _loadRequest = 0;
 
+  /// Reloads the feed (refresh, new address or language). Only the newest
+  /// call applies its result, so a slow older feed can't win.
   Future<void> load() async {
+    final request = ++_loadRequest;
     emit(state.copyWith(status: ViewStatus.loading, failure: null));
     final (feed, options) = await (
       _repository.getHomeFeed(),
       _repository.getFilters(),
     ).wait;
-    if (isClosed) return;
+    if (isClosed || request != _loadRequest) return;
     emit(
       feed.fold(
         (f) => state.copyWith(status: ViewStatus.failure, failure: f),

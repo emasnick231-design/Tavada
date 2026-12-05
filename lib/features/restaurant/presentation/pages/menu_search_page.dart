@@ -94,6 +94,17 @@ class _MenuSearchViewState extends State<_MenuSearchView> {
               child: BlocBuilder<RestaurantCubit, RestaurantState>(
                 builder: (context, state) {
                   final restaurant = state.restaurant;
+                  // The menu couldn't load: say so (with a retry) instead
+                  // of an idle prompt that never finds anything.
+                  if (state.status.isFailure && restaurant == null) {
+                    return ErrorStateView(
+                      failure: state.failure,
+                      onRetry: context.read<RestaurantCubit>().load,
+                    );
+                  }
+                  if (_query.trim().isNotEmpty && restaurant == null) {
+                    return const AppLoadingView();
+                  }
                   if (_query.trim().isEmpty || restaurant == null) {
                     // Figma: yellow soup bowl in the upper third.
                     return EmptyState(
@@ -160,6 +171,7 @@ class _MenuSearchViewState extends State<_MenuSearchView> {
                                         restaurant.id,
                                         item.id,
                                       ),
+                                      extra: item,
                                     ),
                                     onAdd: () => quickAddToCart(
                                       context,

@@ -28,17 +28,28 @@ class EmailStepCubit extends Cubit<EmailStepState> {
 
   final AuthRepository _repository;
 
-  void firstNameChanged(String value) => emit(state.copyWith(firstName: value));
+  void firstNameChanged(String value) {
+    if (state.status.isSubmitting) return;
+    emit(state.copyWith(firstName: value));
+  }
 
-  void lastNameChanged(String value) => emit(state.copyWith(lastName: value));
+  void lastNameChanged(String value) {
+    if (state.status.isSubmitting) return;
+    emit(state.copyWith(lastName: value));
+  }
 
-  void emailChanged(String value) => emit(
-    state.copyWith(
-      email: value.trim(),
-      status: SubmitStatus.idle,
-      failure: null,
-    ),
-  );
+  void emailChanged(String value) {
+    // Edits while the request runs would re-enable the button (double
+    // submit) and change what was sent: ignore them.
+    if (state.status.isSubmitting) return;
+    emit(
+      state.copyWith(
+        email: value.trim(),
+        status: SubmitStatus.idle,
+        failure: null,
+      ),
+    );
+  }
 
   Future<void> submit() async {
     if (!state.isValid || state.status.isSubmitting) return;

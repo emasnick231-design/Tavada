@@ -94,8 +94,8 @@ class _LocationSearchView extends StatelessWidget {
                       title: l10n.locationNoResultsTitle,
                       message: l10n.locationNoResultsMessage,
                     ),
-                    loading: const Center(
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                    loading: const AppLoadingView(
+                      size: AppLoaderSize.medium,
                     ),
                     builder: (_) => ListView.separated(
                       keyboardDismissBehavior:

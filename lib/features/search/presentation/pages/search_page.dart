@@ -492,7 +492,7 @@ class _HitTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PressableScale(
-            onTap: () => context.push(AppRoutes.restaurant(r.id)),
+            onTap: () => context.push(AppRoutes.restaurant(r.id), extra: r),
             child: Padding(
               padding: AppInsets.page,
               child: Row(
@@ -549,8 +549,10 @@ class _HitTile extends StatelessWidget {
                   return DishCard(
                     item: dish,
                     quantity: cart.quantityOf(r.id, dish.id),
-                    onTap: () =>
-                        context.push(AppRoutes.menuItem(r.id, dish.id)),
+                    onTap: () => context.push(
+                      AppRoutes.menuItem(r.id, dish.id),
+                      extra: dish,
+                    ),
                     onAdd: () => quickAddToCart(
                       context,
                       item: dish,

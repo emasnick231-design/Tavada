@@ -40,6 +40,14 @@ class SearchCubit extends Cubit<SearchState> {
   final LocalStorage _storage;
   Timer? _debounce;
   int _request = 0;
+
+  /// Suggestion lookups; bumped on every keystroke so a slow answer for an
+  /// earlier prefix never shows under the current text.
+  int _suggestRequest = 0;
+
+  /// Submits; a free-text submit waiting for discovery data gives way to
+  /// anything the user did meanwhile (tile tap, new submit, typing).
+  int _submitRequest = 0;
   Future<void>? _discovery;
 
   static const _maxRecent = 8;
@@ -63,8 +71,9 @@ class SearchCubit extends Cubit<SearchState> {
   void queryChanged(String value) {
     final q = value.trim();
     _debounce?.cancel();
+    final request = ++_suggestRequest;
+    _submitRequest++;
     if (q.isEmpty) {
-      _request++;
       emit(
         state.copyWith(
           phase: SearchPhase.idle,
@@ -76,9 +85,8 @@ class SearchCubit extends Cubit<SearchState> {
     }
     emit(state.copyWith(phase: SearchPhase.typing, query: q));
     _debounce = Timer(const Duration(milliseconds: 250), () async {
-      final request = ++_request;
       final result = await _repository.searchSuggestions(q);
-      if (isClosed || request != _request) return;
+      if (isClosed || request != _suggestRequest) return;
       emit(state.copyWith(suggestions: result.getOrElse((_) => const [])));
     });
   }
@@ -92,6 +100,8 @@ class SearchCubit extends Cubit<SearchState> {
     final q = value.trim();
     if (q.isEmpty) return;
     _debounce?.cancel();
+    _suggestRequest++;
+    final submit = ++_submitRequest;
     final recent = [
       q,
       ...state.recent.where((r) => r != q),
@@ -108,7 +118,7 @@ class SearchCubit extends Cubit<SearchState> {
         ),
       );
       await (_discovery ?? Future<void>.value());
-      if (isClosed) return;
+      if (isClosed || submit != _submitRequest) return;
       final cuisine = _cuisineNamedBy(q);
       next = state.filter.copyWith(
         categoryId: null,
@@ -181,6 +191,10 @@ class SearchCubit extends Cubit<SearchState> {
     unawaited(_storage.setStringList(StorageKeys.recentSearches, const []));
     emit(state.copyWith(recent: const []));
   }
+
+  /// Forgets the saved recent searches (the signed-in user changed).
+  static Future<void> clearStoredRecent(LocalStorage storage) =>
+      storage.remove(StorageKeys.recentSearches);
 
   @override
   Future<void> close() {

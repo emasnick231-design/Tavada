@@ -158,6 +158,12 @@ abstract class AppLocalizations {
   /// **'Try again'**
   String get commonRetry;
 
+  /// No description provided for @commonLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get commonLoading;
+
   /// No description provided for @commonClose.
   ///
   /// In en, this message translates to:
@@ -457,6 +463,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back online'**
   String get backOnlineBanner;
+
+  /// No description provided for @offlineBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline'**
+  String get offlineBannerTitle;
+
+  /// No description provided for @offlineBannerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll reconnect automatically'**
+  String get offlineBannerMessage;
+
+  /// No description provided for @backOnlineBannerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re connected again'**
+  String get backOnlineBannerMessage;
 
   /// No description provided for @emptyGenericTitle.
   ///
@@ -805,6 +829,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An account with this email already exists. Log in instead?'**
   String get authErrorEmailTaken;
+
+  /// No description provided for @authErrorPhoneTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This number is already linked to another account. Log in instead?'**
+  String get authErrorPhoneTaken;
 
   /// No description provided for @authErrorInvalidEmail.
   ///
@@ -1418,6 +1448,24 @@ abstract class AppLocalizations {
   /// **'{store} is closed · opens at {time}'**
   String checkoutClosedShort(String store, String time);
 
+  /// No description provided for @checkoutTotalChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your total changed from {previous} to {total}. Nothing was charged: check it, then tap Make payment.'**
+  String checkoutTotalChanged(String previous, String total);
+
+  /// No description provided for @checkoutClosedBannerNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{store} is closed right now.'**
+  String checkoutClosedBannerNow(String store);
+
+  /// No description provided for @checkoutClosedShortNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{store} is closed'**
+  String checkoutClosedShortNow(String store);
+
   /// No description provided for @homeNow.
   ///
   /// In en, this message translates to:
@@ -1711,6 +1759,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We couldn\'t get your location, so we\'ve started you in London.'**
   String get locationFallbackToast;
+
+  /// No description provided for @locationUnavailableToast.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t get your location. Move the map to set your address.'**
+  String get locationUnavailableToast;
 
   /// No description provided for @locationDeliveringTo.
   ///
@@ -2887,6 +2941,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Special instructions'**
   String get dishNoteTitle;
+
+  /// No description provided for @restaurantClosedNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get restaurantClosedNow;
 
   /// No description provided for @searchHint.
   ///

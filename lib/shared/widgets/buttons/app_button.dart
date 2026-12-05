@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tavada_eats/core/extensions/context_x.dart';
 import 'package:tavada_eats/core/theme/theme.dart';
 import 'package:tavada_eats/shared/widgets/buttons/pressable_scale.dart';
-import 'package:tavada_eats/shared/widgets/feedback/bouncing_dots.dart';
+import 'package:tavada_eats/shared/widgets/feedback/app_loader.dart';
 
 enum AppButtonVariant {
   /// Orange filled — main CTA ("Continue", "Make payment").
@@ -51,7 +51,8 @@ enum AppButtonSize {
 ///
 /// * Disabled when [onPressed] is null — the colour animates when it becomes
 ///   enabled (e.g. the "Continue" button lighting up once a form is valid).
-/// * [isLoading] swaps the label for bouncing dots without changing size.
+/// * [isLoading] swaps the label for the bubble [AppLoader] without
+///   changing size.
 /// * [trailingLabel] renders the design's split layout:
 ///   `Make payment ............ £19.50`.
 class AppButton extends StatelessWidget {
@@ -156,10 +157,14 @@ class AppButton extends StatelessWidget {
     final Widget content = AnimatedSwitcher(
       duration: AppDurations.fast,
       child: isLoading
-          ? BouncingDots(
+          ? AppLoader(
               key: const ValueKey('loading'),
-              color: style.foreground,
-              dotSize: size.height > 40 ? 7 : 5,
+              size: AppLoaderSize.small,
+              // Filled buttons get pearly spheres; light ones the brand trio.
+              tone: style.foreground.computeLuminance() > 0.5
+                  ? AppLoaderTone.onDark
+                  : AppLoaderTone.brand,
+              semanticLabel: label,
             )
           : _Label(
               key: const ValueKey('label'),

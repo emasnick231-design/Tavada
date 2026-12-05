@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:tavada_eats/core/network/mock/mock_database.dart';
 import 'package:tavada_eats/core/network/mock/mock_http.dart';
 
@@ -41,16 +43,50 @@ class MockAccounts {
   Future<void> save(String userId, Map<String, dynamic> doc) =>
       _db.saveDocument(_docName(userId), doc);
 
-  /// Erases the account document and every record the user owns.
-  Future<void> delete(String userId) async {
+  /// Loads the account, applies [change] and saves the result atomically
+  /// (under [MockDatabase.transaction]), so concurrent wallet / rewards
+  /// updates can't overwrite each other. Returns the saved document.
+  Future<Map<String, dynamic>> modify(
+    String userId,
+    FutureOr<Map<String, dynamic>> Function(Map<String, dynamic> doc) change,
+  ) => _db.transaction(() async {
+    final updated = await change(await load(userId));
+    await save(userId, updated);
+    return updated;
+  });
+
+  /// Support chat document of [userId]; must match `ChatMockApi.chatDocName`
+  /// (core can't import the support feature).
+  static String chatDocName(String userId) =>
+      userId == mockDemoUserId ? 'support_chat' : 'support_chat.$userId';
+
+  static const _chatMessages = 'support_chat_messages';
+
+  /// Erases the account document and every record the user owns: orders,
+  /// wallet history and the support conversation (document + messages).
+  Future<void> delete(String userId) => _db.transaction(() async {
     await _db.deleteDocument(_docName(userId));
-    for (final name in ['orders', 'wallet_transactions']) {
-      final kept = (await _db.collection(
-        name,
-      )).where((r) => !owns(r, userId)).toList();
-      await _db.replaceCollection(name, kept);
+
+    final chatDoc = chatDocName(userId);
+    final chat = userId == mockDemoUserId
+        ? await _db.document(chatDoc)
+        : await _db.maybeDocument(chatDoc);
+    final chatId = chat?['active_chat_id'];
+    if (chatId != null) {
+      await _db.removeWhere(_chatMessages, (m) => m['chat_id'] == chatId);
     }
-  }
+    if (userId == mockDemoUserId) {
+      // Deleting would bring the fixture conversation back: keep an empty
+      // document instead (the next chat starts a fresh thread).
+      await _db.saveDocument(chatDoc, const {});
+    } else {
+      await _db.deleteDocument(chatDoc);
+    }
+
+    for (final name in ['orders', 'wallet_transactions']) {
+      await _db.removeWhere(name, (r) => owns(r, userId));
+    }
+  });
 
   Future<Map<String, dynamic>> _fresh(String userId) async {
     final user = await _db.findById('auth_users', userId);

@@ -59,7 +59,7 @@ class _HelpTopicPageState extends State<HelpTopicPage> {
         appBar: const AppTopBar(),
         body: _status.isFailure
             ? ErrorStateView(failure: _failure, onRetry: _load)
-            : const Center(child: CircularProgressIndicator()),
+            : const _TopicSkeleton(),
       );
     }
     return AccountFormScaffold(
@@ -73,6 +73,46 @@ class _HelpTopicPageState extends State<HelpTopicPage> {
             onTap: () => context.push(AppRoutes.helpArticle(article.id)),
           ),
       ],
+    );
+  }
+}
+
+/// Title + article rows placeholder while the topic loads.
+class _TopicSkeleton extends StatelessWidget {
+  const _TopicSkeleton();
+
+  static const _rowWidths = [0.82, 0.64, 0.74, 0.58, 0.7];
+
+  @override
+  Widget build(BuildContext context) {
+    return AppSkeleton(
+      enabled: true,
+      child: ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.gutter,
+          AppSpacing.sm,
+          AppSpacing.gutter,
+          AppSpacing.xxl,
+        ),
+        children: [
+          const FractionallySizedBox(
+            alignment: Alignment.centerLeft,
+            widthFactor: 0.55,
+            child: SkeletonBox(height: 28),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          for (final width in _rowWidths)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
+              child: FractionallySizedBox(
+                alignment: Alignment.centerLeft,
+                widthFactor: width,
+                child: const SkeletonBox(height: 16),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

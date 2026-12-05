@@ -169,7 +169,7 @@ class _TimelineView extends StatelessWidget {
                         failure: state.failure,
                         onRetry: context.read<OrderCubit>().load,
                       )
-                    : const Center(child: CircularProgressIndicator()))
+                    : const AppLoadingView())
               : ListView(
                   padding: EdgeInsets.only(
                     bottom:

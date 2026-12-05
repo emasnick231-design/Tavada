@@ -64,9 +64,12 @@ class _BlurredSheetRoute<T> extends ModalBottomSheetRoute<T> {
          backgroundColor: Colors.transparent,
          elevation: 0,
          modalBarrierColor: Colors.transparent,
-         sheetAnimationStyle: const AnimationStyle(
-           duration: AppDurations.slow,
-           reverseDuration: AppDurations.normal,
+         // Damped spring: rises fast, settles softly, no overshoot gap.
+         sheetAnimationStyle: AnimationStyle(
+           duration: AppDurations.modal,
+           reverseDuration: AppDurations.modalReverse,
+           curve: AppCurves.sheet,
+           reverseCurve: AppCurves.sheet.flipped,
          ),
        );
 

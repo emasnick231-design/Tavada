@@ -31,15 +31,19 @@ class LocationPickerPage extends StatelessWidget {
         center: args.center ?? saved ?? defaultMapCenter,
         place: args.place,
       ),
-      child: _LocationPickerView(popOnSelect: args.popOnSelect),
+      child: _LocationPickerView(
+        popOnSelect: args.popOnSelect,
+        from: args.from,
+      ),
     );
   }
 }
 
 class _LocationPickerView extends StatefulWidget {
-  const _LocationPickerView({required this.popOnSelect});
+  const _LocationPickerView({required this.popOnSelect, this.from});
 
   final bool popOnSelect;
+  final String? from;
 
   @override
   State<_LocationPickerView> createState() => _LocationPickerViewState();
@@ -64,7 +68,9 @@ class _LocationPickerViewState extends State<_LocationPickerView> {
 
   Future<void> _recenter() async {
     setState(() => _locating = true);
-    final point = await findDeviceLocation(context);
+    // No fallback: if the device position is unavailable, keep the pin (and
+    // the address the customer already had) instead of jumping to London.
+    final point = await findDeviceLocation(context, fallback: null);
     if (!mounted) return;
     setState(() => _locating = false);
     if (point == null) return;
@@ -77,7 +83,7 @@ class _LocationPickerViewState extends State<_LocationPickerView> {
     if (widget.popOnSelect && context.canPop()) {
       context.pop(place);
     } else {
-      context.go(AppRoutes.home);
+      context.go(AppRoutes.afterOnboarding(widget.from));
     }
   }
 
@@ -139,15 +145,16 @@ class _LocationPickerViewState extends State<_LocationPickerView> {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       if (_locating)
-                        const SizedBox(
+                        Container(
                           width: AppSizes.circleButton,
                           height: AppSizes.circleButton,
-                          child: Padding(
-                            padding: EdgeInsets.all(10),
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                            ),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: context.colors.surface,
+                            shape: BoxShape.circle,
+                            boxShadow: AppShadows.floating,
                           ),
+                          child: const AppLoader.small(),
                         )
                       else
                         AppIconButton(

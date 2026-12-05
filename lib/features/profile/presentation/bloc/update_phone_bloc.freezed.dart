@@ -16,7 +16,8 @@ mixin _$UpdatePhoneState {
 
  String? get initialPhone; String get phone; bool get isValid;/// A code was sent to [phone]; waiting for it.
  bool get awaitingCode; String get code;/// Increments on every wrong code (re-runs the error shake).
- int get codeErrors; SubmitStatus get status; Failure? get failure; UserProfile? get updatedUser;
+ int get codeErrors;/// Codes successfully sent so far (the page confirms resends).
+ int get codesSent; SubmitStatus get status; Failure? get failure; UserProfile? get updatedUser;
 /// Create a copy of UpdatePhoneState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,16 +28,16 @@ $UpdatePhoneStateCopyWith<UpdatePhoneState> get copyWith => _$UpdatePhoneStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdatePhoneState&&(identical(other.initialPhone, initialPhone) || other.initialPhone == initialPhone)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.isValid, isValid) || other.isValid == isValid)&&(identical(other.awaitingCode, awaitingCode) || other.awaitingCode == awaitingCode)&&(identical(other.code, code) || other.code == code)&&(identical(other.codeErrors, codeErrors) || other.codeErrors == codeErrors)&&(identical(other.status, status) || other.status == status)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.updatedUser, updatedUser) || other.updatedUser == updatedUser));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdatePhoneState&&(identical(other.initialPhone, initialPhone) || other.initialPhone == initialPhone)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.isValid, isValid) || other.isValid == isValid)&&(identical(other.awaitingCode, awaitingCode) || other.awaitingCode == awaitingCode)&&(identical(other.code, code) || other.code == code)&&(identical(other.codeErrors, codeErrors) || other.codeErrors == codeErrors)&&(identical(other.codesSent, codesSent) || other.codesSent == codesSent)&&(identical(other.status, status) || other.status == status)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.updatedUser, updatedUser) || other.updatedUser == updatedUser));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,initialPhone,phone,isValid,awaitingCode,code,codeErrors,status,failure,updatedUser);
+int get hashCode => Object.hash(runtimeType,initialPhone,phone,isValid,awaitingCode,code,codeErrors,codesSent,status,failure,updatedUser);
 
 @override
 String toString() {
-  return 'UpdatePhoneState(initialPhone: $initialPhone, phone: $phone, isValid: $isValid, awaitingCode: $awaitingCode, code: $code, codeErrors: $codeErrors, status: $status, failure: $failure, updatedUser: $updatedUser)';
+  return 'UpdatePhoneState(initialPhone: $initialPhone, phone: $phone, isValid: $isValid, awaitingCode: $awaitingCode, code: $code, codeErrors: $codeErrors, codesSent: $codesSent, status: $status, failure: $failure, updatedUser: $updatedUser)';
 }
 
 
@@ -47,7 +48,7 @@ abstract mixin class $UpdatePhoneStateCopyWith<$Res>  {
   factory $UpdatePhoneStateCopyWith(UpdatePhoneState value, $Res Function(UpdatePhoneState) _then) = _$UpdatePhoneStateCopyWithImpl;
 @useResult
 $Res call({
- String? initialPhone, String phone, bool isValid, bool awaitingCode, String code, int codeErrors, SubmitStatus status, Failure? failure, UserProfile? updatedUser
+ String? initialPhone, String phone, bool isValid, bool awaitingCode, String code, int codeErrors, int codesSent, SubmitStatus status, Failure? failure, UserProfile? updatedUser
 });
 
 
@@ -64,7 +65,7 @@ class _$UpdatePhoneStateCopyWithImpl<$Res>
 
 /// Create a copy of UpdatePhoneState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? initialPhone = freezed,Object? phone = null,Object? isValid = null,Object? awaitingCode = null,Object? code = null,Object? codeErrors = null,Object? status = null,Object? failure = freezed,Object? updatedUser = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? initialPhone = freezed,Object? phone = null,Object? isValid = null,Object? awaitingCode = null,Object? code = null,Object? codeErrors = null,Object? codesSent = null,Object? status = null,Object? failure = freezed,Object? updatedUser = freezed,}) {
   return _then(_self.copyWith(
 initialPhone: freezed == initialPhone ? _self.initialPhone : initialPhone // ignore: cast_nullable_to_non_nullable
 as String?,phone: null == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
@@ -72,6 +73,7 @@ as String,isValid: null == isValid ? _self.isValid : isValid // ignore: cast_nul
 as bool,awaitingCode: null == awaitingCode ? _self.awaitingCode : awaitingCode // ignore: cast_nullable_to_non_nullable
 as bool,code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String,codeErrors: null == codeErrors ? _self.codeErrors : codeErrors // ignore: cast_nullable_to_non_nullable
+as int,codesSent: null == codesSent ? _self.codesSent : codesSent // ignore: cast_nullable_to_non_nullable
 as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as SubmitStatus,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as Failure?,updatedUser: freezed == updatedUser ? _self.updatedUser : updatedUser // ignore: cast_nullable_to_non_nullable
@@ -172,10 +174,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? initialPhone,  String phone,  bool isValid,  bool awaitingCode,  String code,  int codeErrors,  SubmitStatus status,  Failure? failure,  UserProfile? updatedUser)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? initialPhone,  String phone,  bool isValid,  bool awaitingCode,  String code,  int codeErrors,  int codesSent,  SubmitStatus status,  Failure? failure,  UserProfile? updatedUser)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UpdatePhoneState() when $default != null:
-return $default(_that.initialPhone,_that.phone,_that.isValid,_that.awaitingCode,_that.code,_that.codeErrors,_that.status,_that.failure,_that.updatedUser);case _:
+return $default(_that.initialPhone,_that.phone,_that.isValid,_that.awaitingCode,_that.code,_that.codeErrors,_that.codesSent,_that.status,_that.failure,_that.updatedUser);case _:
   return orElse();
 
 }
@@ -193,10 +195,10 @@ return $default(_that.initialPhone,_that.phone,_that.isValid,_that.awaitingCode,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? initialPhone,  String phone,  bool isValid,  bool awaitingCode,  String code,  int codeErrors,  SubmitStatus status,  Failure? failure,  UserProfile? updatedUser)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? initialPhone,  String phone,  bool isValid,  bool awaitingCode,  String code,  int codeErrors,  int codesSent,  SubmitStatus status,  Failure? failure,  UserProfile? updatedUser)  $default,) {final _that = this;
 switch (_that) {
 case _UpdatePhoneState():
-return $default(_that.initialPhone,_that.phone,_that.isValid,_that.awaitingCode,_that.code,_that.codeErrors,_that.status,_that.failure,_that.updatedUser);case _:
+return $default(_that.initialPhone,_that.phone,_that.isValid,_that.awaitingCode,_that.code,_that.codeErrors,_that.codesSent,_that.status,_that.failure,_that.updatedUser);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -213,10 +215,10 @@ return $default(_that.initialPhone,_that.phone,_that.isValid,_that.awaitingCode,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? initialPhone,  String phone,  bool isValid,  bool awaitingCode,  String code,  int codeErrors,  SubmitStatus status,  Failure? failure,  UserProfile? updatedUser)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? initialPhone,  String phone,  bool isValid,  bool awaitingCode,  String code,  int codeErrors,  int codesSent,  SubmitStatus status,  Failure? failure,  UserProfile? updatedUser)?  $default,) {final _that = this;
 switch (_that) {
 case _UpdatePhoneState() when $default != null:
-return $default(_that.initialPhone,_that.phone,_that.isValid,_that.awaitingCode,_that.code,_that.codeErrors,_that.status,_that.failure,_that.updatedUser);case _:
+return $default(_that.initialPhone,_that.phone,_that.isValid,_that.awaitingCode,_that.code,_that.codeErrors,_that.codesSent,_that.status,_that.failure,_that.updatedUser);case _:
   return null;
 
 }
@@ -228,7 +230,7 @@ return $default(_that.initialPhone,_that.phone,_that.isValid,_that.awaitingCode,
 
 
 class _UpdatePhoneState extends UpdatePhoneState {
-  const _UpdatePhoneState({this.initialPhone, this.phone = '', this.isValid = false, this.awaitingCode = false, this.code = '', this.codeErrors = 0, this.status = SubmitStatus.idle, this.failure, this.updatedUser}): super._();
+  const _UpdatePhoneState({this.initialPhone, this.phone = '', this.isValid = false, this.awaitingCode = false, this.code = '', this.codeErrors = 0, this.codesSent = 0, this.status = SubmitStatus.idle, this.failure, this.updatedUser}): super._();
   
 
 @override final  String? initialPhone;
@@ -239,6 +241,8 @@ class _UpdatePhoneState extends UpdatePhoneState {
 @override@JsonKey() final  String code;
 /// Increments on every wrong code (re-runs the error shake).
 @override@JsonKey() final  int codeErrors;
+/// Codes successfully sent so far (the page confirms resends).
+@override@JsonKey() final  int codesSent;
 @override@JsonKey() final  SubmitStatus status;
 @override final  Failure? failure;
 @override final  UserProfile? updatedUser;
@@ -253,16 +257,16 @@ _$UpdatePhoneStateCopyWith<_UpdatePhoneState> get copyWith => __$UpdatePhoneStat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdatePhoneState&&(identical(other.initialPhone, initialPhone) || other.initialPhone == initialPhone)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.isValid, isValid) || other.isValid == isValid)&&(identical(other.awaitingCode, awaitingCode) || other.awaitingCode == awaitingCode)&&(identical(other.code, code) || other.code == code)&&(identical(other.codeErrors, codeErrors) || other.codeErrors == codeErrors)&&(identical(other.status, status) || other.status == status)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.updatedUser, updatedUser) || other.updatedUser == updatedUser));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdatePhoneState&&(identical(other.initialPhone, initialPhone) || other.initialPhone == initialPhone)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.isValid, isValid) || other.isValid == isValid)&&(identical(other.awaitingCode, awaitingCode) || other.awaitingCode == awaitingCode)&&(identical(other.code, code) || other.code == code)&&(identical(other.codeErrors, codeErrors) || other.codeErrors == codeErrors)&&(identical(other.codesSent, codesSent) || other.codesSent == codesSent)&&(identical(other.status, status) || other.status == status)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.updatedUser, updatedUser) || other.updatedUser == updatedUser));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,initialPhone,phone,isValid,awaitingCode,code,codeErrors,status,failure,updatedUser);
+int get hashCode => Object.hash(runtimeType,initialPhone,phone,isValid,awaitingCode,code,codeErrors,codesSent,status,failure,updatedUser);
 
 @override
 String toString() {
-  return 'UpdatePhoneState(initialPhone: $initialPhone, phone: $phone, isValid: $isValid, awaitingCode: $awaitingCode, code: $code, codeErrors: $codeErrors, status: $status, failure: $failure, updatedUser: $updatedUser)';
+  return 'UpdatePhoneState(initialPhone: $initialPhone, phone: $phone, isValid: $isValid, awaitingCode: $awaitingCode, code: $code, codeErrors: $codeErrors, codesSent: $codesSent, status: $status, failure: $failure, updatedUser: $updatedUser)';
 }
 
 
@@ -273,7 +277,7 @@ abstract mixin class _$UpdatePhoneStateCopyWith<$Res> implements $UpdatePhoneSta
   factory _$UpdatePhoneStateCopyWith(_UpdatePhoneState value, $Res Function(_UpdatePhoneState) _then) = __$UpdatePhoneStateCopyWithImpl;
 @override @useResult
 $Res call({
- String? initialPhone, String phone, bool isValid, bool awaitingCode, String code, int codeErrors, SubmitStatus status, Failure? failure, UserProfile? updatedUser
+ String? initialPhone, String phone, bool isValid, bool awaitingCode, String code, int codeErrors, int codesSent, SubmitStatus status, Failure? failure, UserProfile? updatedUser
 });
 
 
@@ -290,7 +294,7 @@ class __$UpdatePhoneStateCopyWithImpl<$Res>
 
 /// Create a copy of UpdatePhoneState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? initialPhone = freezed,Object? phone = null,Object? isValid = null,Object? awaitingCode = null,Object? code = null,Object? codeErrors = null,Object? status = null,Object? failure = freezed,Object? updatedUser = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? initialPhone = freezed,Object? phone = null,Object? isValid = null,Object? awaitingCode = null,Object? code = null,Object? codeErrors = null,Object? codesSent = null,Object? status = null,Object? failure = freezed,Object? updatedUser = freezed,}) {
   return _then(_UpdatePhoneState(
 initialPhone: freezed == initialPhone ? _self.initialPhone : initialPhone // ignore: cast_nullable_to_non_nullable
 as String?,phone: null == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
@@ -298,6 +302,7 @@ as String,isValid: null == isValid ? _self.isValid : isValid // ignore: cast_nul
 as bool,awaitingCode: null == awaitingCode ? _self.awaitingCode : awaitingCode // ignore: cast_nullable_to_non_nullable
 as bool,code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String,codeErrors: null == codeErrors ? _self.codeErrors : codeErrors // ignore: cast_nullable_to_non_nullable
+as int,codesSent: null == codesSent ? _self.codesSent : codesSent // ignore: cast_nullable_to_non_nullable
 as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as SubmitStatus,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as Failure?,updatedUser: freezed == updatedUser ? _self.updatedUser : updatedUser // ignore: cast_nullable_to_non_nullable

@@ -10,6 +10,7 @@
   "commonApply": "Apply",
   "commonReset": "Reset",
   "commonRetry": "Try again",
+  "commonLoading": "Loading",
   "commonClose": "Close",
   "commonBack": "Back",
   "commonNext": "Next",
@@ -116,6 +117,9 @@
   "errorUnexpected": "Something unexpected happened. Please try again.",
   "offlineBanner": "You're offline. We'll reconnect automatically.",
   "backOnlineBanner": "Back online",
+  "offlineBannerTitle": "You're offline",
+  "offlineBannerMessage": "We'll reconnect automatically",
+  "backOnlineBannerMessage": "You're connected again",
   "emptyGenericTitle": "Nothing here yet",
   "emptyGenericMessage": "Check back soon — new things are cooking.",
   "signInRequiredTitle": "Sign in to continue",
@@ -195,6 +199,7 @@
   "authErrorPhoneNotFound": "We couldn't find an account with that number. Sign up instead?",
   "authErrorInvalidCode": "That code isn't right. Check it and try again.",
   "authErrorEmailTaken": "An account with this email already exists. Log in instead?",
+  "authErrorPhoneTaken": "This number is already linked to another account. Log in instead?",
   "authErrorInvalidEmail": "Enter a valid email address",
   "authSelectCountry": "Select country",
   "authSearchCountry": "Search country",
@@ -410,6 +415,33 @@
       }
     }
   },
+  "checkoutTotalChanged": "Your total changed from {previous} to {total}. Nothing was charged: check it, then tap Make payment.",
+  "@checkoutTotalChanged": {
+    "placeholders": {
+      "previous": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutClosedBannerNow": "{store} is closed right now.",
+  "@checkoutClosedBannerNow": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutClosedShortNow": "{store} is closed",
+  "@checkoutClosedShortNow": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
   "homeNow": "Now",
   "homeAddAddress": "Add a delivery address",
   "homeFilter": "Filter",
@@ -459,6 +491,7 @@
   "locationOpenSettings": "Open settings",
   "locationChooseOnMap": "Choose on map",
   "locationFallbackToast": "We couldn't get your location, so we've started you in London.",
+  "locationUnavailableToast": "We couldn't get your location. Move the map to set your address.",
   "locationDeliveringTo": "Delivering to {address}",
   "@locationDeliveringTo": {
     "placeholders": {
@@ -922,6 +955,7 @@
     }
   },
   "dishNoteTitle": "Special instructions",
+  "restaurantClosedNow": "Closed",
   "searchHint": "Search African dishes and restaurants",
   "searchRecent": "Recent searches",
   "searchCategories": "Categories",

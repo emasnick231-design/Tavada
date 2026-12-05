@@ -48,7 +48,7 @@ class ResendCodeRow extends StatelessWidget {
               : const SizedBox.shrink(),
         ),
         if (isResending)
-          BouncingDots(color: colors.brand, dotSize: 5)
+          const AppLoader.small()
         else
           AppLinkButton(
             label: l10n.authResendCode,

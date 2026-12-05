@@ -6,6 +6,7 @@ import 'package:tavada_eats/core/extensions/context_x.dart';
 import 'package:tavada_eats/core/l10n/l10n.dart';
 import 'package:tavada_eats/core/theme/theme.dart';
 import 'package:tavada_eats/gen/assets.gen.dart';
+import 'package:tavada_eats/shared/widgets/animations/entrance.dart';
 import 'package:tavada_eats/shared/widgets/buttons/app_button.dart';
 import 'package:tavada_eats/shared/widgets/media/app_icon.dart';
 
@@ -44,20 +45,44 @@ class ErrorStateView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // Soft halo ring around the icon disc, like a ripple.
             Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: colors.brandSubtle,
-                shape: BoxShape.circle,
-              ),
+              width: 88,
+              height: 88,
               alignment: Alignment.center,
-              child: AppIcon(
-                isOffline
-                    ? Assets.icons.cloudCrossLinear
-                    : Assets.icons.sadCircleLinear,
-                size: AppSizes.iconXl,
-                color: colors.brand,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    colors.brandMuted.withValues(alpha: 0.7),
+                    colors.brandSubtle.withValues(alpha: 0),
+                  ],
+                ),
+              ),
+              child: Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: colors.brandSubtle,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: colors.brandMuted),
+                ),
+                alignment: Alignment.center,
+                child:
+                    AppIcon(
+                          isOffline
+                              ? Assets.icons.cloudCrossLinear
+                              : Assets.icons.sadCircleLinear,
+                          size: AppSizes.iconXl,
+                          color: colors.brand,
+                        )
+                        .animate(delay: AppDurations.normal)
+                        .rotate(
+                          begin: -0.03,
+                          end: 0,
+                          duration: AppDurations.slower,
+                          curve: AppCurves.bounce,
+                        ),
               ),
             ).animate().scale(
               begin: const Offset(0.6, 0.6),
@@ -65,8 +90,11 @@ class ErrorStateView extends StatelessWidget {
               duration: AppDurations.slow,
               curve: AppCurves.spring,
             ),
-            const SizedBox(height: AppSpacing.lg),
-            Text(l10n.errorTitle, style: AppTypography.titleMedium),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              l10n.errorTitle,
+              style: AppTypography.titleMedium,
+            ).entrance(index: 1, delay: AppDurations.instant),
             const SizedBox(height: AppSpacing.xs),
             Text(
               text,
@@ -75,7 +103,7 @@ class ErrorStateView extends StatelessWidget {
                 fontWeight: FontWeight.w400,
               ),
               textAlign: TextAlign.center,
-            ),
+            ).entrance(index: 2, delay: AppDurations.instant),
             if (notFound) ...[
               const SizedBox(height: AppSpacing.xl),
               AppButton.tonal(

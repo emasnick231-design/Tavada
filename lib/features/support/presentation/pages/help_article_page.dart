@@ -74,7 +74,7 @@ class _HelpArticlePageState extends State<HelpArticlePage> {
         appBar: const AppTopBar(),
         body: _status.isFailure
             ? ErrorStateView(failure: _failure, onRetry: _load)
-            : const Center(child: CircularProgressIndicator()),
+            : const _ArticleSkeleton(),
       );
     }
     Widget vote({required bool helpful}) {
@@ -174,6 +174,40 @@ class _HelpArticlePageState extends State<HelpArticlePage> {
             ).entrance(index: 2),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Headline + body copy placeholder while the article loads.
+class _ArticleSkeleton extends StatelessWidget {
+  const _ArticleSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return AppSkeleton(
+      enabled: true,
+      child: ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.gutter,
+          AppSpacing.sm,
+          AppSpacing.gutter,
+          AppSpacing.xxl,
+        ),
+        children: const [
+          SkeletonParagraph(lines: 2, lineHeight: 26),
+          SizedBox(height: AppSpacing.xxl),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+            child: SkeletonParagraph(lines: 6, spacing: AppSpacing.md),
+          ),
+          SizedBox(height: AppSpacing.xl),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+            child: SkeletonParagraph(lines: 4, spacing: AppSpacing.md),
+          ),
+        ],
       ),
     );
   }

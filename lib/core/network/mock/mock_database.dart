@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -13,6 +14,10 @@ import 'package:uuid/uuid.dart';
 /// [SharedPreferences] so demo state (orders, wallet top-ups, profile edits)
 /// survives app restarts. Every read returns a deep copy so handlers can't
 /// corrupt the cache by accident.
+///
+/// Every mutation runs under one async lock, and handlers that read, modify
+/// and write (wallet debits, top-ups, …) must wrap that sequence in
+/// [transaction] so concurrent requests can't overwrite each other's writes.
 class MockDatabase {
   MockDatabase({required this._bundle, required this._prefs});
 
@@ -22,6 +27,30 @@ class MockDatabase {
   final AssetBundle _bundle;
   final SharedPreferences _prefs;
   final Map<String, Object?> _cache = {};
+
+  /// Tail of the lock queue: completes when the last queued transaction ends.
+  Future<void> _tail = Future<void>.value();
+
+  /// Zone marker of code already running inside [transaction] (re-entry).
+  static final Object _txZoneKey = Object();
+
+  // ── Transactions ──────────────────────────────────────────────────────────
+
+  /// Runs [body] while holding the database lock: no other transaction or
+  /// mutation interleaves with it, so a read → modify → write sequence is
+  /// atomic. Re-entrant: database calls made inside [body] (including nested
+  /// transactions) run directly instead of waiting for the lock.
+  Future<T> transaction<T>(Future<T> Function() body) {
+    if (identical(Zone.current[_txZoneKey], this)) return body();
+    final previous = _tail;
+    final released = Completer<void>();
+    _tail = released.future;
+    return previous
+        .then(
+          (_) => runZoned(body, zoneValues: {_txZoneKey: this}),
+        )
+        .whenComplete(released.complete);
+  }
 
   // ── Collections ───────────────────────────────────────────────────────────
 
@@ -54,20 +83,20 @@ class MockDatabase {
     String name,
     Map<String, dynamic> item, {
     bool prepend = true,
-  }) async {
+  }) => transaction(() async {
     final items = await collection(name);
     final withId = {'id': _uuid.v4(), ...item};
     prepend ? items.insert(0, withId) : items.add(withId);
     await _save(name, items);
     return withId;
-  }
+  });
 
   /// Shallow-merges [patch] into the item with [id]. Returns the new value.
   Future<Map<String, dynamic>?> update(
     String name,
     String id,
     Map<String, dynamic> patch,
-  ) async {
+  ) => transaction(() async {
     final items = await collection(name);
     final index = items.indexWhere((e) => '${e['id']}' == id);
     if (index == -1) return null;
@@ -75,21 +104,34 @@ class MockDatabase {
     items[index] = updated;
     await _save(name, items);
     return updated;
-  }
+  });
 
-  Future<bool> remove(String name, String id) async {
+  Future<bool> remove(String name, String id) => transaction(() async {
     final items = await collection(name);
     final before = items.length;
     items.removeWhere((e) => '${e['id']}' == id);
     if (items.length == before) return false;
     await _save(name, items);
     return true;
-  }
+  });
+
+  /// Removes every item matching [test]; returns how many were removed.
+  Future<int> removeWhere(
+    String name,
+    bool Function(Map<String, dynamic> item) test,
+  ) => transaction(() async {
+    final items = await collection(name);
+    final before = items.length;
+    items.removeWhere(test);
+    final removed = before - items.length;
+    if (removed > 0) await _save(name, items);
+    return removed;
+  });
 
   Future<void> replaceCollection(
     String name,
     List<Map<String, dynamic>> items,
-  ) => _save(name, items);
+  ) => transaction(() => _save(name, items));
 
   // ── Documents ─────────────────────────────────────────────────────────────
 
@@ -104,14 +146,14 @@ class MockDatabase {
   Future<Map<String, dynamic>> patchDocument(
     String name,
     Map<String, dynamic> patch,
-  ) async {
+  ) => transaction(() async {
     final doc = {...await document(name), ...patch};
     await _save(name, doc);
     return doc;
-  }
+  });
 
   Future<void> saveDocument(String name, Map<String, dynamic> doc) =>
-      _save(name, doc);
+      transaction(() => _save(name, doc));
 
   /// A document that only exists once saved (no fixture), or `null`.
   Future<Map<String, dynamic>?> maybeDocument(String name) async {
@@ -125,10 +167,10 @@ class MockDatabase {
   }
 
   /// Removes a saved document (see [maybeDocument]).
-  Future<void> deleteDocument(String name) async {
+  Future<void> deleteDocument(String name) => transaction(() async {
     _cache.remove(name);
     await _prefs.remove('$_prefix$name');
-  }
+  });
 
   // ── Maintenance ───────────────────────────────────────────────────────────
 
@@ -149,8 +191,9 @@ class MockDatabase {
     final source =
         persisted ?? await _bundle.loadString('assets/mock/$name.json');
     final decoded = jsonDecode(source);
-    _cache[name] = decoded;
-    return decoded;
+    // Another request may have loaded (and already modified) this name while
+    // the asset was loading: never overwrite its newer value with the fixture.
+    return _cache.putIfAbsent(name, () => decoded);
   }
 
   Future<void> _save(String name, Object value) async {

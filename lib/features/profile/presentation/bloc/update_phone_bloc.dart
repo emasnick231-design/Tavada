@@ -53,6 +53,9 @@ abstract class UpdatePhoneState with _$UpdatePhoneState {
 
     /// Increments on every wrong code (re-runs the error shake).
     @Default(0) int codeErrors,
+
+    /// Codes successfully sent so far (the page confirms resends).
+    @Default(0) int codesSent,
     @Default(SubmitStatus.idle) SubmitStatus status,
     Failure? failure,
     UserProfile? updatedUser,
@@ -128,6 +131,7 @@ class UpdatePhoneBloc extends Bloc<UpdatePhoneEvent, UpdatePhoneState> {
           status: SubmitStatus.idle,
           awaitingCode: true,
           code: '',
+          codesSent: state.codesSent + 1,
         ),
       ),
     );

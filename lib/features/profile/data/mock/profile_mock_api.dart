@@ -68,6 +68,12 @@ class ProfileMockApi implements MockApi {
   static double _num(Object? value, [double fallback = 0]) =>
       value is num ? value.toDouble() : fallback;
 
+  /// When a record happened. Records mix UTC (`…Z`) and older local-time
+  /// stamps, so compare instants, never the strings.
+  static DateTime _instant(Map<String, dynamic> record) =>
+      DateTime.tryParse('${record['created_at']}') ??
+      DateTime.fromMillisecondsSinceEpoch(0);
+
   /// Rounds to pence to keep the persisted balance clean.
   static double _round(double value) => (value * 100).round() / 100;
 
@@ -112,7 +118,7 @@ class ProfileMockApi implements MockApi {
       for (final t in items)
         if (MockAccounts.owns(t, userId))
           {...t, 'description': _text(t['description'], lang)},
-    ]..sort((a, b) => '${b['created_at']}'.compareTo('${a['created_at']}'));
+    ]..sort((a, b) => _instant(b).compareTo(_instant(a)));
     return MockResponse.ok(localized);
   }
 
@@ -131,20 +137,26 @@ class ProfileMockApi implements MockApi {
         code: 'invalid_amount',
       );
     }
-    final doc = await _accounts.load(userId);
-    final wallet = _map(doc['wallet']);
-    // Points are earned by spending (orders), not by topping up.
-    doc['wallet'] = {
-      ...wallet,
-      'balance': _round(_num(wallet['balance']) + amount),
-    };
-    await _accounts.save(userId, doc);
-    await _recordTransaction(
-      userId: userId,
-      type: 'top_up',
-      amount: amount,
-      description: const {'en': 'Wallet top-up', 'tr': 'Cüzdan yüklemesi'},
-    );
+    final doc = await _db.transaction(() async {
+      final doc = await _accounts.modify(userId, (doc) {
+        final wallet = _map(doc['wallet']);
+        // Points are earned by spending (orders), not by topping up.
+        return {
+          ...doc,
+          'wallet': {
+            ...wallet,
+            'balance': _round(_num(wallet['balance']) + amount),
+          },
+        };
+      });
+      await _recordTransaction(
+        userId: userId,
+        type: 'top_up',
+        amount: amount,
+        description: const {'en': 'Wallet top-up', 'tr': 'Cüzdan yüklemesi'},
+      );
+      return doc;
+    });
     return MockResponse.ok(await _overviewJson(doc));
   }
 
@@ -152,6 +164,10 @@ class ProfileMockApi implements MockApi {
     final userId = req.userId;
     if (userId == null) return MockResponse.unauthorized();
     final lang = _lang(req);
+    return _db.transaction(() => _redeemLocked(userId, lang));
+  }
+
+  Future<MockResponse> _redeemLocked(String userId, String lang) async {
     final doc = await _accounts.load(userId);
     final rewards = _map(doc['rewards']);
     final points = _num(rewards['points']).toInt();
@@ -393,10 +409,10 @@ class ProfileMockApi implements MockApi {
         .map((e) => '$e')
         .where(_categories.contains)
         .toList();
-    final doc = await _accounts.load(userId);
-    final prefs = _preferences(doc)..[channel] = categories;
-    doc['notification_preferences'] = prefs;
-    await _accounts.save(userId, doc);
+    await _accounts.modify(userId, (doc) {
+      final prefs = _preferences(doc)..[channel] = categories;
+      return {...doc, 'notification_preferences': prefs};
+    });
     return MockResponse.ok({'channel': channel, 'categories': categories});
   }
 
@@ -415,9 +431,13 @@ class ProfileMockApi implements MockApi {
     if (!_hearingValues.contains(hearing)) {
       return MockResponse.validation('Unknown hearing preference');
     }
-    final doc = await _accounts.load(userId);
-    doc['accessibility'] = {..._map(doc['accessibility']), 'hearing': hearing};
-    await _accounts.save(userId, doc);
+    await _accounts.modify(
+      userId,
+      (doc) => {
+        ...doc,
+        'accessibility': {..._map(doc['accessibility']), 'hearing': hearing},
+      },
+    );
     return MockResponse.ok({'hearing': hearing});
   }
 }

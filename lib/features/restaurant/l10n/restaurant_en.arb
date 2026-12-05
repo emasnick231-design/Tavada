@@ -170,5 +170,6 @@
       }
     }
   },
-  "dishNoteTitle": "Special instructions"
+  "dishNoteTitle": "Special instructions",
+  "restaurantClosedNow": "Closed"
 }

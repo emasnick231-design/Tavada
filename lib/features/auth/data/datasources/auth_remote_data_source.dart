@@ -4,6 +4,7 @@ import 'package:tavada_eats/features/auth/domain/entities/auth_session.dart';
 /// Endpoints owned by the auth domain.
 abstract final class AuthEndpoints {
   static const checkEmail = '/auth/sign-up/check-email';
+  static const checkPhone = '/auth/sign-up/check-phone';
   static const signUp = '/auth/sign-up';
   static const otpSend = '/auth/otp/send';
   static const otpVerify = '/auth/otp/verify';
@@ -22,6 +23,11 @@ class AuthRemoteDataSource {
   Future<void> checkEmail(String email) => _client.post<Object?>(
     AuthEndpoints.checkEmail,
     body: {'email': email},
+  );
+
+  Future<void> checkPhone(String phone) => _client.post<Object?>(
+    AuthEndpoints.checkPhone,
+    body: {'phone': phone},
   );
 
   Future<OtpDispatch> sendOtp(String destination, OtpPurpose purpose) async =>
