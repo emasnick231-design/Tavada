@@ -24,6 +24,7 @@
   "locationOpenSettings": "Ayarları aç",
   "locationChooseOnMap": "Haritada seç",
   "locationFallbackToast": "Konumunu alamadık, bu yüzden seni Londra'dan başlattık.",
+  "locationUnavailableToast": "Konumunu alamadık. Adresini belirlemek için haritayı kaydır.",
   "locationDeliveringTo": "Teslimat adresi: {address}",
   "locationPinnedTitle": "İşaretlenen konum",
   "locationResolveFailed": "Bu adresi bulamadık. İğneyi yine de kullanabilirsin."

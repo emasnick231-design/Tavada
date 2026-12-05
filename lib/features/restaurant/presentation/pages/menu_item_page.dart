@@ -28,10 +28,16 @@ class MenuItemPage extends StatefulWidget {
     required this.itemId,
     super.key,
     this.editLineId,
+    this.preview,
   });
 
   final String restaurantId;
   final String itemId;
+
+  /// The tapped dish, when opened from a menu/rail: photo, name and price
+  /// show on the first frame (the photo flies in as a hero) while the full
+  /// dish with its options loads.
+  final MenuItem? preview;
 
   /// Basket line being edited ("Edit selection" at checkout).
   final String? editLineId;
@@ -75,6 +81,15 @@ class _MenuItemPageState extends State<MenuItemPage> {
     ).wait;
     if (!mounted) return;
     setState(() {
+      // Without the store we can't tell whether it's open: never offer
+      // "Add" blind, show the error with a retry instead.
+      final failure =
+          item.getLeft().toNullable() ?? restaurant.getLeft().toNullable();
+      if (failure != null) {
+        _status = ViewStatus.failure;
+        _failure = failure;
+        return;
+      }
       item.fold(
         (f) {
           _status = ViewStatus.failure;
@@ -237,118 +252,139 @@ class _MenuItemPageState extends State<MenuItemPage> {
 
   @override
   Widget build(BuildContext context) {
-    final item = _item;
+    final ready = _item != null;
+    final item = _item ?? (_status.isFailure ? null : widget.preview);
     if (item == null) {
       return AppScaffold(
         appBar: const AppTopBar(useCloseIcon: true),
         body: _status.isFailure
             ? ErrorStateView(failure: _failure, onRetry: _load)
-            : const Center(child: CircularProgressIndicator()),
+            : const AppLoadingView(),
       );
     }
     final l10n = context.l10n;
     // A closed store can be browsed but takes no orders.
     final closed = !_isEditing && !(_restaurant?.isOpen ?? true);
     return AppScaffold(
-      bottomBar: StickyBottomBar(
-        showShadow: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            QuantityStepper(
-              value: _quantity,
-              style: QuantityStepperStyle.large,
-              onChanged: (v) => setState(() => _quantity = v),
+      bottomBar: !ready
+          ? null
+          : StickyBottomBar(
+              showShadow: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  QuantityStepper(
+                    value: _quantity,
+                    style: QuantityStepperStyle.large,
+                    onChanged: (v) => setState(() => _quantity = v),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  AppButton(
+                    label: closed
+                        ? switch (_restaurant?.opensAt) {
+                            final opensAt? => l10n.restaurantClosedOpensAt(
+                              opensAt,
+                            ),
+                            null => l10n.restaurantClosedNow,
+                          }
+                        : _isEditing
+                        ? l10n.dishUpdateFor(_total.format())
+                        : l10n.dishAddFor(_total.format()),
+                    // Stays tappable while choices are missing so we can say which.
+                    onPressed: closed ? null : _add,
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: AppSpacing.md),
-            AppButton(
-              label: closed
-                  ? l10n.restaurantClosedOpensAt(_restaurant?.opensAt ?? '')
-                  : _isEditing
-                  ? l10n.dishUpdateFor(_total.format())
-                  : l10n.dishAddFor(_total.format()),
-              // Stays tappable while choices are missing so we can say which.
-              onPressed: closed ? null : _add,
-            ),
-          ],
-        ),
-      ),
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(child: _Hero(item: item)),
           SliverToBoxAdapter(
             child: _Details(item: item, restaurant: _restaurant),
           ),
-          for (final group in item.optionGroups) ...[
-            SliverToBoxAdapter(
-              child: _GroupHeader(
-                key: _groupKeys.putIfAbsent(group.id, GlobalKey.new),
-                group: group,
+          if (ready)
+            for (final group in item.optionGroups) ...[
+              SliverToBoxAdapter(
+                child: _GroupHeader(
+                  key: _groupKeys.putIfAbsent(group.id, GlobalKey.new),
+                  group: group,
+                ),
               ),
-            ),
-            // Figma: options sit on a Gray/50 band with white dividers.
-            DecoratedSliver(
-              decoration: BoxDecoration(color: context.colors.surfaceMuted),
-              sliver: SliverList.list(
+              // Figma: options sit on a Gray/50 band with white dividers.
+              DecoratedSliver(
+                decoration: BoxDecoration(color: context.colors.surfaceMuted),
+                sliver: SliverList.list(
+                  children: [
+                    for (final option in group.options)
+                      AppSelectionTile(
+                        dividerColor: context.colors.surface,
+                        title: option.name,
+                        isRadio: group.isSingleChoice,
+                        selected:
+                            _selected[group.id]?.contains(option.id) ?? false,
+                        trailingText: option.price.isZero
+                            ? null
+                            : '+${option.price.format()}',
+                        onTap: () => _toggle(group, option),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          if (ready)
+            SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final option in group.options)
-                    AppSelectionTile(
-                      dividerColor: context.colors.surface,
-                      title: option.name,
-                      isRadio: group.isSingleChoice,
-                      selected:
-                          _selected[group.id]?.contains(option.id) ?? false,
-                      trailingText: option.price.isZero
-                          ? null
-                          : '+${option.price.format()}',
-                      onTap: () => _toggle(group, option),
+                  const SectionGap(),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.gutter,
+                      AppSpacing.lg,
+                      AppSpacing.gutter,
+                      0,
                     ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          l10n.dishNoteTitle,
+                          style: AppTypography.titleMedium.copyWith(
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        AppTextField(
+                          initialValue: _note,
+                          hint: l10n.dishNoteHint,
+                          maxLines: 3,
+                          minLines: 1,
+                          maxLength: 140,
+                          textCapitalization: TextCapitalization.sentences,
+                          onChanged: (v) => _note = v,
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
-          ],
-          SliverToBoxAdapter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SectionGap(),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.gutter,
-                    AppSpacing.lg,
-                    AppSpacing.gutter,
-                    0,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        l10n.dishNoteTitle,
-                        style: AppTypography.titleMedium.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      AppTextField(
-                        initialValue: _note,
-                        hint: l10n.dishNoteHint,
-                        maxLines: 3,
-                        minLines: 1,
-                        maxLength: 140,
-                        textCapitalization: TextCapitalization.sentences,
-                        onChanged: (v) => _note = v,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
         ],
       ),
     );
   }
+}
+
+/// Whether the page right below the dish is its store (the usual way in);
+/// from search, menu search or checkout the store row opens the store.
+bool _openedFromStore(BuildContext context, String restaurantId) {
+  final matches = GoRouter.of(
+    context,
+  ).routerDelegate.currentConfiguration.matches;
+  return matches.length >= 2 &&
+      matches[matches.length - 2].matchedLocation ==
+          AppRoutes.restaurant(restaurantId);
 }
 
 class _Hero extends StatelessWidget {
@@ -441,9 +477,9 @@ class _Details extends StatelessWidget {
           if (r != null) ...[
             const SizedBox(height: AppSpacing.lg),
             PressableScale(
-              onTap: () => context.canPop()
+              onTap: () => _openedFromStore(context, r.id)
                   ? context.pop()
-                  : context.go(AppRoutes.restaurant(r.id)),
+                  : context.push(AppRoutes.restaurant(r.id), extra: r),
               child: Row(
                 children: [
                   // Figma shows the restaurant's food photo here.

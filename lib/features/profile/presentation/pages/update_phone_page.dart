@@ -46,8 +46,17 @@ class _UpdatePhoneViewState extends State<_UpdatePhoneView> {
     return BlocConsumer<UpdatePhoneBloc, UpdatePhoneState>(
       listenWhen: (a, b) =>
           (a.status != b.status && b.status.isSuccess) ||
-          a.codeErrors != b.codeErrors,
+          a.codeErrors != b.codeErrors ||
+          // A resend went through (not just requested).
+          (b.codesSent > a.codesSent && a.codesSent > 0),
       listener: (context, state) {
+        if (state.codesSent > 0 &&
+            state.awaitingCode &&
+            !state.status.isSuccess &&
+            state.failure == null) {
+          AppToast.show(context, l10n.authCodeResent);
+          return;
+        }
         if (!state.status.isSuccess) {
           _code.clear();
           return;
@@ -85,10 +94,9 @@ class _UpdatePhoneViewState extends State<_UpdatePhoneView> {
                   const Spacer(),
                   AppLinkButton(
                     label: l10n.authResendCode,
-                    onPressed: () {
-                      bloc.add(const UpdatePhoneSubmitted());
-                      AppToast.show(context, l10n.authCodeResent);
-                    },
+                    onPressed: state.status.isSubmitting
+                        ? null
+                        : () => bloc.add(const UpdatePhoneSubmitted()),
                   ),
                 ],
               ),
@@ -104,7 +112,11 @@ class _UpdatePhoneViewState extends State<_UpdatePhoneView> {
             ],
           );
         }
-        final initial = state.initialPhone ?? '';
+        // Back from "Change number": show the number the code was sent to
+        // (what the state still holds), not the account's current one.
+        final initial = state.phone.isNotEmpty
+            ? state.phone
+            : state.initialPhone ?? '';
         final country = Country.fromE164(initial) ?? Country.gb;
         void submit() => bloc.add(const UpdatePhoneSubmitted());
         return AccountFormScaffold(
@@ -112,6 +124,7 @@ class _UpdatePhoneViewState extends State<_UpdatePhoneView> {
           subtitle: l10n.updatePhoneSubtitle,
           children: [
             PhoneNumberField(
+              key: const ValueKey('update-phone-number'),
               autofocus: true,
               initialCountry: country,
               initialNumber: initial.isEmpty

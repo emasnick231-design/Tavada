@@ -67,7 +67,7 @@ class _RewardsView extends StatelessWidget {
                           const RewardsStarted(),
                         ),
                       )
-                    : const Center(child: CircularProgressIndicator()))
+                    : const AppLoadingView())
               : ListView(
                   padding: EdgeInsets.fromLTRB(
                     AppSpacing.gutter,

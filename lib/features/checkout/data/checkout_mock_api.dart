@@ -2,6 +2,7 @@ import 'package:tavada_eats/core/network/mock/mock_accounts.dart';
 import 'package:tavada_eats/core/network/mock/mock_database.dart';
 import 'package:tavada_eats/core/network/mock/mock_delivery_area.dart';
 import 'package:tavada_eats/core/network/mock/mock_server.dart';
+import 'package:tavada_eats/features/orders/data/mock/mock_order_lines.dart';
 import 'package:tavada_eats/features/orders/data/mock/mock_pricing.dart';
 
 /// Fake checkout endpoints: price quotes and payment options.
@@ -30,21 +31,21 @@ class CheckoutMockApi implements MockApi {
       pickup: pickup,
     );
     if (rejected != null) return rejected;
-    final items = (body['items'] as List? ?? const [])
-        .cast<Map<String, dynamic>>();
-    final userId = req.userId;
-    final previous = userId == null
-        ? const <Map<String, dynamic>>[]
-        : await _db.where(
-            'orders',
-            (o) => o['live'] == true && MockAccounts.owns(o, userId),
-          );
+    final (items, invalid) = await MockOrderLines.resolve(
+      _db,
+      restaurant: restaurant,
+      items: (body['items'] as List? ?? const []).cast<Map<String, dynamic>>(),
+      tr: '${req.headers['Accept-Language'] ?? ''}'.toLowerCase().startsWith(
+        'tr',
+      ),
+    );
+    if (invalid != null) return invalid;
     return MockResponse.ok(
       MockPricing.quote(
         restaurant: MockDeliveryArea.adjust(restaurant, req.deliveryLocation),
         subtotalPence: MockPricing.subtotalPence(items),
         pickup: body['delivery_mode'] == 'pickup',
-        isFirstOrder: previous.isEmpty,
+        isFirstOrder: await MockOrderLines.isFirstOrder(_db, req.userId),
       ),
     );
   }

@@ -18,7 +18,11 @@ class AddMoneyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => AddMoneyBloc(sl()),
+      create: (_) {
+        // Show the current balance, not the one cached before an order.
+        sl<AccountBloc>().add(const AccountRefreshed());
+        return AddMoneyBloc(sl());
+      },
       child: const _AddMoneyView(),
     );
   }
@@ -53,7 +57,6 @@ class _AddMoneyView extends StatelessWidget {
       },
       builder: (context, state) {
         final bloc = context.read<AddMoneyBloc>();
-        final balance = account.state.overview?.walletBalance;
         return AppScaffold(
           appBar: AppTopBar(title: l10n.addMoneyTitle, alwaysShowDivider: true),
           body: Column(
@@ -95,15 +98,27 @@ class _AddMoneyView extends StatelessWidget {
                                   : colors.textTertiary,
                             ),
                           ),
-                          if (balance != null) ...[
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              l10n.addMoneyBalance(balance.format()),
-                              style: AppTypography.bodyMedium.copyWith(
-                                color: colors.textSecondary,
-                              ),
-                            ),
-                          ],
+                          BlocBuilder<AccountBloc, AccountState>(
+                            bloc: account,
+                            builder: (context, accountState) {
+                              final balance =
+                                  accountState.overview?.walletBalance;
+                              if (balance == null) {
+                                return const SizedBox.shrink();
+                              }
+                              return Padding(
+                                padding: const EdgeInsets.only(
+                                  top: AppSpacing.xs,
+                                ),
+                                child: Text(
+                                  l10n.addMoneyBalance(balance.format()),
+                                  style: AppTypography.bodyMedium.copyWith(
+                                    color: colors.textSecondary,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
                         ],
                       ),
                     ),

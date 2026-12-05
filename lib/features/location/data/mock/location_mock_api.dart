@@ -186,7 +186,8 @@ class LocationMockApi implements MockApi {
       'title': '${lat.toStringAsFixed(4)}, ${lng.toStringAsFixed(4)}',
       'subtitle': area?['subtitle'] ?? '',
       'city': area?['city'] ?? '',
-      'country': area?['country'] ?? 'United Kingdom',
+      // Far from every known area we don't know the country either.
+      'country': ?area?['country'],
       'location': {'latitude': lat, 'longitude': lng},
     });
   }

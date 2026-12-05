@@ -285,8 +285,15 @@ class _OrdersState extends State<_Orders> {
     super.initState();
     if (!_isGuest) unawaited(_load());
     if (widget.type == OrderListType.ongoing) {
-      _poll = Timer.periodic(const Duration(seconds: 15), (_) {
-        if (!_isGuest && _status.isSuccess) unawaited(_load(silent: true));
+      // Orders advance every few seconds (delivered after ~25 s): follow
+      // them closely while some are listed, check for new ones less often.
+      var ticks = 0;
+      _poll = Timer.periodic(const Duration(seconds: 3), (_) {
+        ticks++;
+        if (_isGuest || !_status.isSuccess) return;
+        if (_orders.isNotEmpty || ticks % 5 == 0) {
+          unawaited(_load(silent: true));
+        }
       });
     }
   }
@@ -349,7 +356,7 @@ class _OrdersState extends State<_Orders> {
     AppLocalizations l10n, {
     required bool ongoing,
   }) {
-    return RefreshIndicator(
+    return AppRefreshIndicator(
       onRefresh: _load,
       child: AsyncView(
         status: _status,
@@ -387,8 +394,11 @@ class _OrdersState extends State<_Orders> {
           padding: _listPadding(context),
           itemCount: _orders.length,
           separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-          itemBuilder: (context, i) =>
-              _OrderRow(order: _orders[i]).entrance(index: i),
+          itemBuilder: (context, i) => _OrderRow(
+            order: _orders[i],
+            // The order may have moved on (or been rated) meanwhile.
+            onReturn: () => unawaited(_load(silent: true)),
+          ).entrance(index: i),
         ),
       ),
     );
@@ -396,9 +406,10 @@ class _OrdersState extends State<_Orders> {
 }
 
 class _OrderRow extends StatelessWidget {
-  const _OrderRow({required this.order});
+  const _OrderRow({required this.order, required this.onReturn});
 
   final Order order;
+  final VoidCallback onReturn;
 
   @override
   Widget build(BuildContext context) {
@@ -410,11 +421,14 @@ class _OrderRow extends StatelessWidget {
     return Material(
       color: colors.surface,
       child: InkWell(
-        onTap: () => context.push(
-          completed
-              ? AppRoutes.orderTimeline(order.id)
-              : AppRoutes.order(order.id),
-        ),
+        onTap: () async {
+          await context.push(
+            completed
+                ? AppRoutes.orderTimeline(order.id)
+                : AppRoutes.order(order.id),
+          );
+          onReturn();
+        },
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.gutter),
           child: Row(

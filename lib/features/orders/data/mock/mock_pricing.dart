@@ -40,15 +40,18 @@ abstract final class MockPricing {
     var originalFee = pickup || listedOriginal == null
         ? null
         : _pence(listedOriginal);
+    final offers = (restaurant['offers'] as List? ?? const [])
+        .cast<Map<String, dynamic>>();
+    // A store advertising a free-delivery offer delivers free on every
+    // order; others waive the fee from the basket threshold.
+    final freeDelivery = offers.any((o) => o['type'] == 'free_delivery');
     if (!pickup &&
         deliveryFee > 0 &&
-        subtotalPence >= freeDeliveryThresholdPence) {
+        (freeDelivery || subtotalPence >= freeDeliveryThresholdPence)) {
       originalFee = deliveryFee;
       deliveryFee = 0;
     }
 
-    final offers = (restaurant['offers'] as List? ?? const [])
-        .cast<Map<String, dynamic>>();
     final hasFirstOrderDeal =
         isFirstOrder && offers.any((o) => o['type'] == 'first_order');
     final discount = hasFirstOrderDeal

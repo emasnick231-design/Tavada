@@ -143,5 +143,32 @@
         "type": "String"
       }
     }
+  },
+  "checkoutTotalChanged": "Your total changed from {previous} to {total}. Nothing was charged: check it, then tap Make payment.",
+  "@checkoutTotalChanged": {
+    "placeholders": {
+      "previous": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutClosedBannerNow": "{store} is closed right now.",
+  "@checkoutClosedBannerNow": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutClosedShortNow": "{store} is closed",
+  "@checkoutClosedShortNow": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
   }
 }

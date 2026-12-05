@@ -43,6 +43,7 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final reduceMotion = context.reduceMotion;
     final art =
         illustration ??
         (image == null
@@ -64,14 +65,11 @@ class EmptyState extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (art != null) ...[
-                  art
-                      .animate(onPlay: (c) => c.repeat(reverse: true))
-                      .moveY(
-                        begin: 0,
-                        end: -6,
-                        duration: 1600.ms,
-                        curve: Curves.easeInOut,
-                      ),
+                  _FloatingArt(
+                    glow: colors.brandSubtle,
+                    animate: !reduceMotion,
+                    child: art,
+                  ),
                   const SizedBox(height: AppSpacing.lg),
                 ],
                 Text(
@@ -110,5 +108,63 @@ class EmptyState extends StatelessWidget {
           duration: AppDurations.slow,
           curve: AppCurves.emphasized,
         );
+  }
+}
+
+/// Illustration that bobs gently over a warm glow; the glow tightens as the
+/// art lifts, like a soft shadow.
+class _FloatingArt extends StatelessWidget {
+  const _FloatingArt({
+    required this.child,
+    required this.glow,
+    required this.animate,
+  });
+
+  final Widget child;
+  final Color glow;
+  final bool animate;
+
+  @override
+  Widget build(BuildContext context) {
+    final halo = DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(colors: [glow, glow.withValues(alpha: 0)]),
+      ),
+    );
+    if (!animate) {
+      return Stack(
+        alignment: Alignment.center,
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(child: Transform.scale(scale: 1.5, child: halo)),
+          child,
+        ],
+      );
+    }
+    return Stack(
+      alignment: Alignment.center,
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          child: halo
+              .animate(onPlay: (c) => c.repeat(reverse: true))
+              .scaleXY(
+                begin: 1.55,
+                end: 1.35,
+                duration: 1600.ms,
+                curve: Curves.easeInOut,
+              ),
+        ),
+        child
+            .animate(onPlay: (c) => c.repeat(reverse: true))
+            .moveY(
+              begin: 0,
+              end: -6,
+              duration: 1600.ms,
+              curve: Curves.easeInOut,
+            ),
+      ],
+    );
   }
 }

@@ -37,10 +37,12 @@ abstract class ReviewSummary with _$ReviewSummary {
   factory ReviewSummary.fromJson(Map<String, dynamic> json) =>
       _$ReviewSummaryFromJson(json);
 
-  /// 0..1 share of reviews with [stars] stars.
+  /// 0..1 share of reviews with [stars] stars. Relative to the histogram
+  /// itself, so the bars always add up to 100%.
   double share(int stars) {
-    if (total == 0) return 0;
-    return (distribution['$stars'] ?? 0) / total;
+    final counted = distribution.values.fold(0, (sum, n) => sum + n);
+    if (counted == 0) return 0;
+    return (distribution['$stars'] ?? 0) / counted;
   }
 }
 

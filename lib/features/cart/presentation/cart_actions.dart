@@ -37,6 +37,15 @@ CartItem cartLineFor(
   note: note,
 );
 
+/// "X is closed right now. It opens at 11:00." — without the time when the
+/// store didn't say when it opens.
+String closedMessage(AppLocalizations l10n, Restaurant restaurant) {
+  final opensAt = restaurant.opensAt;
+  return opensAt == null
+      ? l10n.checkoutClosedBannerNow(restaurant.name)
+      : l10n.checkoutClosedBanner(restaurant.name, opensAt);
+}
+
 /// The "+" on dish cards: adds simple dishes straight away, opens the dish
 /// page when options must be chosen first. A closed [restaurant] takes no
 /// orders: the customer is told when it opens instead.
@@ -49,16 +58,18 @@ void quickAddToCart(
   if (restaurant != null && !restaurant.isOpen) {
     AppToast.show(
       context,
-      context.l10n.checkoutClosedBanner(
-        restaurant.name,
-        restaurant.opensAt ?? '',
-      ),
+      closedMessage(context.l10n, restaurant),
       type: ToastType.error,
     );
     return;
   }
   if (item.hasRequiredOptions) {
-    unawaited(context.push(AppRoutes.menuItem(item.restaurantId, item.id)));
+    unawaited(
+      context.push(
+        AppRoutes.menuItem(item.restaurantId, item.id),
+        extra: item,
+      ),
+    );
     return;
   }
   context.read<CartBloc>().add(

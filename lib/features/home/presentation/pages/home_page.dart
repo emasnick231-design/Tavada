@@ -90,7 +90,7 @@ class _HomeView extends StatelessWidget {
               );
             }
             final loading = state.status.isBusy;
-            return RefreshIndicator(
+            return AppRefreshIndicator(
               onRefresh: cubit.load,
               child: CustomScrollView(
                 slivers: [
@@ -187,9 +187,12 @@ class _HomeView extends StatelessWidget {
       for (var i = 0; i < sections.length; i++) ...[
         if (i > 0) const SliverSectionGap(),
         SliverToBoxAdapter(
-          child: sections[i].layout == HomeSectionLayout.storeGrid
-              ? _StoreGrid(section: sections[i])
-              : _RestaurantRail(section: sections[i]),
+          // Sections rise in one after another once the feed arrives.
+          child:
+              (sections[i].layout == HomeSectionLayout.storeGrid
+                      ? _StoreGrid(section: sections[i])
+                      : _RestaurantRail(section: sections[i]))
+                  .entrance(index: i),
         ),
       ],
     ];
@@ -270,7 +273,10 @@ class _HomeView extends StatelessWidget {
               showCuisine: false,
               showDeliveryFee: false,
               enableHero: !loading,
-              onTap: () => context.push(AppRoutes.restaurant(items[i].id)),
+              onTap: () => context.push(
+                AppRoutes.restaurant(items[i].id),
+                extra: items[i],
+              ),
             ).entrance(index: i),
           ),
         ),
@@ -619,13 +625,18 @@ class _RestaurantRail extends StatelessWidget {
             separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
             itemBuilder: (context, i) {
               final restaurant = section.restaurants[i];
+              // Same restaurant can appear in several rails: scope the tag.
+              final heroTag = '${restaurant.coverHeroTag}@${section.id}';
               return RestaurantCard(
                 restaurant: restaurant,
                 width: cardWidth,
-                // Same restaurant can appear in several rails.
-                enableHero: section.id == 'places_near_you',
-                onTap: () => context.push(AppRoutes.restaurant(restaurant.id)),
-              ).entranceX(index: i);
+                enableHero: section.id != 'loading',
+                heroTag: heroTag,
+                onTap: () => context.push(
+                  AppRoutes.restaurant(restaurant.id),
+                  extra: (restaurant, heroTag),
+                ),
+              );
             },
           ),
         ),
@@ -649,7 +660,7 @@ class _StoreGrid extends StatelessWidget {
     final columns = (stores.length / rows).ceil();
     Widget tile(Restaurant r) => StoreTile(
       restaurant: r,
-      onTap: () => context.push(AppRoutes.restaurant(r.id)),
+      onTap: () => context.push(AppRoutes.restaurant(r.id), extra: r),
     );
     return ColoredBox(
       color: context.colors.surfaceMuted,
@@ -679,7 +690,7 @@ class _StoreGrid extends StatelessWidget {
                           tile(stores[c * rows + r]),
                         ],
                       ],
-                    ).entranceX(index: c),
+                    ),
                   ),
               ],
             ),

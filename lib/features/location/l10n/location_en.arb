@@ -24,6 +24,7 @@
   "locationOpenSettings": "Open settings",
   "locationChooseOnMap": "Choose on map",
   "locationFallbackToast": "We couldn't get your location, so we've started you in London.",
+  "locationUnavailableToast": "We couldn't get your location. Move the map to set your address.",
   "locationDeliveringTo": "Delivering to {address}",
   "@locationDeliveringTo": {
     "placeholders": {

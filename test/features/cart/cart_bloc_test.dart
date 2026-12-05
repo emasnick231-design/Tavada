@@ -127,8 +127,18 @@ void main() {
       'editing a pack into an identical one merges the two',
       build: () => CartBloc(clock: () => now),
       act: (bloc) => bloc
-        ..add(CartItemAdded(store: store, item: line('a', options: [spice])))
-        ..add(CartItemAdded(store: store, item: line('b', options: [protein])))
+        ..add(
+          CartItemAdded(
+            store: store,
+            item: line('a', options: [spice]),
+          ),
+        )
+        ..add(
+          CartItemAdded(
+            store: store,
+            item: line('b', options: [protein]),
+          ),
+        )
         ..add(CartItemUpdated(line('b', options: [spice], qty: 2))),
       verify: (bloc) {
         final items = bloc.state.cartFor(store.id)!.items;
@@ -150,6 +160,26 @@ void main() {
       verify: (bloc) {
         final json = bloc.toJson(bloc.state)!;
         expect(bloc.fromJson(json), bloc.state);
+      },
+    );
+
+    // Review 2 #5: adding the same pack again went past the stepper's 99.
+    blocTest<CartBloc, CartState>(
+      'merged quantities stop at the stepper maximum',
+      build: () => CartBloc(clock: () => now),
+      act: (bloc) => bloc
+        ..add(CartItemAdded(store: store, item: line('a', qty: 99)))
+        ..add(CartItemAdded(store: store, item: line('b', qty: 5)))
+        ..add(
+          CartItemAdded(
+            store: store,
+            item: line('c', options: [spice]),
+          ),
+        )
+        ..add(CartItemUpdated(line('c', qty: 7))),
+      verify: (bloc) {
+        final items = bloc.state.cartFor(store.id)!.items;
+        expect(items.single.quantity, CartBloc.maxLineQuantity);
       },
     );
   });

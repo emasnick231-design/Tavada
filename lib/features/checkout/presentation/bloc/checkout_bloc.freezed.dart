@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 mixin _$CheckoutState {
 
  String get restaurantId; List<OrderLine> get lines; ViewStatus get status; bool get isQuoting; Restaurant? get restaurant; CheckoutQuote? get quote; PaymentOptions? get paymentOptions; DeliveryMode get mode; PaymentMethodType get paymentMethod; String? get instructions; GiftDetails? get gift; bool get cutlery; SubmitStatus get submitStatus; Failure? get failure; Failure? get submitFailure; Order? get placedOrder;/// The last re-price failed: [quote] may be stale.
- Failure? get quoteFailure;
+ Failure? get quoteFailure;/// Signing in changed the total from this amount: payment was not made,
+/// the customer has to confirm the new [quote].
+ Money? get repricedFrom;
 /// Create a copy of CheckoutState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -26,16 +28,16 @@ $CheckoutStateCopyWith<CheckoutState> get copyWith => _$CheckoutStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckoutState&&(identical(other.restaurantId, restaurantId) || other.restaurantId == restaurantId)&&const DeepCollectionEquality().equals(other.lines, lines)&&(identical(other.status, status) || other.status == status)&&(identical(other.isQuoting, isQuoting) || other.isQuoting == isQuoting)&&(identical(other.restaurant, restaurant) || other.restaurant == restaurant)&&(identical(other.quote, quote) || other.quote == quote)&&(identical(other.paymentOptions, paymentOptions) || other.paymentOptions == paymentOptions)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.paymentMethod, paymentMethod) || other.paymentMethod == paymentMethod)&&(identical(other.instructions, instructions) || other.instructions == instructions)&&(identical(other.gift, gift) || other.gift == gift)&&(identical(other.cutlery, cutlery) || other.cutlery == cutlery)&&(identical(other.submitStatus, submitStatus) || other.submitStatus == submitStatus)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.submitFailure, submitFailure) || other.submitFailure == submitFailure)&&(identical(other.placedOrder, placedOrder) || other.placedOrder == placedOrder)&&(identical(other.quoteFailure, quoteFailure) || other.quoteFailure == quoteFailure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckoutState&&(identical(other.restaurantId, restaurantId) || other.restaurantId == restaurantId)&&const DeepCollectionEquality().equals(other.lines, lines)&&(identical(other.status, status) || other.status == status)&&(identical(other.isQuoting, isQuoting) || other.isQuoting == isQuoting)&&(identical(other.restaurant, restaurant) || other.restaurant == restaurant)&&(identical(other.quote, quote) || other.quote == quote)&&(identical(other.paymentOptions, paymentOptions) || other.paymentOptions == paymentOptions)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.paymentMethod, paymentMethod) || other.paymentMethod == paymentMethod)&&(identical(other.instructions, instructions) || other.instructions == instructions)&&(identical(other.gift, gift) || other.gift == gift)&&(identical(other.cutlery, cutlery) || other.cutlery == cutlery)&&(identical(other.submitStatus, submitStatus) || other.submitStatus == submitStatus)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.submitFailure, submitFailure) || other.submitFailure == submitFailure)&&(identical(other.placedOrder, placedOrder) || other.placedOrder == placedOrder)&&(identical(other.quoteFailure, quoteFailure) || other.quoteFailure == quoteFailure)&&(identical(other.repricedFrom, repricedFrom) || other.repricedFrom == repricedFrom));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,restaurantId,const DeepCollectionEquality().hash(lines),status,isQuoting,restaurant,quote,paymentOptions,mode,paymentMethod,instructions,gift,cutlery,submitStatus,failure,submitFailure,placedOrder,quoteFailure);
+int get hashCode => Object.hash(runtimeType,restaurantId,const DeepCollectionEquality().hash(lines),status,isQuoting,restaurant,quote,paymentOptions,mode,paymentMethod,instructions,gift,cutlery,submitStatus,failure,submitFailure,placedOrder,quoteFailure,repricedFrom);
 
 @override
 String toString() {
-  return 'CheckoutState(restaurantId: $restaurantId, lines: $lines, status: $status, isQuoting: $isQuoting, restaurant: $restaurant, quote: $quote, paymentOptions: $paymentOptions, mode: $mode, paymentMethod: $paymentMethod, instructions: $instructions, gift: $gift, cutlery: $cutlery, submitStatus: $submitStatus, failure: $failure, submitFailure: $submitFailure, placedOrder: $placedOrder, quoteFailure: $quoteFailure)';
+  return 'CheckoutState(restaurantId: $restaurantId, lines: $lines, status: $status, isQuoting: $isQuoting, restaurant: $restaurant, quote: $quote, paymentOptions: $paymentOptions, mode: $mode, paymentMethod: $paymentMethod, instructions: $instructions, gift: $gift, cutlery: $cutlery, submitStatus: $submitStatus, failure: $failure, submitFailure: $submitFailure, placedOrder: $placedOrder, quoteFailure: $quoteFailure, repricedFrom: $repricedFrom)';
 }
 
 
@@ -46,7 +48,7 @@ abstract mixin class $CheckoutStateCopyWith<$Res>  {
   factory $CheckoutStateCopyWith(CheckoutState value, $Res Function(CheckoutState) _then) = _$CheckoutStateCopyWithImpl;
 @useResult
 $Res call({
- String restaurantId, List<OrderLine> lines, ViewStatus status, bool isQuoting, Restaurant? restaurant, CheckoutQuote? quote, PaymentOptions? paymentOptions, DeliveryMode mode, PaymentMethodType paymentMethod, String? instructions, GiftDetails? gift, bool cutlery, SubmitStatus submitStatus, Failure? failure, Failure? submitFailure, Order? placedOrder, Failure? quoteFailure
+ String restaurantId, List<OrderLine> lines, ViewStatus status, bool isQuoting, Restaurant? restaurant, CheckoutQuote? quote, PaymentOptions? paymentOptions, DeliveryMode mode, PaymentMethodType paymentMethod, String? instructions, GiftDetails? gift, bool cutlery, SubmitStatus submitStatus, Failure? failure, Failure? submitFailure, Order? placedOrder, Failure? quoteFailure, Money? repricedFrom
 });
 
 
@@ -63,7 +65,7 @@ class _$CheckoutStateCopyWithImpl<$Res>
 
 /// Create a copy of CheckoutState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? restaurantId = null,Object? lines = null,Object? status = null,Object? isQuoting = null,Object? restaurant = freezed,Object? quote = freezed,Object? paymentOptions = freezed,Object? mode = null,Object? paymentMethod = null,Object? instructions = freezed,Object? gift = freezed,Object? cutlery = null,Object? submitStatus = null,Object? failure = freezed,Object? submitFailure = freezed,Object? placedOrder = freezed,Object? quoteFailure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? restaurantId = null,Object? lines = null,Object? status = null,Object? isQuoting = null,Object? restaurant = freezed,Object? quote = freezed,Object? paymentOptions = freezed,Object? mode = null,Object? paymentMethod = null,Object? instructions = freezed,Object? gift = freezed,Object? cutlery = null,Object? submitStatus = null,Object? failure = freezed,Object? submitFailure = freezed,Object? placedOrder = freezed,Object? quoteFailure = freezed,Object? repricedFrom = freezed,}) {
   return _then(_self.copyWith(
 restaurantId: null == restaurantId ? _self.restaurantId : restaurantId // ignore: cast_nullable_to_non_nullable
 as String,lines: null == lines ? _self.lines : lines // ignore: cast_nullable_to_non_nullable
@@ -82,7 +84,8 @@ as SubmitStatus,failure: freezed == failure ? _self.failure : failure // ignore:
 as Failure?,submitFailure: freezed == submitFailure ? _self.submitFailure : submitFailure // ignore: cast_nullable_to_non_nullable
 as Failure?,placedOrder: freezed == placedOrder ? _self.placedOrder : placedOrder // ignore: cast_nullable_to_non_nullable
 as Order?,quoteFailure: freezed == quoteFailure ? _self.quoteFailure : quoteFailure // ignore: cast_nullable_to_non_nullable
-as Failure?,
+as Failure?,repricedFrom: freezed == repricedFrom ? _self.repricedFrom : repricedFrom // ignore: cast_nullable_to_non_nullable
+as Money?,
   ));
 }
 /// Create a copy of CheckoutState
@@ -227,10 +230,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String restaurantId,  List<OrderLine> lines,  ViewStatus status,  bool isQuoting,  Restaurant? restaurant,  CheckoutQuote? quote,  PaymentOptions? paymentOptions,  DeliveryMode mode,  PaymentMethodType paymentMethod,  String? instructions,  GiftDetails? gift,  bool cutlery,  SubmitStatus submitStatus,  Failure? failure,  Failure? submitFailure,  Order? placedOrder,  Failure? quoteFailure)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String restaurantId,  List<OrderLine> lines,  ViewStatus status,  bool isQuoting,  Restaurant? restaurant,  CheckoutQuote? quote,  PaymentOptions? paymentOptions,  DeliveryMode mode,  PaymentMethodType paymentMethod,  String? instructions,  GiftDetails? gift,  bool cutlery,  SubmitStatus submitStatus,  Failure? failure,  Failure? submitFailure,  Order? placedOrder,  Failure? quoteFailure,  Money? repricedFrom)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CheckoutState() when $default != null:
-return $default(_that.restaurantId,_that.lines,_that.status,_that.isQuoting,_that.restaurant,_that.quote,_that.paymentOptions,_that.mode,_that.paymentMethod,_that.instructions,_that.gift,_that.cutlery,_that.submitStatus,_that.failure,_that.submitFailure,_that.placedOrder,_that.quoteFailure);case _:
+return $default(_that.restaurantId,_that.lines,_that.status,_that.isQuoting,_that.restaurant,_that.quote,_that.paymentOptions,_that.mode,_that.paymentMethod,_that.instructions,_that.gift,_that.cutlery,_that.submitStatus,_that.failure,_that.submitFailure,_that.placedOrder,_that.quoteFailure,_that.repricedFrom);case _:
   return orElse();
 
 }
@@ -248,10 +251,10 @@ return $default(_that.restaurantId,_that.lines,_that.status,_that.isQuoting,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String restaurantId,  List<OrderLine> lines,  ViewStatus status,  bool isQuoting,  Restaurant? restaurant,  CheckoutQuote? quote,  PaymentOptions? paymentOptions,  DeliveryMode mode,  PaymentMethodType paymentMethod,  String? instructions,  GiftDetails? gift,  bool cutlery,  SubmitStatus submitStatus,  Failure? failure,  Failure? submitFailure,  Order? placedOrder,  Failure? quoteFailure)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String restaurantId,  List<OrderLine> lines,  ViewStatus status,  bool isQuoting,  Restaurant? restaurant,  CheckoutQuote? quote,  PaymentOptions? paymentOptions,  DeliveryMode mode,  PaymentMethodType paymentMethod,  String? instructions,  GiftDetails? gift,  bool cutlery,  SubmitStatus submitStatus,  Failure? failure,  Failure? submitFailure,  Order? placedOrder,  Failure? quoteFailure,  Money? repricedFrom)  $default,) {final _that = this;
 switch (_that) {
 case _CheckoutState():
-return $default(_that.restaurantId,_that.lines,_that.status,_that.isQuoting,_that.restaurant,_that.quote,_that.paymentOptions,_that.mode,_that.paymentMethod,_that.instructions,_that.gift,_that.cutlery,_that.submitStatus,_that.failure,_that.submitFailure,_that.placedOrder,_that.quoteFailure);case _:
+return $default(_that.restaurantId,_that.lines,_that.status,_that.isQuoting,_that.restaurant,_that.quote,_that.paymentOptions,_that.mode,_that.paymentMethod,_that.instructions,_that.gift,_that.cutlery,_that.submitStatus,_that.failure,_that.submitFailure,_that.placedOrder,_that.quoteFailure,_that.repricedFrom);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -268,10 +271,10 @@ return $default(_that.restaurantId,_that.lines,_that.status,_that.isQuoting,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String restaurantId,  List<OrderLine> lines,  ViewStatus status,  bool isQuoting,  Restaurant? restaurant,  CheckoutQuote? quote,  PaymentOptions? paymentOptions,  DeliveryMode mode,  PaymentMethodType paymentMethod,  String? instructions,  GiftDetails? gift,  bool cutlery,  SubmitStatus submitStatus,  Failure? failure,  Failure? submitFailure,  Order? placedOrder,  Failure? quoteFailure)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String restaurantId,  List<OrderLine> lines,  ViewStatus status,  bool isQuoting,  Restaurant? restaurant,  CheckoutQuote? quote,  PaymentOptions? paymentOptions,  DeliveryMode mode,  PaymentMethodType paymentMethod,  String? instructions,  GiftDetails? gift,  bool cutlery,  SubmitStatus submitStatus,  Failure? failure,  Failure? submitFailure,  Order? placedOrder,  Failure? quoteFailure,  Money? repricedFrom)?  $default,) {final _that = this;
 switch (_that) {
 case _CheckoutState() when $default != null:
-return $default(_that.restaurantId,_that.lines,_that.status,_that.isQuoting,_that.restaurant,_that.quote,_that.paymentOptions,_that.mode,_that.paymentMethod,_that.instructions,_that.gift,_that.cutlery,_that.submitStatus,_that.failure,_that.submitFailure,_that.placedOrder,_that.quoteFailure);case _:
+return $default(_that.restaurantId,_that.lines,_that.status,_that.isQuoting,_that.restaurant,_that.quote,_that.paymentOptions,_that.mode,_that.paymentMethod,_that.instructions,_that.gift,_that.cutlery,_that.submitStatus,_that.failure,_that.submitFailure,_that.placedOrder,_that.quoteFailure,_that.repricedFrom);case _:
   return null;
 
 }
@@ -283,7 +286,7 @@ return $default(_that.restaurantId,_that.lines,_that.status,_that.isQuoting,_tha
 
 
 class _CheckoutState extends CheckoutState {
-  const _CheckoutState({required this.restaurantId, final  List<OrderLine> lines = const [], this.status = ViewStatus.initial, this.isQuoting = false, this.restaurant, this.quote, this.paymentOptions, this.mode = DeliveryMode.delivery, this.paymentMethod = PaymentMethodType.wallet, this.instructions, this.gift, this.cutlery = false, this.submitStatus = SubmitStatus.idle, this.failure, this.submitFailure, this.placedOrder, this.quoteFailure}): _lines = lines,super._();
+  const _CheckoutState({required this.restaurantId, final  List<OrderLine> lines = const [], this.status = ViewStatus.initial, this.isQuoting = false, this.restaurant, this.quote, this.paymentOptions, this.mode = DeliveryMode.delivery, this.paymentMethod = PaymentMethodType.wallet, this.instructions, this.gift, this.cutlery = false, this.submitStatus = SubmitStatus.idle, this.failure, this.submitFailure, this.placedOrder, this.quoteFailure, this.repricedFrom}): _lines = lines,super._();
   
 
 @override final  String restaurantId;
@@ -310,6 +313,9 @@ class _CheckoutState extends CheckoutState {
 @override final  Order? placedOrder;
 /// The last re-price failed: [quote] may be stale.
 @override final  Failure? quoteFailure;
+/// Signing in changed the total from this amount: payment was not made,
+/// the customer has to confirm the new [quote].
+@override final  Money? repricedFrom;
 
 /// Create a copy of CheckoutState
 /// with the given fields replaced by the non-null parameter values.
@@ -321,16 +327,16 @@ _$CheckoutStateCopyWith<_CheckoutState> get copyWith => __$CheckoutStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CheckoutState&&(identical(other.restaurantId, restaurantId) || other.restaurantId == restaurantId)&&const DeepCollectionEquality().equals(other._lines, _lines)&&(identical(other.status, status) || other.status == status)&&(identical(other.isQuoting, isQuoting) || other.isQuoting == isQuoting)&&(identical(other.restaurant, restaurant) || other.restaurant == restaurant)&&(identical(other.quote, quote) || other.quote == quote)&&(identical(other.paymentOptions, paymentOptions) || other.paymentOptions == paymentOptions)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.paymentMethod, paymentMethod) || other.paymentMethod == paymentMethod)&&(identical(other.instructions, instructions) || other.instructions == instructions)&&(identical(other.gift, gift) || other.gift == gift)&&(identical(other.cutlery, cutlery) || other.cutlery == cutlery)&&(identical(other.submitStatus, submitStatus) || other.submitStatus == submitStatus)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.submitFailure, submitFailure) || other.submitFailure == submitFailure)&&(identical(other.placedOrder, placedOrder) || other.placedOrder == placedOrder)&&(identical(other.quoteFailure, quoteFailure) || other.quoteFailure == quoteFailure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CheckoutState&&(identical(other.restaurantId, restaurantId) || other.restaurantId == restaurantId)&&const DeepCollectionEquality().equals(other._lines, _lines)&&(identical(other.status, status) || other.status == status)&&(identical(other.isQuoting, isQuoting) || other.isQuoting == isQuoting)&&(identical(other.restaurant, restaurant) || other.restaurant == restaurant)&&(identical(other.quote, quote) || other.quote == quote)&&(identical(other.paymentOptions, paymentOptions) || other.paymentOptions == paymentOptions)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.paymentMethod, paymentMethod) || other.paymentMethod == paymentMethod)&&(identical(other.instructions, instructions) || other.instructions == instructions)&&(identical(other.gift, gift) || other.gift == gift)&&(identical(other.cutlery, cutlery) || other.cutlery == cutlery)&&(identical(other.submitStatus, submitStatus) || other.submitStatus == submitStatus)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.submitFailure, submitFailure) || other.submitFailure == submitFailure)&&(identical(other.placedOrder, placedOrder) || other.placedOrder == placedOrder)&&(identical(other.quoteFailure, quoteFailure) || other.quoteFailure == quoteFailure)&&(identical(other.repricedFrom, repricedFrom) || other.repricedFrom == repricedFrom));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,restaurantId,const DeepCollectionEquality().hash(_lines),status,isQuoting,restaurant,quote,paymentOptions,mode,paymentMethod,instructions,gift,cutlery,submitStatus,failure,submitFailure,placedOrder,quoteFailure);
+int get hashCode => Object.hash(runtimeType,restaurantId,const DeepCollectionEquality().hash(_lines),status,isQuoting,restaurant,quote,paymentOptions,mode,paymentMethod,instructions,gift,cutlery,submitStatus,failure,submitFailure,placedOrder,quoteFailure,repricedFrom);
 
 @override
 String toString() {
-  return 'CheckoutState(restaurantId: $restaurantId, lines: $lines, status: $status, isQuoting: $isQuoting, restaurant: $restaurant, quote: $quote, paymentOptions: $paymentOptions, mode: $mode, paymentMethod: $paymentMethod, instructions: $instructions, gift: $gift, cutlery: $cutlery, submitStatus: $submitStatus, failure: $failure, submitFailure: $submitFailure, placedOrder: $placedOrder, quoteFailure: $quoteFailure)';
+  return 'CheckoutState(restaurantId: $restaurantId, lines: $lines, status: $status, isQuoting: $isQuoting, restaurant: $restaurant, quote: $quote, paymentOptions: $paymentOptions, mode: $mode, paymentMethod: $paymentMethod, instructions: $instructions, gift: $gift, cutlery: $cutlery, submitStatus: $submitStatus, failure: $failure, submitFailure: $submitFailure, placedOrder: $placedOrder, quoteFailure: $quoteFailure, repricedFrom: $repricedFrom)';
 }
 
 
@@ -341,7 +347,7 @@ abstract mixin class _$CheckoutStateCopyWith<$Res> implements $CheckoutStateCopy
   factory _$CheckoutStateCopyWith(_CheckoutState value, $Res Function(_CheckoutState) _then) = __$CheckoutStateCopyWithImpl;
 @override @useResult
 $Res call({
- String restaurantId, List<OrderLine> lines, ViewStatus status, bool isQuoting, Restaurant? restaurant, CheckoutQuote? quote, PaymentOptions? paymentOptions, DeliveryMode mode, PaymentMethodType paymentMethod, String? instructions, GiftDetails? gift, bool cutlery, SubmitStatus submitStatus, Failure? failure, Failure? submitFailure, Order? placedOrder, Failure? quoteFailure
+ String restaurantId, List<OrderLine> lines, ViewStatus status, bool isQuoting, Restaurant? restaurant, CheckoutQuote? quote, PaymentOptions? paymentOptions, DeliveryMode mode, PaymentMethodType paymentMethod, String? instructions, GiftDetails? gift, bool cutlery, SubmitStatus submitStatus, Failure? failure, Failure? submitFailure, Order? placedOrder, Failure? quoteFailure, Money? repricedFrom
 });
 
 
@@ -358,7 +364,7 @@ class __$CheckoutStateCopyWithImpl<$Res>
 
 /// Create a copy of CheckoutState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? restaurantId = null,Object? lines = null,Object? status = null,Object? isQuoting = null,Object? restaurant = freezed,Object? quote = freezed,Object? paymentOptions = freezed,Object? mode = null,Object? paymentMethod = null,Object? instructions = freezed,Object? gift = freezed,Object? cutlery = null,Object? submitStatus = null,Object? failure = freezed,Object? submitFailure = freezed,Object? placedOrder = freezed,Object? quoteFailure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? restaurantId = null,Object? lines = null,Object? status = null,Object? isQuoting = null,Object? restaurant = freezed,Object? quote = freezed,Object? paymentOptions = freezed,Object? mode = null,Object? paymentMethod = null,Object? instructions = freezed,Object? gift = freezed,Object? cutlery = null,Object? submitStatus = null,Object? failure = freezed,Object? submitFailure = freezed,Object? placedOrder = freezed,Object? quoteFailure = freezed,Object? repricedFrom = freezed,}) {
   return _then(_CheckoutState(
 restaurantId: null == restaurantId ? _self.restaurantId : restaurantId // ignore: cast_nullable_to_non_nullable
 as String,lines: null == lines ? _self._lines : lines // ignore: cast_nullable_to_non_nullable
@@ -377,7 +383,8 @@ as SubmitStatus,failure: freezed == failure ? _self.failure : failure // ignore:
 as Failure?,submitFailure: freezed == submitFailure ? _self.submitFailure : submitFailure // ignore: cast_nullable_to_non_nullable
 as Failure?,placedOrder: freezed == placedOrder ? _self.placedOrder : placedOrder // ignore: cast_nullable_to_non_nullable
 as Order?,quoteFailure: freezed == quoteFailure ? _self.quoteFailure : quoteFailure // ignore: cast_nullable_to_non_nullable
-as Failure?,
+as Failure?,repricedFrom: freezed == repricedFrom ? _self.repricedFrom : repricedFrom // ignore: cast_nullable_to_non_nullable
+as Money?,
   ));
 }
 

@@ -55,11 +55,14 @@ class LocationPickerCubit extends Cubit<LocationPickerState> {
   /// Moves the pin programmatically (search result, "recenter").
   void moveTo(GeoPoint center, {Place? place}) {
     _debounce?.cancel();
+    // Any lookup still in flight is for the old pin: never let it land.
+    _request++;
     emit(
       state.copyWith(
         center: center,
         place: place,
         isDragging: false,
+        isResolving: false,
         resolveFailed: false,
       ),
     );

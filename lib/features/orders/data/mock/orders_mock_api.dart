@@ -4,13 +4,14 @@ import 'package:tavada_eats/core/network/mock/mock_accounts.dart';
 import 'package:tavada_eats/core/network/mock/mock_database.dart';
 import 'package:tavada_eats/core/network/mock/mock_delivery_area.dart';
 import 'package:tavada_eats/core/network/mock/mock_server.dart';
+import 'package:tavada_eats/features/orders/data/mock/mock_order_lines.dart';
 import 'package:tavada_eats/features/orders/data/mock/mock_pricing.dart';
 
 /// Fake orders backend.
 ///
 /// Live orders progress on a compressed schedule computed from `placed_at`,
-/// so tracking moves on its own: placed → preparing (15s) → rider picks (35s)
-/// → dispatched (55s) → delivered (90s). Orders belong to the signed-in
+/// so tracking moves on its own: placed → preparing (4s) → rider picks (10s)
+/// → dispatched (17s) → delivered (25s). Orders belong to the signed-in
 /// user (`user_id`; fixture orders are the demo customer's). Wallet payments
 /// debit that user's account and append to `wallet_transactions`; every
 /// order earns [pointsPerPound] reward points per £1 spent.
@@ -29,10 +30,10 @@ class OrdersMockApi implements MockApi {
   final Random _random;
 
   static const schedule = [
-    ('preparing', Duration(seconds: 15), 'rider_assigned'),
-    ('rider_picked', Duration(seconds: 35), 'ready_for_pickup'),
-    ('dispatched', Duration(seconds: 55), 'picked_up'),
-    ('delivered', Duration(seconds: 90), 'arrived'),
+    ('preparing', Duration(seconds: 4), 'rider_assigned'),
+    ('rider_picked', Duration(seconds: 10), 'ready_for_pickup'),
+    ('dispatched', Duration(seconds: 17), 'picked_up'),
+    ('delivered', Duration(seconds: 25), 'arrived'),
   ];
 
   static const _rider = {
@@ -85,9 +86,9 @@ class OrdersMockApi implements MockApi {
     if (userId == null) return MockResponse.unauthorized();
     final tr = _isTurkish(req);
     final body = req.json;
-    final items = (body['items'] as List? ?? const [])
+    final requested = (body['items'] as List? ?? const [])
         .cast<Map<String, dynamic>>();
-    if (items.isEmpty) {
+    if (requested.isEmpty) {
       return MockResponse.validation(
         tr ? 'Sepetiniz boş.' : 'Your basket is empty.',
         code: 'empty_basket',
@@ -123,93 +124,106 @@ class OrdersMockApi implements MockApi {
       );
     }
 
-    final previous = await _db.where(
-      'orders',
-      (o) => o['live'] == true && MockAccounts.owns(o, userId),
-    );
-    final quote = MockPricing.quote(
+    // Prices come from the catalog, never from the client's basket.
+    final (items, invalid) = await MockOrderLines.resolve(
+      _db,
       restaurant: restaurant,
-      subtotalPence: MockPricing.subtotalPence(items),
-      pickup: pickup,
-      isFirstOrder: previous.isEmpty,
+      items: requested,
+      tr: tr,
     );
-    final total = quote['total'] as double;
+    if (invalid != null) return invalid;
 
-    final account = await _accounts.load(userId);
-    final wallet = Map<String, dynamic>.from(account['wallet'] as Map);
-    final balance = (wallet['balance'] as num).toDouble();
-    final payWithWallet = body['payment_method'] != 'card';
-    if (payWithWallet && balance < total) {
-      return MockResponse.validation(
-        tr
-            ? 'Cüzdan bakiyeniz bu sipariş için yetersiz. Bakiye yükleyin veya kartla ödeyin.'
-            : 'Your wallet balance is too low for this order. Top up or pay by card.',
-        code: 'insufficient_funds',
+    // First-order check, balance check, order insert and account update
+    // happen atomically: two quick orders can't both get the first-order
+    // deal or spend the same balance.
+    return _db.transaction(() async {
+      final quote = MockPricing.quote(
+        restaurant: restaurant,
+        subtotalPence: MockPricing.subtotalPence(items),
+        pickup: pickup,
+        isFirstOrder: await MockOrderLines.isFirstOrder(_db, userId),
       );
-    }
+      final total = quote['total'] as double;
 
-    final now = _clock();
-    final id = '${17900000 + _random.nextInt(99999)}';
-    final points = (total * pointsPerPound).floor();
-    final order = <String, dynamic>{
-      'id': id,
-      'user_id': userId,
-      'live': true,
-      'restaurant': {
-        'id': restaurant['id'],
-        'name': restaurant['name'],
-        'logo_url': restaurant['logo_url'],
-        'address': restaurant['address'],
-        'location': restaurant['location'],
-      },
-      'items': items,
-      'status': 'placed',
-      'placed_at': now.toIso8601String(),
-      // The demo runs on a compressed schedule (delivered after 90 s), so
-      // the promised time matches it instead of the quoted ETA.
-      'estimated_arrival': now.add(schedule.last.$2).toIso8601String(),
-      'subtotal': quote['subtotal'],
-      'delivery_fee': quote['delivery_fee'],
-      'service_fee': quote['service_fee'],
-      'discount': quote['discount'],
-      'total': total,
-      'delivery_mode': body['delivery_mode'] ?? 'delivery',
-      'payment_method': payWithWallet ? 'wallet' : 'card',
-      'address': body['address'],
-      'instructions': body['instructions'],
-      'gift': body['gift'],
-      'cutlery': body['cutlery'] ?? false,
-      'points_earned': points,
-    };
-    await _db.insert('orders', order);
+      final account = await _accounts.load(userId);
+      final wallet = Map<String, dynamic>.from(account['wallet'] as Map);
+      final balance = (wallet['balance'] as num).toDouble();
+      final payWithWallet = body['payment_method'] != 'card';
+      if (payWithWallet && balance < total) {
+        return MockResponse.validation(
+          tr
+              ? 'Cüzdan bakiyeniz bu sipariş için yetersiz. Bakiye yükleyin veya kartla ödeyin.'
+              : 'Your wallet balance is too low for this order. Top up or pay by card.',
+          code: 'insufficient_funds',
+        );
+      }
 
-    final rewards = Map<String, dynamic>.from(
-      (account['rewards'] as Map?) ?? const {},
-    );
-    rewards['points'] = ((rewards['points'] as num?) ?? 0).toInt() + points;
-    if (payWithWallet) {
-      wallet['balance'] = ((balance - total) * 100).round() / 100;
-    }
-    await _accounts.save(userId, {
-      ...account,
-      'wallet': wallet,
-      'rewards': rewards,
-    });
-    if (payWithWallet) {
-      await _db.insert('wallet_transactions', {
-        'id': 'wt-$id',
+      final now = _clock();
+      final id = '${17900000 + _random.nextInt(99999)}';
+      final points = (total * pointsPerPound).floor();
+      final order = <String, dynamic>{
+        'id': id,
         'user_id': userId,
-        'type': 'payment',
-        'amount': total,
-        'description': {
-          'en': 'Order at ${restaurant['name']}',
-          'tr': '${restaurant['name']} siparişi',
+        'live': true,
+        'restaurant': {
+          'id': restaurant['id'],
+          'name': restaurant['name'],
+          'logo_url': restaurant['logo_url'],
+          'address': restaurant['address'],
+          'location': restaurant['location'],
         },
-        'created_at': now.toIso8601String(),
-        'order_id': id,
+        'items': items,
+        'status': 'placed',
+        'placed_at': now.toUtc().toIso8601String(),
+        // The demo runs on a compressed schedule (delivered after 25 s), so
+        // the promised time matches it instead of the quoted ETA.
+        'estimated_arrival': now
+            .add(schedule.last.$2)
+            .toUtc()
+            .toIso8601String(),
+        'subtotal': quote['subtotal'],
+        'delivery_fee': quote['delivery_fee'],
+        'service_fee': quote['service_fee'],
+        'discount': quote['discount'],
+        'total': total,
+        'delivery_mode': body['delivery_mode'] ?? 'delivery',
+        'payment_method': payWithWallet ? 'wallet' : 'card',
+        'address': body['address'],
+        'instructions': body['instructions'],
+        'gift': body['gift'],
+        'cutlery': body['cutlery'] ?? false,
+        'points_earned': points,
+      };
+      await _db.insert('orders', order);
+
+      final rewards = Map<String, dynamic>.from(
+        (account['rewards'] as Map?) ?? const {},
+      );
+      rewards['points'] = ((rewards['points'] as num?) ?? 0).toInt() + points;
+      if (payWithWallet) {
+        wallet['balance'] = ((balance - total) * 100).round() / 100;
+      }
+      await _accounts.save(userId, {
+        ...account,
+        'wallet': wallet,
+        'rewards': rewards,
       });
-    }
-    return MockResponse.created(_hydrate(order));
+      if (payWithWallet) {
+        await _db.insert('wallet_transactions', {
+          'id': 'wt-$id',
+          'user_id': userId,
+          'type': 'payment',
+          'amount': total,
+          'description': {
+            'en': 'Order at ${restaurant['name']}',
+            'tr': '${restaurant['name']} siparişi',
+          },
+          'created_at': now.toUtc().toIso8601String(),
+          'order_id': id,
+        });
+      }
+      return MockResponse.created(_hydrate(order));
+    });
   }
 
   Future<MockResponse> _list(MockRequest req) async {
@@ -227,8 +241,9 @@ class OrdersMockApi implements MockApi {
             })
             .toList()
           ..sort(
-            (a, b) =>
-                (b['placed_at'] as String).compareTo(a['placed_at'] as String),
+            (a, b) => DateTime.parse(
+              b['placed_at'] as String,
+            ).compareTo(DateTime.parse(a['placed_at'] as String)),
           );
     return MockResponse.ok(orders);
   }
@@ -255,6 +270,14 @@ class OrdersMockApi implements MockApi {
     final existing = await _db.findById('orders', req.param('id')!);
     if (existing == null || !MockAccounts.owns(existing, userId)) {
       return MockResponse.notFound();
+    }
+    if (_hydrate(existing)['status'] != 'delivered') {
+      return MockResponse.validation(
+        _isTurkish(req)
+            ? 'Siparişinizi teslim edildikten sonra puanlayabilirsiniz.'
+            : 'You can rate your order once it has been delivered.',
+        code: 'not_delivered',
+      );
     }
     final updated = await _db.update('orders', req.param('id')!, {
       'rating': rating,

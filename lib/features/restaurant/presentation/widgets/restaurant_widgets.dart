@@ -372,7 +372,9 @@ class _RestaurantInfoState extends State<_RestaurantInfo> {
           );
     final status = r.isOpen
         ? l10n.restaurantOpenUntil(r.closesAt ?? '')
-        : l10n.restaurantClosedOpensAt(r.opensAt ?? '');
+        : r.opensAt == null
+        ? l10n.restaurantClosedNow
+        : l10n.restaurantClosedOpensAt(r.opensAt!);
     // Figma: 14 Regular row titles, dividers start under the text.
     final rowText = AppTypography.bodyMedium.copyWith(
       fontWeight: FontWeight.w400,

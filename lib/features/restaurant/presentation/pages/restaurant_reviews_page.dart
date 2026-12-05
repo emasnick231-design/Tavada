@@ -51,10 +51,21 @@ class _ReviewsView extends StatelessWidget {
             failure: state.failure,
             onRetry: cubit.load,
             isEmpty: summary == null,
-            loading: const Center(child: CircularProgressIndicator()),
-            builder: (_) => NotificationListener<ScrollNotification>(
+            loading: const _ReviewsSkeleton(),
+            builder: (_) => NotificationListener<Notification>(
+              // Metrics notifications also arrive after layout, so a first
+              // page that fits on screen (tablets) still loads the rest.
               onNotification: (n) {
-                if (n.metrics.extentAfter < 400) unawaited(cubit.loadMore());
+                final metrics = switch (n) {
+                  ScrollNotification(:final metrics) => metrics,
+                  ScrollMetricsNotification(:final metrics) => metrics,
+                  _ => null,
+                };
+                if (metrics != null &&
+                    metrics.axis == Axis.vertical &&
+                    metrics.extentAfter < 400) {
+                  unawaited(cubit.loadMore());
+                }
                 return false;
               },
               child: ListView(
@@ -106,9 +117,7 @@ class _ReviewsView extends StatelessWidget {
                         if (state.isLoadingMore)
                           const Padding(
                             padding: EdgeInsets.all(AppSpacing.lg),
-                            child: Center(
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            ),
+                            child: Center(child: AppLoader()),
                           ),
                         const SizedBox(height: AppSpacing.lg),
                       ],
@@ -358,6 +367,62 @@ class _ReviewCardState extends State<_ReviewCard> {
               child: Text(r.restaurantReply!, style: body),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Shimmering stand-in that mirrors the real layout (summary + comments) so
+/// the swap to content is seamless.
+class _ReviewsSkeleton extends StatelessWidget {
+  const _ReviewsSkeleton();
+
+  static const _summary = ReviewSummary(
+    average: 4.6,
+    total: 128,
+    distribution: {'5': 90, '4': 24, '3': 8, '2': 4, '1': 2},
+  );
+  static final _review = Review(
+    id: 'skeleton',
+    authorName: 'Customer',
+    rating: 5,
+    comment:
+        'Lovely jollof, generous portions and it arrived hot. '
+        'Will definitely order again.',
+    createdAt: DateTime(2026),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return AppSkeleton(
+      enabled: true,
+      child: ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        children: [
+          const Padding(
+            padding: EdgeInsets.all(AppSpacing.gutter),
+            child: _Summary(summary: _summary),
+          ),
+          ColoredBox(
+            color: context.colors.surfaceMuted,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SectionHeader(title: context.l10n.reviewsComments),
+                for (var i = 0; i < 4; i++)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.gutter,
+                      0,
+                      AppSpacing.gutter,
+                      AppSpacing.md,
+                    ),
+                    child: _ReviewCard(review: _review),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );

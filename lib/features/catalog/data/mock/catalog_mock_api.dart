@@ -339,12 +339,57 @@ class CatalogMockApi implements MockApi {
         ...(doc['summary'] as Map<String, dynamic>),
         'average': r['rating'],
         'total': r['rating_count'],
+        // The fixture's histogram belongs to one store: derive each store's
+        // own from its rating and review count.
+        'distribution': _distribution(
+          (r['rating'] as num).toDouble(),
+          (r['rating_count'] as num).toInt(),
+        ),
         'ai_summary': r['ai_summary'] ?? (doc['summary'] as Map)['ai_summary'],
       },
       'reviews': slice,
       'page': page,
       'has_more': start + pageSize < all.length,
     });
+  }
+
+  /// Star counts ("1".."5") summing to [total] whose mean is [average]:
+  /// the max-entropy shape `p(k) ∝ e^(θk)`, with θ found by bisection.
+  static Map<String, int> _distribution(double average, int total) {
+    final target = average.clamp(1.0, 5.0);
+    List<double> shares(double theta) {
+      final w = [for (var k = 1; k <= 5; k++) math.exp(theta * (k - 3))];
+      final sum = w.fold<double>(0, (a, b) => a + b);
+      return [for (final x in w) x / sum];
+    }
+
+    double mean(List<double> p) {
+      var m = 0.0;
+      for (var i = 0; i < 5; i++) {
+        m += (i + 1) * p[i];
+      }
+      return m;
+    }
+
+    var lo = -20.0;
+    var hi = 20.0;
+    for (var i = 0; i < 60; i++) {
+      final mid = (lo + hi) / 2;
+      if (mean(shares(mid)) < target) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    final p = shares((lo + hi) / 2);
+    final counts = [for (final x in p) (x * total).floor()];
+    // Hand the rounding remainder to the most common ratings.
+    final order = [0, 1, 2, 3, 4]..sort((a, b) => p[b].compareTo(p[a]));
+    var left = total - counts.fold<int>(0, (a, b) => a + b);
+    for (var i = 0; left > 0; i = (i + 1) % 5, left--) {
+      counts[order[i]]++;
+    }
+    return {for (var k = 1; k <= 5; k++) '$k': counts[k - 1]};
   }
 
   Future<MockResponse> _popularItems(MockRequest req) async {

@@ -64,5 +64,8 @@
   "checkoutQuoteFailed": "Toplamınızı güncelleyemedik. Ödemeden önce tekrar deneyin.",
   "checkoutTopUp": "Bakiye yükle",
   "checkoutWalletBlocked": "Devam etmek için cüzdanınıza bakiye yükleyin veya kartla ödeyin.",
-  "checkoutClosedShort": "{store} kapalı · {time} itibarıyla açık"
+  "checkoutClosedShort": "{store} kapalı · {time} itibarıyla açık",
+  "checkoutTotalChanged": "Toplamınız {previous} tutarından {total} tutarına değişti. Ödeme alınmadı: kontrol edip Ödeme yap'a dokunun.",
+  "checkoutClosedBannerNow": "{store} şu anda kapalı.",
+  "checkoutClosedShortNow": "{store} kapalı"
 }

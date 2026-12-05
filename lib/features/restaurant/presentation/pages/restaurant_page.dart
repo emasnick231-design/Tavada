@@ -30,9 +30,23 @@ const _tabBarHeight = 56.0;
 /// Restaurant: cover, details, offers, AI summary, popular orders and the
 /// full menu with a sticky section bar.
 class RestaurantPage extends StatelessWidget {
-  const RestaurantPage({required this.restaurantId, super.key});
+  const RestaurantPage({
+    required this.restaurantId,
+    super.key,
+    this.preview,
+    this.coverHeroTag,
+  });
 
   final String restaurantId;
+
+  /// The card's restaurant, when opened from a list: cover, name and stats
+  /// render on the first frame (so the cover can fly in as a hero) while
+  /// the menu loads.
+  final Restaurant? preview;
+
+  /// Hero tag of the tapped card's cover (cards in different rails use
+  /// different tags); defaults to [Restaurant.coverHeroTag].
+  final Object? coverHeroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -42,13 +56,16 @@ class RestaurantPage extends StatelessWidget {
         unawaited(cubit.load());
         return cubit;
       },
-      child: const _RestaurantView(),
+      child: _RestaurantView(preview: preview, coverHeroTag: coverHeroTag),
     );
   }
 }
 
 class _RestaurantView extends StatefulWidget {
-  const _RestaurantView();
+  const _RestaurantView({this.preview, this.coverHeroTag});
+
+  final Restaurant? preview;
+  final Object? coverHeroTag;
 
   @override
   State<_RestaurantView> createState() => _RestaurantViewState();
@@ -141,7 +158,11 @@ class _RestaurantViewState extends State<_RestaurantView> {
           );
         }
         final loading = restaurant == null;
-        final r = restaurant ?? RestaurantCard.placeholderRestaurant();
+        final preview = loading ? widget.preview : null;
+        final r =
+            restaurant ?? preview ?? RestaurantCard.placeholderRestaurant();
+        // Real data (or the card's preview) is shown as is, never shimmered.
+        final known = !loading || preview != null;
         for (final s in state.menu) {
           _sectionKeys.putIfAbsent(s.id, GlobalKey.new);
         }
@@ -155,9 +176,15 @@ class _RestaurantViewState extends State<_RestaurantView> {
                 _CoverAppBar(
                   restaurant: r,
                   collapsed: _collapsed,
-                  enableHero: !loading,
+                  enableHero: known,
+                  heroTag: widget.coverHeroTag,
                 ),
-                SliverToBoxAdapter(child: _Header(restaurant: r)),
+                SliverToBoxAdapter(
+                  child: Skeleton.keep(
+                    keep: known,
+                    child: _Header(restaurant: r),
+                  ),
+                ),
                 if (r.offers.isNotEmpty)
                   SliverToBoxAdapter(
                     child: SizedBox(
@@ -198,6 +225,17 @@ class _RestaurantViewState extends State<_RestaurantView> {
                 const SliverToBoxAdapter(
                   child: SizedBox(height: AppSpacing.lg),
                 ),
+                // Menu-shaped shimmer under the preview while it loads.
+                if (loading && preview != null)
+                  SliverToBoxAdapter(
+                    child: Column(
+                      children: [
+                        const SectionGap(),
+                        for (var i = 0; i < 4; i++)
+                          MenuItemTile(item: DishCard.placeholderItem(i)),
+                      ],
+                    ),
+                  ),
                 if (state.menu.isNotEmpty) ...[
                   SliverPersistentHeader(
                     pinned: true,
@@ -208,13 +246,13 @@ class _RestaurantViewState extends State<_RestaurantView> {
                       onMenu: () => _openMenuSheet(state.menu),
                     ),
                   ),
-                  for (final section in state.menu)
+                  for (var i = 0; i < state.menu.length; i++)
                     SliverToBoxAdapter(
                       child: _MenuSectionView(
-                        key: _sectionKeys[section.id],
+                        key: _sectionKeys[state.menu[i].id],
                         restaurant: r,
-                        section: section,
-                      ),
+                        section: state.menu[i],
+                      ).entrance(index: i),
                     ),
                 ],
                 SliverToBoxAdapter(
@@ -236,11 +274,13 @@ class _CoverAppBar extends StatelessWidget {
     required this.restaurant,
     required this.collapsed,
     required this.enableHero,
+    this.heroTag,
   });
 
   final Restaurant restaurant;
   final ValueNotifier<bool> collapsed;
   final bool enableHero;
+  final Object? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -314,28 +354,31 @@ class _CoverAppBar extends StatelessWidget {
           flexibleSpace: FlexibleSpaceBar(
             // Cover + a white strip the logo overlaps (it has to live in
             // the app bar: pinned headers paint above the content).
-            background: Stack(
-              children: [
-                Positioned.fill(
-                  bottom: _logoOverlap,
-                  child: AppImage(
-                    r.coverUrl,
-                    heroTag: enableHero ? r.coverHeroTag : null,
-                  ),
-                ),
-                Positioned(
-                  left: AppSpacing.gutter,
-                  bottom: 0,
-                  child: Hero(
-                    tag: r.logoHeroTag,
-                    child: AppAvatar(
-                      imageUrl: r.logoUrl,
-                      size: _logoSize,
-                      borderColor: colors.surface,
+            background: Skeleton.keep(
+              keep: enableHero,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    bottom: _logoOverlap,
+                    child: AppImage(
+                      r.coverUrl,
+                      heroTag: enableHero ? heroTag ?? r.coverHeroTag : null,
                     ),
                   ),
-                ),
-              ],
+                  Positioned(
+                    left: AppSpacing.gutter,
+                    bottom: 0,
+                    child: Hero(
+                      tag: r.logoHeroTag,
+                      child: AppAvatar(
+                        imageUrl: r.logoUrl,
+                        size: _logoSize,
+                        borderColor: colors.surface,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -562,8 +605,10 @@ class _PopularOrders extends StatelessWidget {
                 item: item,
                 enableHero: false,
                 quantity: cart.quantityOf(restaurant.id, item.id),
-                onTap: () =>
-                    context.push(AppRoutes.menuItem(restaurant.id, item.id)),
+                onTap: () => context.push(
+                  AppRoutes.menuItem(restaurant.id, item.id),
+                  extra: item,
+                ),
                 onAdd: () => quickAddToCart(
                   context,
                   item: item,
@@ -616,6 +661,7 @@ class _MenuSectionView extends StatelessWidget {
             quantity: cart.quantityOf(restaurant.id, section.items[i].id),
             onTap: () => context.push(
               AppRoutes.menuItem(restaurant.id, section.items[i].id),
+              extra: section.items[i],
             ),
             onAdd: () => quickAddToCart(
               context,

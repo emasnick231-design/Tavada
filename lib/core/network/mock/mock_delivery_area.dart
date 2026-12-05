@@ -47,8 +47,7 @@ abstract final class MockDeliveryArea {
   }
 
   /// Every demo store delivers everywhere (see class docs).
-  static bool delivers(Map<String, dynamic> restaurant, GeoPoint? from) =>
-      true;
+  static bool delivers(Map<String, dynamic> restaurant, GeoPoint? from) => true;
 
   /// [restaurant] with distance / ETA for [from] (unchanged without one, or
   /// when the address is far from the demo stores).

@@ -2,11 +2,13 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show basicLocaleListResolution;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tavada_eats/app/flavor/flavor_config.dart';
 import 'package:tavada_eats/app/router/app_router.dart';
+import 'package:tavada_eats/core/l10n/l10n.dart' show supportedAppLocales;
 import 'package:tavada_eats/core/network/api_client.dart';
 import 'package:tavada_eats/core/network/dio_factory.dart';
 import 'package:tavada_eats/core/network/interceptors/auth_interceptor.dart';
@@ -14,6 +16,7 @@ import 'package:tavada_eats/core/network/mock/mock_database.dart';
 import 'package:tavada_eats/core/network/mock/mock_server.dart';
 import 'package:tavada_eats/core/network/network_info.dart';
 import 'package:tavada_eats/core/session/session_cubit.dart';
+import 'package:tavada_eats/core/session/user_data_vault.dart';
 import 'package:tavada_eats/core/settings/settings_cubit.dart';
 import 'package:tavada_eats/core/storage/local_storage.dart';
 import 'package:tavada_eats/core/storage/secure_storage.dart';
@@ -68,7 +71,10 @@ Future<void> configureDependencies(FlavorConfig config) async {
     )
     ..registerLazySingleton<NetworkInfo>(() => NetworkInfo(Connectivity()))
     // App-scoped state.
-    ..registerLazySingleton<SessionCubit>(() => SessionCubit(sl()))
+    ..registerLazySingleton<UserDataVault>(() => UserDataVault(sl()))
+    ..registerLazySingleton<SessionCubit>(
+      () => SessionCubit(sl(), vault: sl()),
+    )
     ..registerLazySingleton<SettingsCubit>(SettingsCubit.new)
     // Networking.
     ..registerLazySingleton<MockDatabase>(
@@ -78,9 +84,16 @@ Future<void> configureDependencies(FlavorConfig config) async {
     ..registerLazySingleton<AuthInterceptor>(
       () => AuthInterceptor(
         sl(),
+        // The language the UI actually shows: the user's choice, else the
+        // same resolution MaterialApp applies to the device's preferences.
         localeProvider: () =>
             sl<SettingsCubit>().state.languageCode ??
-            PlatformDispatcher.instance.locale.languageCode,
+            basicLocaleListResolution(
+              PlatformDispatcher.instance.locales,
+              supportedAppLocales,
+            ).languageCode,
+        isAuthenticated: () => sl<SessionCubit>().state.isAuthenticated,
+        onUnauthorized: () => sl<SessionCubit>().signOut(),
         locationProvider: () {
           final point = sl<SessionCubit>().state.address?.location;
           return point == null ? null : '${point.latitude},${point.longitude}';
@@ -101,4 +114,8 @@ Future<void> configureDependencies(FlavorConfig config) async {
   }
 
   sl.registerLazySingleton<AppRouter>(() => AppRouter(sl()));
+
+  // Tokens left by a previous install / account never outlive a guest
+  // session.
+  await sl<SessionCubit>().reconcileCredentials();
 }

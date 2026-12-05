@@ -12,6 +12,7 @@ class LocationPickerArgs {
     this.center,
     this.place,
     this.popOnSelect = false,
+    this.from,
   });
 
   /// Initial pin position; defaults to the saved address or [defaultMapCenter].
@@ -22,4 +23,8 @@ class LocationPickerArgs {
 
   /// Return to the caller (e.g. checkout) instead of going home.
   final bool popOnSelect;
+
+  /// Screen to open after selecting (onboarding detour from a deep link);
+  /// home when `null`.
+  final String? from;
 }

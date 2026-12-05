@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tavada_eats/core/error/failure.dart';
 import 'package:tavada_eats/core/error/result.dart';
 import 'package:tavada_eats/core/storage/local_storage.dart';
 import 'package:tavada_eats/features/catalog/catalog.dart';
@@ -68,6 +71,43 @@ void main() {
     await cubit.submit('jollof');
     expect(cubit.state.filter.categoryId, isNull);
     expect(cubit.state.filter.cuisineIds, isEmpty);
+    await cubit.close();
+  });
+
+  // Review 4 #5: an answer for an earlier prefix showed under newer text.
+  test('a slow answer for an older prefix is dropped', () async {
+    final slow = Completer<Either<Failure, List<String>>>();
+    when(
+      () => repository.searchSuggestions('p'),
+    ).thenAnswer((_) => slow.future);
+    when(
+      () => repository.searchSuggestions('puff'),
+    ).thenAnswer((_) async => const Right(['Puff puff']));
+    final cubit = SearchCubit(repository, storage)..queryChanged('p');
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    cubit.queryChanged('puff');
+    slow.complete(const Right(['Pepper soup']));
+    await pumpEventQueue();
+    expect(cubit.state.suggestions, isNot(contains('Pepper soup')));
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(cubit.state.suggestions, ['Puff puff']);
+    await cubit.close();
+  });
+
+  // Review 4 #6: a free-text submit waiting for discovery overrode a tile.
+  test('a later tile tap wins over a pending free-text submit', () async {
+    final cubit = SearchCubit(repository, storage);
+    final discovery = cubit.loadDiscovery();
+    final text = cubit.submit('jollof');
+    await cubit.submit(
+      'Breakfast',
+      filter: const RestaurantFilter(categoryId: 'breakfast'),
+    );
+    await discovery;
+    await text;
+    await pumpEventQueue();
+    expect(cubit.state.query, 'Breakfast');
+    expect(cubit.state.filter.categoryId, 'breakfast');
     await cubit.close();
   });
 }

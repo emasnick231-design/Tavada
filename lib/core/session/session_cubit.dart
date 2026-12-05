@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:tavada_eats/core/models/delivery_address.dart';
 import 'package:tavada_eats/core/models/user_profile.dart';
+import 'package:tavada_eats/core/session/user_data_vault.dart';
 import 'package:tavada_eats/core/storage/secure_storage.dart';
 
 part 'session_cubit.freezed.dart';
@@ -34,15 +35,23 @@ abstract class SessionState with _$SessionState {
 }
 
 class SessionCubit extends HydratedCubit<SessionState> {
-  SessionCubit(this._secureStorage) : super(const SessionState());
+  SessionCubit(this._secureStorage, {this._vault})
+    : super(const SessionState());
 
   final SecureStorage _secureStorage;
+
+  /// Keeps each customer's delivery address while they are signed out.
+  final UserDataVault? _vault;
 
   /// "Continue as guest" on the welcome screen. Only lasts for this launch:
   /// see [fromJson].
   void continueAsGuest() => emit(state.copyWith(hasCompletedWelcome: true));
 
   /// Called by the auth feature after a successful sign in / sign up.
+  ///
+  /// A returning customer gets their own delivery address back. A guest who
+  /// just picked an address keeps it; switching straight from another
+  /// account never keeps that account's address.
   Future<void> signIn({
     required UserProfile user,
     required String accessToken,
@@ -52,7 +61,16 @@ class SessionCubit extends HydratedCubit<SessionState> {
       accessToken: accessToken,
       refreshToken: refreshToken,
     );
-    emit(state.copyWith(user: user, hasCompletedWelcome: true));
+    final previous = state.user;
+    var address = state.address;
+    if (previous != null && previous.id != user.id) {
+      await _vault?.saveAddress(previous.id, address);
+      address = null;
+    }
+    address = _vault?.address(user.id) ?? address;
+    emit(
+      state.copyWith(user: user, address: address, hasCompletedWelcome: true),
+    );
   }
 
   void updateUser(UserProfile user) => emit(state.copyWith(user: user));
@@ -60,11 +78,29 @@ class SessionCubit extends HydratedCubit<SessionState> {
   void setAddress(DeliveryAddress address) =>
       emit(state.copyWith(address: address));
 
-  /// Clears credentials and returns the user to the welcome screen. The
-  /// delivery address is kept so browsing keeps working after sign out.
+  /// Clears credentials and returns the user to the welcome screen.
+  ///
+  /// Nothing about the customer stays visible to the next person on the
+  /// device: their delivery address is put away in the [UserDataVault] and
+  /// comes back only when they sign in again.
   Future<void> signOut() async {
-    await _secureStorage.clear();
-    emit(state.copyWith(user: null, hasCompletedWelcome: false));
+    final user = state.user;
+    try {
+      if (user != null) await _vault?.saveAddress(user.id, state.address);
+      await _secureStorage.clear();
+    } finally {
+      // Even if storage fails, the customer must end up signed out.
+      emit(
+        state.copyWith(user: null, address: null, hasCompletedWelcome: false),
+      );
+    }
+  }
+
+  /// Run once at launch: a session restored as a guest (fresh install, iOS
+  /// reinstall whose Keychain survived, unreadable saved session) must not
+  /// keep a previous customer's tokens around.
+  Future<void> reconcileCredentials() async {
+    if (state.isGuest) await _secureStorage.clear();
   }
 
   @override

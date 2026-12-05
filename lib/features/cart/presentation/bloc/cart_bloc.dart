@@ -21,9 +21,25 @@ class CartBloc extends HydratedBloc<CartEvent, CartState> {
     on<CartItemRemoved>(_onRemoved);
     on<CartStoreCleared>(_onStoreCleared);
     on<CartCleared>((_, emit) => emit(const CartState()));
+    on<CartRestored>(_onRestored);
   }
 
   final DateTime Function() _clock;
+
+  void _onRestored(CartRestored event, Emitter<CartState> emit) {
+    try {
+      final saved = CartState.fromJson(event.json);
+      // Never throw away what is in the basket right now.
+      emit(saved.copyWith(carts: {...saved.carts, ...state.carts}));
+    } on Object {
+      // A basket saved by an older app version: start empty instead.
+    }
+  }
+
+  /// Most of one line a basket holds (the quantity stepper's maximum).
+  static const maxLineQuantity = 99;
+
+  static int _clamp(int quantity) => quantity.clamp(1, maxLineQuantity);
 
   void _onAdded(CartItemAdded event, Emitter<CartState> emit) {
     final store = event.store;
@@ -39,11 +55,11 @@ class CartBloc extends HydratedBloc<CartEvent, CartState> {
     final index = items.indexWhere((i) => i.sameConfigurationAs(event.item));
     String lineId;
     if (index == -1) {
-      items.add(event.item);
+      items.add(event.item.copyWith(quantity: _clamp(event.item.quantity)));
       lineId = event.item.id;
     } else {
       final merged = items[index].copyWith(
-        quantity: items[index].quantity + event.item.quantity,
+        quantity: _clamp(items[index].quantity + event.item.quantity),
       );
       items[index] = merged;
       lineId = merged.id;
@@ -72,11 +88,11 @@ class CartBloc extends HydratedBloc<CartEvent, CartState> {
     final items = <CartItem>[
       for (final i in cart.items)
         if (twin != null && i.id == twin.id)
-          i.copyWith(quantity: i.quantity + event.item.quantity)
+          i.copyWith(quantity: _clamp(i.quantity + event.item.quantity))
         else if (i.id != event.item.id)
           i
         else if (twin == null)
-          event.item,
+          event.item.copyWith(quantity: _clamp(event.item.quantity)),
     ];
     _emitCart(emit, cart.copyWith(items: items, updatedAt: _clock()));
   }
@@ -92,7 +108,7 @@ class CartBloc extends HydratedBloc<CartEvent, CartState> {
         if (i.id != event.lineId)
           i
         else if (event.quantity > 0)
-          i.copyWith(quantity: event.quantity),
+          i.copyWith(quantity: _clamp(event.quantity)),
     ];
     _emitCart(emit, cart.copyWith(items: items, updatedAt: _clock()));
   }

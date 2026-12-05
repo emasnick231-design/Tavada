@@ -13,9 +13,14 @@ class AuthMockApi implements MockApi {
 
   final MockDatabase _db;
 
+  /// Issued password-reset tokens → the email they were issued for. Single
+  /// use: a token resets only that account's password, once.
+  final Map<String, String> _resetTokens = {};
+
   @override
   List<MockRoute> get routes => [
     MockRoute.post('/auth/sign-up/check-email', _checkEmail),
+    MockRoute.post('/auth/sign-up/check-phone', _checkPhone),
     MockRoute.post('/auth/sign-up', _signUp),
     MockRoute.post('/auth/otp/send', _sendOtp),
     MockRoute.post('/auth/otp/verify', _verifyOtp),
@@ -46,14 +51,27 @@ class AuthMockApi implements MockApi {
     return matches.isEmpty ? null : matches.first;
   }
 
-  Future<Map<String, dynamic>?> _byPhone(String phone) async {
+  Future<List<Map<String, dynamic>>> _usersWithPhone(String phone) {
     final target = _digits(phone);
-    final matches = await _db.where(
+    return _db.where(
       _users,
-      (u) => _digits('${u['phone'] ?? ''}') == target,
+      (u) => target.isNotEmpty && _digits('${u['phone'] ?? ''}') == target,
     );
-    return matches.isEmpty ? null : matches.first;
   }
+
+  /// The one account using [phone]. Ambiguous numbers (legacy duplicates)
+  /// never log anyone in: we can't tell whose account it is.
+  Future<Map<String, dynamic>?> _byPhone(String phone) async {
+    final matches = await _usersWithPhone(phone);
+    return matches.length == 1 ? matches.single : null;
+  }
+
+  static MockResponse _phoneTaken() => MockResponse.error(
+    409,
+    code: 'phone_taken',
+    message: 'This number is already linked to another account.',
+    fields: const {'phone': 'taken'},
+  );
 
   static Map<String, dynamic> _session(Map<String, dynamic> user) {
     final stamp = DateTime.now().millisecondsSinceEpoch;
@@ -101,6 +119,19 @@ class AuthMockApi implements MockApi {
     return MockResponse.ok(const {'available': true});
   }
 
+  Future<MockResponse> _checkPhone(MockRequest req) async {
+    final phone = '${req.json['phone'] ?? ''}'.replaceAll(' ', '');
+    if (!RegExp(r'^\+\d{7,15}$').hasMatch(phone)) {
+      return MockResponse.validation(
+        'Enter a valid phone number.',
+        code: 'invalid_phone',
+        fields: const {'phone': 'invalid'},
+      );
+    }
+    if ((await _usersWithPhone(phone)).isNotEmpty) return _phoneTaken();
+    return MockResponse.ok(const {'available': true});
+  }
+
   MockResponse _sendOtp(MockRequest req) {
     final destination = '${req.json['destination'] ?? ''}';
     if (destination.isEmpty) {
@@ -114,8 +145,14 @@ class AuthMockApi implements MockApi {
 
   MockResponse _verifyOtp(MockRequest req) {
     if (req.json['code'] != validCode) return _invalidCode();
-    final stamp = DateTime.now().millisecondsSinceEpoch;
-    return MockResponse.ok({'verification_token': 'vt_$stamp'});
+    final stamp = DateTime.now().microsecondsSinceEpoch;
+    final token = 'vt_${stamp}_${_resetTokens.length}';
+    if (req.json['purpose'] == 'reset_password') {
+      _resetTokens[token] = '${req.json['destination'] ?? ''}'
+          .trim()
+          .toLowerCase();
+    }
+    return MockResponse.ok({'verification_token': token});
   }
 
   Future<MockResponse> _signUp(MockRequest req) async {
@@ -128,6 +165,10 @@ class AuthMockApi implements MockApi {
         code: 'email_taken',
         message: 'An account with this email already exists.',
       );
+    }
+    // One account per phone number: phone login must be unambiguous.
+    if ((await _usersWithPhone('${body['phone'] ?? ''}')).isNotEmpty) {
+      return _phoneTaken();
     }
     final password = '${body['password'] ?? ''}';
     if (!_isStrong(password)) {
@@ -189,7 +230,9 @@ class AuthMockApi implements MockApi {
 
   Future<MockResponse> _resetPassword(MockRequest req) async {
     final body = req.json;
-    if (!'${body['verification_token'] ?? ''}'.startsWith('vt_')) {
+    final email = '${body['email'] ?? ''}'.trim().toLowerCase();
+    final token = '${body['verification_token'] ?? ''}';
+    if (_resetTokens[token] != email) {
       return MockResponse.validation(
         'This reset link has expired. Request a new code.',
         code: 'invalid_token',
@@ -201,7 +244,8 @@ class AuthMockApi implements MockApi {
         code: 'weak_password',
       );
     }
-    final user = await _byEmail('${body['email'] ?? ''}');
+    _resetTokens.remove(token);
+    final user = await _byEmail(email);
     if (user != null) {
       await _db.update(_users, '${user['id']}', {'password': body['password']});
     }

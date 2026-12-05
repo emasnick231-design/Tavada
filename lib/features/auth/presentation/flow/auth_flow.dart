@@ -94,10 +94,27 @@ class ResetPasswordArgs {
 }
 
 /// Last arguments of the code / new-password steps, so those screens
-/// survive being rebuilt without `extra` (restored route, deep link, …).
+/// survive being rebuilt without `extra` (restored route, …).
+///
+/// Only used when the URL names the same destination / email, never holds
+/// a sign-up draft (it contains the password), and is wiped as soon as the
+/// flow completes or the signed-in user changes.
 abstract final class AuthFlowMemory {
   static OtpArgs? otp;
   static ResetPasswordArgs? reset;
+
+  static void clear() {
+    otp = null;
+    reset = null;
+  }
+}
+
+extension ResetPasswordArgsLocationX on ResetPasswordArgs {
+  /// `/auth/reset-password?email=…&from=…` (the token never goes in a URL).
+  String get location => Uri(
+    path: AppRoutes.resetPassword,
+    queryParameters: {'email': email, 'from': ?flow.from},
+  ).toString();
 }
 
 extension OtpArgsLocationX on OtpArgs {
@@ -150,6 +167,7 @@ Future<void> completeAuthentication(
   String? from,
 }) async {
   final cubit = context.read<SessionCubit>();
+  AuthFlowMemory.clear();
   await cubit.signIn(
     user: session.user,
     accessToken: session.accessToken,
@@ -201,5 +219,6 @@ String authErrorMessage(
   NotFoundFailure() when phoneLogin => l10n.authErrorPhoneNotFound,
   ValidationFailure(code: 'invalid_otp') => l10n.authErrorInvalidCode,
   ValidationFailure(code: 'email_taken') => l10n.authErrorEmailTaken,
+  ValidationFailure(code: 'phone_taken') => l10n.authErrorPhoneTaken,
   _ => failure.localizedMessage(l10n),
 };

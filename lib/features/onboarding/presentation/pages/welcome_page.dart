@@ -27,9 +27,26 @@ class WelcomePage extends StatefulWidget {
 class _WelcomePageState extends State<WelcomePage> {
   bool _showProviders = false;
 
+  /// The screen a deep link asked for before we detoured here, if any.
+  String? get _from => AppRoutes.returnTarget(
+    GoRouterState.of(context).uri.queryParameters[AppRoutes.fromParam],
+  );
+
+  /// [path] carrying [_from] on to the auth flow.
+  String _withFrom(String path) {
+    final from = _from;
+    return from == null
+        ? path
+        : Uri(
+            path: path,
+            queryParameters: {AppRoutes.fromParam: from},
+          ).toString();
+  }
+
   void _continueAsGuest() {
+    final destination = AppRoutes.afterOnboarding(_from);
     context.read<SessionCubit>().continueAsGuest();
-    context.go(AppRoutes.home);
+    context.go(destination);
   }
 
   void _comingSoon(String feature) => AppToast.show(
@@ -116,10 +133,10 @@ class _WelcomePageState extends State<WelcomePage> {
                 child: _WelcomeSheet(
                   showProviders: _showProviders,
                   onGetStarted: () => setState(() => _showProviders = true),
-                  onLogIn: () => context.push(AppRoutes.login),
+                  onLogIn: () => context.push(_withFrom(AppRoutes.login)),
                   onApple: () => _comingSoon(l10n.onboardingAppleSignIn),
                   onGoogle: () => _comingSoon(l10n.onboardingGoogleSignIn),
-                  onEmail: () => context.push(AppRoutes.signUpEmail),
+                  onEmail: () => context.push(_withFrom(AppRoutes.signUpEmail)),
                 ),
               ),
             ],

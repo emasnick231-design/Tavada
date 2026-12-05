@@ -23,6 +23,7 @@ class StickyBottomBar extends StatelessWidget {
     this.showShadow = true,
     this.frosted = false,
     this.backgroundColor,
+    this.animateIn = true,
   });
 
   final Widget child;
@@ -35,6 +36,9 @@ class StickyBottomBar extends StatelessWidget {
   final bool showShadow;
   final bool frosted;
   final Color? backgroundColor;
+
+  /// Slides the bar up from the bottom edge the first time it appears.
+  final bool animateIn;
 
   @override
   Widget build(BuildContext context) {
@@ -81,10 +85,23 @@ class StickyBottomBar extends StatelessWidget {
       child: content,
     );
 
-    if (!frosted) return decorated;
-    return Frosted(
-      tint: colors.surface.withValues(alpha: 0.88),
-      child: decorated,
+    final bar = frosted
+        ? Frosted(
+            tint: colors.surface.withValues(alpha: 0.88),
+            child: decorated,
+          )
+        : decorated;
+    if (!animateIn || MediaQuery.disableAnimationsOf(context)) return bar;
+    // Paint-only offset: the page layout never jumps while it slides in.
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 1, end: 0),
+      duration: AppDurations.modal,
+      curve: AppCurves.sheet,
+      child: bar,
+      builder: (context, offset, child) => FractionalTranslation(
+        translation: Offset(0, offset),
+        child: child,
+      ),
     );
   }
 }

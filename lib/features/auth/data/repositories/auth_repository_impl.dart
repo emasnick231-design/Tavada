@@ -17,6 +17,12 @@ class AuthRepositoryImpl implements AuthRepository {
   });
 
   @override
+  FutureResult<Unit> checkPhoneAvailable(String phone) => guard(() async {
+    await _remote.checkPhone(phone);
+    return unit;
+  });
+
+  @override
   FutureResult<OtpDispatch> sendOtp({
     required String destination,
     required OtpPurpose purpose,

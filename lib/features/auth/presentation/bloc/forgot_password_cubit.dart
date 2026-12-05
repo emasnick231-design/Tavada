@@ -28,13 +28,18 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
 
   final AuthRepository _repository;
 
-  void emailChanged(String value) => emit(
-    state.copyWith(
-      email: value.trim(),
-      status: SubmitStatus.idle,
-      failure: null,
-    ),
-  );
+  void emailChanged(String value) {
+    // Edits while the request runs would re-enable the button (double
+    // submit) and change what was sent: ignore them.
+    if (state.status.isSubmitting) return;
+    emit(
+      state.copyWith(
+        email: value.trim(),
+        status: SubmitStatus.idle,
+        failure: null,
+      ),
+    );
+  }
 
   Future<void> submit() async {
     if (!state.isValid || state.status.isSubmitting) return;

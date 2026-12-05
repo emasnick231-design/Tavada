@@ -17,7 +17,10 @@ final class AccountStarted extends AccountEvent {
   const AccountStarted();
 }
 
-/// Pull-to-refresh / screen re-entry.
+/// Pull-to-refresh / screen re-entry, or the wallet changed elsewhere
+/// (order paid from the wallet, refund, points earned):
+/// `sl<AccountBloc>().add(const AccountRefreshed())`. The latest request
+/// wins, so a refresh asked for after a change always reflects it.
 final class AccountRefreshed extends AccountEvent {
   const AccountRefreshed();
 }
@@ -52,28 +55,43 @@ abstract class AccountState with _$AccountState {
 class AccountBloc extends Bloc<AccountEvent, AccountState> {
   AccountBloc(this._repository) : super(const AccountState()) {
     on<AccountStarted>(_onStarted, transformer: droppable());
-    on<AccountRefreshed>((_, emit) => _refresh(emit), transformer: droppable());
-    on<AccountReset>((_, emit) => emit(const AccountState()));
-    on<AccountOverviewChanged>(
-      (event, emit) => emit(
+    on<AccountRefreshed>(
+      (_, emit) => _refresh(emit),
+      transformer: restartable(),
+    );
+    on<AccountReset>((_, emit) {
+      // Loads still in flight belong to the previous customer.
+      _generation++;
+      emit(const AccountState());
+    });
+    on<AccountOverviewChanged>((event, emit) {
+      // Fresher than anything a load started earlier would bring back.
+      _generation++;
+      emit(
         state.copyWith(
           status: ViewStatus.success,
           overview: event.overview,
           failure: null,
+          isRefreshing: false,
         ),
-      ),
-    );
+      );
+    });
   }
 
   final WalletRepository _repository;
+
+  /// Bumped whenever earlier loads must not land (user changed, newer data).
+  int _generation = 0;
 
   Future<void> _onStarted(
     AccountStarted event,
     Emitter<AccountState> emit,
   ) async {
     if (state.overview != null) return _refresh(emit);
+    final generation = _generation;
     emit(state.copyWith(status: ViewStatus.loading, failure: null));
     final result = await _repository.getOverview();
+    if (generation != _generation) return;
     result.fold(
       (failure) => emit(
         state.copyWith(status: ViewStatus.failure, failure: failure),
@@ -85,8 +103,10 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
   }
 
   Future<void> _refresh(Emitter<AccountState> emit) async {
+    final generation = _generation;
     emit(state.copyWith(isRefreshing: true));
     final result = await _repository.getOverview();
+    if (generation != _generation) return;
     result.fold(
       (failure) => emit(
         state.copyWith(

@@ -45,5 +45,6 @@
   "dishChooseRequired": "“{group}” için bir seçim yapın",
   "dishMaxReached": "En fazla {count} seçebilirsiniz",
   "restaurantClosedBannerAt": "Şu anda kapalı · {time} itibarıyla açılıyor. Menüye yine de göz atabilirsiniz.",
-  "dishNoteTitle": "Özel istekler"
+  "dishNoteTitle": "Özel istekler",
+  "restaurantClosedNow": "Kapalı"
 }

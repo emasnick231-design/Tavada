@@ -22,8 +22,11 @@ class WalletActivityPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          WalletActivityBloc(sl())..add(const WalletActivityStarted()),
+      create: (_) {
+        // The card's balance may be stale (orders, refunds): refresh it too.
+        sl<AccountBloc>().add(const AccountRefreshed());
+        return WalletActivityBloc(sl())..add(const WalletActivityStarted());
+      },
       child: const _WalletActivityView(),
     );
   }
@@ -37,63 +40,82 @@ class _WalletActivityView extends StatelessWidget {
     final l10n = context.l10n;
     final colors = context.colors;
     final bloc = context.read<WalletActivityBloc>();
+    final account = sl<AccountBloc>();
     return AppScaffold(
       appBar: AppTopBar(title: l10n.walletActivityTitle),
-      body: BlocBuilder<WalletActivityBloc, WalletActivityState>(
-        builder: (context, state) {
-          final overview = sl<AccountBloc>().state.overview;
-          return RefreshIndicator(
-            onRefresh: () async {
-              bloc.add(const WalletActivityRefreshed());
-              await bloc.stream.firstWhere((s) => !s.isRefreshing);
-            },
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.gutter,
-                AppSpacing.sm,
-                AppSpacing.gutter,
-                MediaQuery.paddingOf(context).bottom + AppSpacing.xl,
-              ),
-              children: [
-                if (overview != null) ...[
-                  WalletCard(balance: overview.walletBalance),
-                  const SizedBox(height: AppSpacing.lg),
-                ],
-                if (state.status.isFailure)
-                  ErrorStateView(
-                    failure: state.failure,
-                    compact: true,
-                    onRetry: () => bloc.add(const WalletActivityStarted()),
-                  )
-                else if (state.status.isSuccess && state.transactions.isEmpty)
-                  EmptyState(
-                    title: l10n.walletEmptyTitle,
-                    message: l10n.walletEmptyMessage,
-                    illustration: AppIcon(
-                      Assets.icons.walletLinear,
-                      size: 48,
-                      color: colors.textDisabled,
-                    ),
-                    compact: true,
-                  )
-                else
-                  AppSkeleton(
-                    enabled: !state.status.isSuccess,
-                    child: Column(
-                      children: [
-                        for (final (i, t)
-                            in (state.status.isSuccess
-                                    ? state.transactions
-                                    : _placeholders)
-                                .indexed)
-                          _TransactionRow(transaction: t).entrance(index: i),
-                      ],
-                    ),
+      // A new balance (top-up from the card, refresh) means new activity.
+      body: BlocListener<AccountBloc, AccountState>(
+        bloc: account,
+        listenWhen: (a, b) =>
+            a.overview != null &&
+            b.overview != null &&
+            a.overview!.walletBalance != b.overview!.walletBalance,
+        listener: (_, _) => bloc.add(const WalletActivityRefreshed()),
+        child: BlocBuilder<WalletActivityBloc, WalletActivityState>(
+          builder: (context, state) {
+            return AppRefreshIndicator(
+              onRefresh: () async {
+                account.add(const AccountRefreshed());
+                bloc.add(const WalletActivityRefreshed());
+                await bloc.stream.firstWhere((s) => !s.isRefreshing);
+              },
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.gutter,
+                  AppSpacing.sm,
+                  AppSpacing.gutter,
+                  MediaQuery.paddingOf(context).bottom + AppSpacing.xl,
+                ),
+                children: [
+                  BlocBuilder<AccountBloc, AccountState>(
+                    bloc: account,
+                    buildWhen: (a, b) =>
+                        a.overview?.walletBalance != b.overview?.walletBalance,
+                    builder: (context, accountState) {
+                      final overview = accountState.overview;
+                      if (overview == null) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                        child: WalletCard(balance: overview.walletBalance),
+                      );
+                    },
                   ),
-              ],
-            ),
-          );
-        },
+                  if (state.status.isFailure)
+                    ErrorStateView(
+                      failure: state.failure,
+                      compact: true,
+                      onRetry: () => bloc.add(const WalletActivityStarted()),
+                    )
+                  else if (state.status.isSuccess && state.transactions.isEmpty)
+                    EmptyState(
+                      title: l10n.walletEmptyTitle,
+                      message: l10n.walletEmptyMessage,
+                      illustration: AppIcon(
+                        Assets.icons.walletLinear,
+                        size: 48,
+                        color: colors.textDisabled,
+                      ),
+                      compact: true,
+                    )
+                  else
+                    AppSkeleton(
+                      enabled: !state.status.isSuccess,
+                      child: Column(
+                        children: [
+                          for (final (i, t)
+                              in (state.status.isSuccess
+                                      ? state.transactions
+                                      : _placeholders)
+                                  .indexed)
+                            _TransactionRow(transaction: t).entrance(index: i),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

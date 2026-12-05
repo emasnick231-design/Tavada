@@ -39,6 +39,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonRetry => 'Try again';
 
   @override
+  String get commonLoading => 'Loading';
+
+  @override
   String get commonClose => 'Close';
 
   @override
@@ -242,6 +245,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backOnlineBanner => 'Back online';
 
   @override
+  String get offlineBannerTitle => 'You\'re offline';
+
+  @override
+  String get offlineBannerMessage => 'We\'ll reconnect automatically';
+
+  @override
+  String get backOnlineBannerMessage => 'You\'re connected again';
+
+  @override
   String get emptyGenericTitle => 'Nothing here yet';
 
   @override
@@ -434,6 +446,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authErrorEmailTaken =>
       'An account with this email already exists. Log in instead?';
+
+  @override
+  String get authErrorPhoneTaken =>
+      'This number is already linked to another account. Log in instead?';
 
   @override
   String get authErrorInvalidEmail => 'Enter a valid email address';
@@ -784,6 +800,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String checkoutTotalChanged(String previous, String total) {
+    return 'Your total changed from $previous to $total. Nothing was charged: check it, then tap Make payment.';
+  }
+
+  @override
+  String checkoutClosedBannerNow(String store) {
+    return '$store is closed right now.';
+  }
+
+  @override
+  String checkoutClosedShortNow(String store) {
+    return '$store is closed';
+  }
+
+  @override
   String get homeNow => 'Now';
 
   @override
@@ -936,6 +967,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get locationFallbackToast =>
       'We couldn\'t get your location, so we\'ve started you in London.';
+
+  @override
+  String get locationUnavailableToast =>
+      'We couldn\'t get your location. Move the map to set your address.';
 
   @override
   String locationDeliveringTo(String address) {
@@ -1629,6 +1664,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dishNoteTitle => 'Special instructions';
+
+  @override
+  String get restaurantClosedNow => 'Closed';
 
   @override
   String get searchHint => 'Search African dishes and restaurants';

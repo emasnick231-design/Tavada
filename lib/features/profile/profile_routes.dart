@@ -23,8 +23,9 @@ final profileTabRoute = GoRoute(
 final profileRoutes = <RouteBase>[
   GoRoute(
     path: AppRoutes.addMoney,
+    // A quick top-up task: slides up like a sheet, closes with "×".
     pageBuilder: (context, state) =>
-        AppTransitions.adaptive(state, const AddMoneyPage()),
+        AppTransitions.modal(state, const AddMoneyPage()),
   ),
   GoRoute(
     path: AppRoutes.walletActivity,

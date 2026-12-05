@@ -97,4 +97,27 @@ abstract final class AppRoutes {
       location.startsWith(welcome) ||
       location.startsWith('/auth') ||
       location.startsWith(locationIntro);
+
+  /// Query parameter carrying the screen to open once welcome / location
+  /// onboarding is done (e.g. the deep link that launched the app).
+  static const fromParam = 'from';
+
+  /// [path] with `?from=<target>`, unless [target] isn't worth returning to.
+  static String withReturnTo(String path, Uri target) =>
+      returnTarget(target.toString()) == null
+      ? path
+      : Uri(path: path, queryParameters: {fromParam: '$target'}).toString();
+
+  /// [from] when it is an in-app screen to return to, else `null`.
+  static String? returnTarget(String? from) {
+    if (from == null || !from.startsWith('/') || from.startsWith('//')) {
+      return null;
+    }
+    final path = Uri.tryParse(from)?.path;
+    if (path == null || path == '/' || path == home) return null;
+    return isOnboardingLocation(path) ? null : from;
+  }
+
+  /// Where to go when onboarding ends: [from] if valid, else home.
+  static String afterOnboarding(String? from) => returnTarget(from) ?? home;
 }

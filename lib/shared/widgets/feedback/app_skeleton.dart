@@ -74,3 +74,40 @@ class SkeletonBox extends StatelessWidget {
     );
   }
 }
+
+/// Shimmering lines of text for hand-built skeletons (article bodies, list
+/// rows). Widths vary deterministically and the last line is shorter, so it
+/// reads like real copy rather than a barcode.
+class SkeletonParagraph extends StatelessWidget {
+  const SkeletonParagraph({
+    super.key,
+    this.lines = 3,
+    this.lineHeight = 12,
+    this.spacing = AppSpacing.sm,
+  });
+
+  final int lines;
+  final double lineHeight;
+  final double spacing;
+
+  static const _widths = [1.0, 0.94, 0.97, 0.88, 0.92];
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < lines; i++) ...[
+          if (i > 0) SizedBox(height: spacing),
+          FractionallySizedBox(
+            alignment: AlignmentDirectional.centerStart,
+            widthFactor: i == lines - 1 && lines > 1
+                ? 0.6
+                : _widths[i % _widths.length],
+            child: SkeletonBox(height: lineHeight),
+          ),
+        ],
+      ],
+    );
+  }
+}

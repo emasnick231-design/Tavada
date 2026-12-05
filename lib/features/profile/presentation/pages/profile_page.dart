@@ -9,6 +9,7 @@ import 'package:tavada_eats/core/extensions/context_x.dart';
 import 'package:tavada_eats/core/l10n/l10n.dart';
 import 'package:tavada_eats/core/models/money.dart';
 import 'package:tavada_eats/core/session/session_cubit.dart';
+import 'package:tavada_eats/core/session/user_data_vault.dart';
 import 'package:tavada_eats/core/theme/theme.dart';
 import 'package:tavada_eats/features/profile/domain/repositories/account_settings_repository.dart';
 import 'package:tavada_eats/features/profile/presentation/bloc/account_bloc.dart';
@@ -43,15 +44,49 @@ class _SignedInProfile extends StatefulWidget {
 
 class _SignedInProfileState extends State<_SignedInProfile> {
   final AccountBloc _account = sl<AccountBloc>();
+  GoRouterDelegate? _router;
+  bool _onScreen = true;
 
   @override
   void initState() {
     super.initState();
-    _account.add(
-      _account.state.overview == null
-          ? const AccountStarted()
-          : const AccountRefreshed(),
-    );
+    _load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final router = GoRouter.of(context).routerDelegate;
+    if (router == _router) return;
+    _router?.removeListener(_onRouteChanged);
+    _router = router..addListener(_onRouteChanged);
+    _onScreen = _isProfileOnScreen(router);
+  }
+
+  @override
+  void dispose() {
+    _router?.removeListener(_onRouteChanged);
+    super.dispose();
+  }
+
+  void _load() => _account.add(
+    _account.state.overview == null
+        ? const AccountStarted()
+        : const AccountRefreshed(),
+  );
+
+  static bool _isProfileOnScreen(GoRouterDelegate router) =>
+      router.currentConfiguration.uri.path == AppRoutes.profile;
+
+  /// The tab stays mounted, so refresh the wallet and points every time it
+  /// comes back on screen (tab re-selected, back from checkout, wallet, …):
+  /// orders, refunds and rewards change them elsewhere.
+  void _onRouteChanged() {
+    final router = _router;
+    if (router == null) return;
+    final onScreen = _isProfileOnScreen(router);
+    if (onScreen && !_onScreen) _load();
+    _onScreen = onScreen;
   }
 
   Future<void> _logout() async {
@@ -112,7 +147,11 @@ class _SignedInProfileState extends State<_SignedInProfile> {
       (_) async {
         final router = GoRouter.of(context);
         AppToast.show(context, l10n.profileDeleted, type: ToastType.success);
-        await context.read<SessionCubit>().signOut();
+        final session = context.read<SessionCubit>();
+        // A deleted account leaves nothing behind on the device.
+        final userId = session.state.user?.id;
+        if (userId != null) await sl<UserDataVault>().forget(userId);
+        await session.signOut();
         router.go(AppRoutes.welcome);
       },
     );
@@ -134,7 +173,7 @@ class _SignedInProfileState extends State<_SignedInProfile> {
       bloc: _account,
       builder: (context, state) {
         final overview = state.overview;
-        return RefreshIndicator(
+        return AppRefreshIndicator(
           onRefresh: () async {
             _account.add(const AccountRefreshed());
             await _account.stream.firstWhere((s) => !s.isRefreshing);
@@ -234,10 +273,7 @@ class _SignedInProfileState extends State<_SignedInProfile> {
                 color: colors.error,
                 showDivider: false,
                 trailing: _deleting
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? AppLoader.small(color: colors.error)
                     : null,
                 onTap: _deleting ? null : _deleteAccount,
               ),

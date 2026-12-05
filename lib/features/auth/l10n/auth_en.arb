@@ -63,6 +63,7 @@
   "authErrorPhoneNotFound": "We couldn't find an account with that number. Sign up instead?",
   "authErrorInvalidCode": "That code isn't right. Check it and try again.",
   "authErrorEmailTaken": "An account with this email already exists. Log in instead?",
+  "authErrorPhoneTaken": "This number is already linked to another account. Log in instead?",
   "authErrorInvalidEmail": "Enter a valid email address",
   "authSelectCountry": "Select country",
   "authSearchCountry": "Search country",

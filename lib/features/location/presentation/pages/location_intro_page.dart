@@ -23,6 +23,11 @@ class LocationIntroPage extends StatefulWidget {
 class _LocationIntroPageState extends State<LocationIntroPage> {
   bool _locating = false;
 
+  /// Where onboarding should end (a deep link that needed an address).
+  String? get _from => AppRoutes.returnTarget(
+    GoRouterState.of(context).uri.queryParameters[AppRoutes.fromParam],
+  );
+
   Future<void> _findMe() async {
     setState(() => _locating = true);
     final result = await findDeviceLocation(context);
@@ -32,7 +37,7 @@ class _LocationIntroPageState extends State<LocationIntroPage> {
     unawaited(
       context.push(
         AppRoutes.locationPicker,
-        extra: LocationPickerArgs(center: result),
+        extra: LocationPickerArgs(center: result, from: _from),
       ),
     );
   }
@@ -71,7 +76,7 @@ class _LocationIntroPageState extends State<LocationIntroPage> {
                         style: AppTypography.labelMedium,
                         onPressed: () => context.push(
                           AppRoutes.locationPicker,
-                          extra: const LocationPickerArgs(),
+                          extra: LocationPickerArgs(from: _from),
                         ),
                       ),
                     ),
@@ -137,7 +142,14 @@ class _LocationIntroPageState extends State<LocationIntroPage> {
 
 /// Reads the device position, explaining what to do when it isn't
 /// available. Returns `null` when the user should stay where they are.
-Future<GeoPoint?> findDeviceLocation(BuildContext context) async {
+///
+/// When the position is unavailable it returns [fallback] (central London
+/// by default, for a first pick). Pass `null` where a pin is already placed
+/// (the picker's "Recenter"), so a failure leaves it where it is.
+Future<GeoPoint?> findDeviceLocation(
+  BuildContext context, {
+  GeoPoint? fallback = defaultMapCenter,
+}) async {
   final repository = sl<LocationRepository>();
   final result = await repository.currentPosition();
   if (!context.mounted) return null;
@@ -172,11 +184,16 @@ Future<GeoPoint?> findDeviceLocation(BuildContext context) async {
           await repository.openSettings(issue);
           return null;
         }
-        return openSettings == null ? null : defaultMapCenter;
+        return openSettings == null ? null : fallback;
       case LocationIssue.denied:
       case LocationIssue.unavailable:
-        AppToast.show(context, l10n.locationFallbackToast);
-        return defaultMapCenter;
+        AppToast.show(
+          context,
+          fallback == null
+              ? l10n.locationUnavailableToast
+              : l10n.locationFallbackToast,
+        );
+        return fallback;
     }
   }, (point) async => point);
 }

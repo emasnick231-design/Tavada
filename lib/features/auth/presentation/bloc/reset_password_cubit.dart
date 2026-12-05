@@ -32,17 +32,25 @@ class ResetPasswordCubit extends Cubit<ResetPasswordState> {
 
   final AuthRepository _repository;
 
-  void passwordChanged(String value) => emit(
-    state.copyWith(password: value, status: SubmitStatus.idle, failure: null),
-  );
+  void passwordChanged(String value) {
+    // Edits while the request runs would re-enable the button (double
+    // submit) and change what was sent: ignore them.
+    if (state.status.isSubmitting) return;
+    emit(
+      state.copyWith(password: value, status: SubmitStatus.idle, failure: null),
+    );
+  }
 
-  void confirmationChanged(String value) => emit(
-    state.copyWith(
-      confirmation: value,
-      status: SubmitStatus.idle,
-      failure: null,
-    ),
-  );
+  void confirmationChanged(String value) {
+    if (state.status.isSubmitting) return;
+    emit(
+      state.copyWith(
+        confirmation: value,
+        status: SubmitStatus.idle,
+        failure: null,
+      ),
+    );
+  }
 
   Future<void> submit({
     required String email,

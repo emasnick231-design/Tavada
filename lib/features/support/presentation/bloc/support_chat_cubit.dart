@@ -32,13 +32,28 @@ abstract class SupportChatState with _$SupportChatState {
 /// Live support chat with optimistic sends and a typing indicator while the
 /// agent's reply is long-polled.
 class SupportChatCubit extends Cubit<SupportChatState> {
-  SupportChatCubit(this._repository, {this.customerName})
-    : super(const SupportChatState());
+  SupportChatCubit(
+    this._repository, {
+    this.customerName,
+    this.retryDelay = const Duration(seconds: 2),
+    this.onAgentReplied,
+  }) : super(const SupportChatState());
 
   final SupportChatRepository _repository;
   final String? customerName;
+
+  /// Pause before asking again when waiting for the agent failed.
+  final Duration retryDelay;
+
+  /// The agent answered (a reply may have credited the wallet).
+  final void Function()? onAgentReplied;
   static const _uuid = Uuid();
-  int _replyRequest = 0;
+  static const _maxReplyAttempts = 3;
+
+  /// A reply long-poll is running; [_pollAgain] asks it to run once more
+  /// for messages sent meanwhile. Only one poll is ever in flight.
+  bool _awaiting = false;
+  bool _pollAgain = false;
 
   Future<void> load() async {
     emit(state.copyWith(status: ViewStatus.loading, failure: null));
@@ -50,7 +65,11 @@ class SupportChatCubit extends Cubit<SupportChatState> {
         (thread) => state.copyWith(status: ViewStatus.success, thread: thread),
       ),
     );
-    final last = state.thread?.messages.lastOrNull;
+    // The customer spoke last (system lines like "Mollie joined" don't
+    // count): the reply was lost (app closed, request failed), ask again.
+    final last = state.thread?.messages
+        .where((m) => m.author != ChatAuthor.system)
+        .lastOrNull;
     if (last != null && last.isMine) unawaited(_awaitReply());
   }
 
@@ -116,17 +135,34 @@ class SupportChatCubit extends Cubit<SupportChatState> {
   }
 
   Future<void> _awaitReply() async {
-    final request = ++_replyRequest;
+    if (_awaiting) {
+      _pollAgain = true;
+      return;
+    }
+    _awaiting = true;
     emit(state.copyWith(agentTyping: true));
-    final result = await _repository.awaitAgentReply(
-      customerName: customerName,
-    );
-    if (isClosed || request != _replyRequest) return;
-    emit(
-      state.copyWith(
-        agentTyping: false,
-        thread: result.getOrElse((_) => state.thread!),
-      ),
-    );
+    var failures = 0;
+    do {
+      _pollAgain = false;
+      final result = await _repository.awaitAgentReply(
+        customerName: customerName,
+      );
+      if (isClosed) return;
+      final thread = result.toNullable();
+      if (thread != null) {
+        failures = 0;
+        final replied =
+            thread.messages.lastOrNull?.author == ChatAuthor.agent &&
+            thread.messages.length != state.thread?.messages.length;
+        emit(state.copyWith(thread: thread));
+        if (replied) onAgentReplied?.call();
+      } else if (++failures < _maxReplyAttempts) {
+        await Future<void>.delayed(retryDelay * failures);
+        if (isClosed) return;
+        _pollAgain = true;
+      }
+    } while (_pollAgain);
+    _awaiting = false;
+    emit(state.copyWith(agentTyping: false));
   }
 }

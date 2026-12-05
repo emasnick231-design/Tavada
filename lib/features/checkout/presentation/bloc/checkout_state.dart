@@ -22,6 +22,10 @@ abstract class CheckoutState with _$CheckoutState {
 
     /// The last re-price failed: [quote] may be stale.
     Failure? quoteFailure,
+
+    /// Signing in changed the total from this amount: payment was not made,
+    /// the customer has to confirm the new [quote].
+    Money? repricedFrom,
   }) = _CheckoutState;
 
   const CheckoutState._();
