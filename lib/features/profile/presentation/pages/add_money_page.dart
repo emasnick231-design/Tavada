@@ -182,7 +182,11 @@ class _NumberPad extends StatelessWidget {
             padding: const EdgeInsets.all(3),
             // iOS-style keys: white, no outline, on a grey tray.
             child: Material(
-              color: plain ? Colors.transparent : colors.surface,
+              color: plain
+                  ? Colors.transparent
+                  : context.isDark
+                  ? colors.borderStrong
+                  : colors.surface,
               borderRadius: AppRadii.smAll,
               child: InkWell(
                 borderRadius: AppRadii.smAll,
@@ -226,7 +230,8 @@ class _NumberPad extends StatelessWidget {
       () => onDigit(d),
     );
     return Container(
-      color: AppColors.gray200,
+      // Keypad tray: iOS-style, lighter keys on a darker tray in dark mode.
+      color: context.isDark ? AppColors.black : AppColors.gray200,
       padding: EdgeInsets.fromLTRB(
         3,
         6,

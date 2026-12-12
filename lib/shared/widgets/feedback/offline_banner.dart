@@ -151,34 +151,44 @@ class _OfflineBannerState extends State<OfflineBanner>
           top: 0,
           left: 0,
           right: 0,
-          child: IgnorePointer(
-            child: AnimatedBuilder(
-              animation: _presence,
-              builder: (context, child) {
-                final p = _presence.value;
-                if (p <= 0.001 && !_visible) return const SizedBox.shrink();
-                // Emerges from the island: small and tucked up → full size.
-                final rise = (1 - p) * (top + AppSpacing.xxxl);
-                return Padding(
-                  padding: EdgeInsets.only(
-                    top: math.max(top, AppSpacing.sm) + AppSpacing.xs,
-                  ),
-                  child: Transform.translate(
-                    offset: Offset(0, -rise),
-                    child: Transform.scale(
-                      scaleX: lerpDouble(0.45, 1, p),
-                      scaleY: lerpDouble(0.7, 1, p),
-                      alignment: Alignment.topCenter,
-                      child: Opacity(
-                        opacity: (p * 1.8).clamp(0.0, 1.0),
-                        child: child,
+          // The banner sits above the Navigator (MaterialApp.builder), so it
+          // has no Material ancestor: give its text the app's text style
+          // instead of Flutter's yellow-underlined fallback.
+          child: Material(
+            type: MaterialType.transparency,
+            child: IgnorePointer(
+              child: AnimatedBuilder(
+                animation: _presence,
+                builder: (context, child) {
+                  final p = _presence.value;
+                  if (p <= 0.001 && !_visible) return const SizedBox.shrink();
+                  // Emerges from the island: small and tucked up → full size.
+                  final rise = (1 - p) * (top + AppSpacing.xxxl);
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      top: math.max(top, AppSpacing.sm) + AppSpacing.xs,
+                    ),
+                    child: Transform.translate(
+                      offset: Offset(0, -rise),
+                      child: Transform.scale(
+                        scaleX: lerpDouble(0.45, 1, p),
+                        scaleY: lerpDouble(0.7, 1, p),
+                        alignment: Alignment.topCenter,
+                        child: Opacity(
+                          opacity: (p * 1.8).clamp(0.0, 1.0),
+                          child: child,
+                        ),
                       ),
                     ),
+                  );
+                },
+                child: Center(
+                  child: _Capsule(
+                    online: _online,
+                    morph: _morph,
+                    pulse: _pulse,
                   ),
-                );
-              },
-              child: Center(
-                child: _Capsule(online: _online, morph: _morph, pulse: _pulse),
+                ),
               ),
             ),
           ),

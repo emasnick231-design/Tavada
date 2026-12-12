@@ -26,7 +26,8 @@ mixin _$Restaurant {
  int get reviewCount;/// "11:00 AM" — when closed, when it opens next.
  String? get opensAt;/// "22:00 PM" — closing time today.
  String? get closesAt; List<OpeningHours> get openingHours; String? get allergyInfo;/// AI generated review summary.
- String? get aiSummary; int get ordersLastYear; bool get isFeatured; bool get isAlcohol;
+ String? get aiSummary; int get ordersLastYear; bool get isFeatured; bool get isAlcohol;/// The signed-in customer's own review of this store, if they wrote one.
+ Review? get myReview;
 /// Create a copy of Restaurant
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -39,16 +40,16 @@ $RestaurantCopyWith<Restaurant> get copyWith => _$RestaurantCopyWithImpl<Restaur
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Restaurant&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.logoUrl, logoUrl) || other.logoUrl == logoUrl)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.cuisine, cuisine) || other.cuisine == cuisine)&&(identical(other.rating, rating) || other.rating == rating)&&(identical(other.ratingCount, ratingCount) || other.ratingCount == ratingCount)&&(identical(other.etaMinutes, etaMinutes) || other.etaMinutes == etaMinutes)&&(identical(other.distanceMiles, distanceMiles) || other.distanceMiles == distanceMiles)&&(identical(other.deliveryFee, deliveryFee) || other.deliveryFee == deliveryFee)&&(identical(other.shortAddress, shortAddress) || other.shortAddress == shortAddress)&&(identical(other.address, address) || other.address == address)&&(identical(other.location, location) || other.location == location)&&(identical(other.originalDeliveryFee, originalDeliveryFee) || other.originalDeliveryFee == originalDeliveryFee)&&(identical(other.promoLabel, promoLabel) || other.promoLabel == promoLabel)&&const DeepCollectionEquality().equals(other.tags, tags)&&const DeepCollectionEquality().equals(other.categoryIds, categoryIds)&&const DeepCollectionEquality().equals(other.cuisineIds, cuisineIds)&&const DeepCollectionEquality().equals(other.dietaryLabels, dietaryLabels)&&const DeepCollectionEquality().equals(other.offers, offers)&&(identical(other.isOpen, isOpen) || other.isOpen == isOpen)&&(identical(other.reviewCount, reviewCount) || other.reviewCount == reviewCount)&&(identical(other.opensAt, opensAt) || other.opensAt == opensAt)&&(identical(other.closesAt, closesAt) || other.closesAt == closesAt)&&const DeepCollectionEquality().equals(other.openingHours, openingHours)&&(identical(other.allergyInfo, allergyInfo) || other.allergyInfo == allergyInfo)&&(identical(other.aiSummary, aiSummary) || other.aiSummary == aiSummary)&&(identical(other.ordersLastYear, ordersLastYear) || other.ordersLastYear == ordersLastYear)&&(identical(other.isFeatured, isFeatured) || other.isFeatured == isFeatured)&&(identical(other.isAlcohol, isAlcohol) || other.isAlcohol == isAlcohol));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Restaurant&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.logoUrl, logoUrl) || other.logoUrl == logoUrl)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.cuisine, cuisine) || other.cuisine == cuisine)&&(identical(other.rating, rating) || other.rating == rating)&&(identical(other.ratingCount, ratingCount) || other.ratingCount == ratingCount)&&(identical(other.etaMinutes, etaMinutes) || other.etaMinutes == etaMinutes)&&(identical(other.distanceMiles, distanceMiles) || other.distanceMiles == distanceMiles)&&(identical(other.deliveryFee, deliveryFee) || other.deliveryFee == deliveryFee)&&(identical(other.shortAddress, shortAddress) || other.shortAddress == shortAddress)&&(identical(other.address, address) || other.address == address)&&(identical(other.location, location) || other.location == location)&&(identical(other.originalDeliveryFee, originalDeliveryFee) || other.originalDeliveryFee == originalDeliveryFee)&&(identical(other.promoLabel, promoLabel) || other.promoLabel == promoLabel)&&const DeepCollectionEquality().equals(other.tags, tags)&&const DeepCollectionEquality().equals(other.categoryIds, categoryIds)&&const DeepCollectionEquality().equals(other.cuisineIds, cuisineIds)&&const DeepCollectionEquality().equals(other.dietaryLabels, dietaryLabels)&&const DeepCollectionEquality().equals(other.offers, offers)&&(identical(other.isOpen, isOpen) || other.isOpen == isOpen)&&(identical(other.reviewCount, reviewCount) || other.reviewCount == reviewCount)&&(identical(other.opensAt, opensAt) || other.opensAt == opensAt)&&(identical(other.closesAt, closesAt) || other.closesAt == closesAt)&&const DeepCollectionEquality().equals(other.openingHours, openingHours)&&(identical(other.allergyInfo, allergyInfo) || other.allergyInfo == allergyInfo)&&(identical(other.aiSummary, aiSummary) || other.aiSummary == aiSummary)&&(identical(other.ordersLastYear, ordersLastYear) || other.ordersLastYear == ordersLastYear)&&(identical(other.isFeatured, isFeatured) || other.isFeatured == isFeatured)&&(identical(other.isAlcohol, isAlcohol) || other.isAlcohol == isAlcohol)&&(identical(other.myReview, myReview) || other.myReview == myReview));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,name,logoUrl,coverUrl,cuisine,rating,ratingCount,etaMinutes,distanceMiles,deliveryFee,shortAddress,address,location,originalDeliveryFee,promoLabel,const DeepCollectionEquality().hash(tags),const DeepCollectionEquality().hash(categoryIds),const DeepCollectionEquality().hash(cuisineIds),const DeepCollectionEquality().hash(dietaryLabels),const DeepCollectionEquality().hash(offers),isOpen,reviewCount,opensAt,closesAt,const DeepCollectionEquality().hash(openingHours),allergyInfo,aiSummary,ordersLastYear,isFeatured,isAlcohol]);
+int get hashCode => Object.hashAll([runtimeType,id,name,logoUrl,coverUrl,cuisine,rating,ratingCount,etaMinutes,distanceMiles,deliveryFee,shortAddress,address,location,originalDeliveryFee,promoLabel,const DeepCollectionEquality().hash(tags),const DeepCollectionEquality().hash(categoryIds),const DeepCollectionEquality().hash(cuisineIds),const DeepCollectionEquality().hash(dietaryLabels),const DeepCollectionEquality().hash(offers),isOpen,reviewCount,opensAt,closesAt,const DeepCollectionEquality().hash(openingHours),allergyInfo,aiSummary,ordersLastYear,isFeatured,isAlcohol,myReview]);
 
 @override
 String toString() {
-  return 'Restaurant(id: $id, name: $name, logoUrl: $logoUrl, coverUrl: $coverUrl, cuisine: $cuisine, rating: $rating, ratingCount: $ratingCount, etaMinutes: $etaMinutes, distanceMiles: $distanceMiles, deliveryFee: $deliveryFee, shortAddress: $shortAddress, address: $address, location: $location, originalDeliveryFee: $originalDeliveryFee, promoLabel: $promoLabel, tags: $tags, categoryIds: $categoryIds, cuisineIds: $cuisineIds, dietaryLabels: $dietaryLabels, offers: $offers, isOpen: $isOpen, reviewCount: $reviewCount, opensAt: $opensAt, closesAt: $closesAt, openingHours: $openingHours, allergyInfo: $allergyInfo, aiSummary: $aiSummary, ordersLastYear: $ordersLastYear, isFeatured: $isFeatured, isAlcohol: $isAlcohol)';
+  return 'Restaurant(id: $id, name: $name, logoUrl: $logoUrl, coverUrl: $coverUrl, cuisine: $cuisine, rating: $rating, ratingCount: $ratingCount, etaMinutes: $etaMinutes, distanceMiles: $distanceMiles, deliveryFee: $deliveryFee, shortAddress: $shortAddress, address: $address, location: $location, originalDeliveryFee: $originalDeliveryFee, promoLabel: $promoLabel, tags: $tags, categoryIds: $categoryIds, cuisineIds: $cuisineIds, dietaryLabels: $dietaryLabels, offers: $offers, isOpen: $isOpen, reviewCount: $reviewCount, opensAt: $opensAt, closesAt: $closesAt, openingHours: $openingHours, allergyInfo: $allergyInfo, aiSummary: $aiSummary, ordersLastYear: $ordersLastYear, isFeatured: $isFeatured, isAlcohol: $isAlcohol, myReview: $myReview)';
 }
 
 
@@ -59,11 +60,11 @@ abstract mixin class $RestaurantCopyWith<$Res>  {
   factory $RestaurantCopyWith(Restaurant value, $Res Function(Restaurant) _then) = _$RestaurantCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String logoUrl, String coverUrl, String cuisine, double rating, int ratingCount, int etaMinutes, double distanceMiles,@MoneyConverter() Money deliveryFee, String shortAddress, String address, GeoPoint location,@NullableMoneyConverter() Money? originalDeliveryFee, String? promoLabel, List<String> tags, List<String> categoryIds, List<String> cuisineIds, List<String> dietaryLabels, List<RestaurantOffer> offers, bool isOpen, int reviewCount, String? opensAt, String? closesAt, List<OpeningHours> openingHours, String? allergyInfo, String? aiSummary, int ordersLastYear, bool isFeatured, bool isAlcohol
+ String id, String name, String logoUrl, String coverUrl, String cuisine, double rating, int ratingCount, int etaMinutes, double distanceMiles,@MoneyConverter() Money deliveryFee, String shortAddress, String address, GeoPoint location,@NullableMoneyConverter() Money? originalDeliveryFee, String? promoLabel, List<String> tags, List<String> categoryIds, List<String> cuisineIds, List<String> dietaryLabels, List<RestaurantOffer> offers, bool isOpen, int reviewCount, String? opensAt, String? closesAt, List<OpeningHours> openingHours, String? allergyInfo, String? aiSummary, int ordersLastYear, bool isFeatured, bool isAlcohol, Review? myReview
 });
 
 
-$GeoPointCopyWith<$Res> get location;
+$GeoPointCopyWith<$Res> get location;$ReviewCopyWith<$Res>? get myReview;
 
 }
 /// @nodoc
@@ -76,7 +77,7 @@ class _$RestaurantCopyWithImpl<$Res>
 
 /// Create a copy of Restaurant
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? logoUrl = null,Object? coverUrl = null,Object? cuisine = null,Object? rating = null,Object? ratingCount = null,Object? etaMinutes = null,Object? distanceMiles = null,Object? deliveryFee = null,Object? shortAddress = null,Object? address = null,Object? location = null,Object? originalDeliveryFee = freezed,Object? promoLabel = freezed,Object? tags = null,Object? categoryIds = null,Object? cuisineIds = null,Object? dietaryLabels = null,Object? offers = null,Object? isOpen = null,Object? reviewCount = null,Object? opensAt = freezed,Object? closesAt = freezed,Object? openingHours = null,Object? allergyInfo = freezed,Object? aiSummary = freezed,Object? ordersLastYear = null,Object? isFeatured = null,Object? isAlcohol = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? logoUrl = null,Object? coverUrl = null,Object? cuisine = null,Object? rating = null,Object? ratingCount = null,Object? etaMinutes = null,Object? distanceMiles = null,Object? deliveryFee = null,Object? shortAddress = null,Object? address = null,Object? location = null,Object? originalDeliveryFee = freezed,Object? promoLabel = freezed,Object? tags = null,Object? categoryIds = null,Object? cuisineIds = null,Object? dietaryLabels = null,Object? offers = null,Object? isOpen = null,Object? reviewCount = null,Object? opensAt = freezed,Object? closesAt = freezed,Object? openingHours = null,Object? allergyInfo = freezed,Object? aiSummary = freezed,Object? ordersLastYear = null,Object? isFeatured = null,Object? isAlcohol = null,Object? myReview = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -108,7 +109,8 @@ as String?,aiSummary: freezed == aiSummary ? _self.aiSummary : aiSummary // igno
 as String?,ordersLastYear: null == ordersLastYear ? _self.ordersLastYear : ordersLastYear // ignore: cast_nullable_to_non_nullable
 as int,isFeatured: null == isFeatured ? _self.isFeatured : isFeatured // ignore: cast_nullable_to_non_nullable
 as bool,isAlcohol: null == isAlcohol ? _self.isAlcohol : isAlcohol // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,myReview: freezed == myReview ? _self.myReview : myReview // ignore: cast_nullable_to_non_nullable
+as Review?,
   ));
 }
 /// Create a copy of Restaurant
@@ -119,6 +121,18 @@ $GeoPointCopyWith<$Res> get location {
   
   return $GeoPointCopyWith<$Res>(_self.location, (value) {
     return _then(_self.copyWith(location: value));
+  });
+}/// Create a copy of Restaurant
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ReviewCopyWith<$Res>? get myReview {
+    if (_self.myReview == null) {
+    return null;
+  }
+
+  return $ReviewCopyWith<$Res>(_self.myReview!, (value) {
+    return _then(_self.copyWith(myReview: value));
   });
 }
 }
@@ -202,10 +216,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String logoUrl,  String coverUrl,  String cuisine,  double rating,  int ratingCount,  int etaMinutes,  double distanceMiles, @MoneyConverter()  Money deliveryFee,  String shortAddress,  String address,  GeoPoint location, @NullableMoneyConverter()  Money? originalDeliveryFee,  String? promoLabel,  List<String> tags,  List<String> categoryIds,  List<String> cuisineIds,  List<String> dietaryLabels,  List<RestaurantOffer> offers,  bool isOpen,  int reviewCount,  String? opensAt,  String? closesAt,  List<OpeningHours> openingHours,  String? allergyInfo,  String? aiSummary,  int ordersLastYear,  bool isFeatured,  bool isAlcohol)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String logoUrl,  String coverUrl,  String cuisine,  double rating,  int ratingCount,  int etaMinutes,  double distanceMiles, @MoneyConverter()  Money deliveryFee,  String shortAddress,  String address,  GeoPoint location, @NullableMoneyConverter()  Money? originalDeliveryFee,  String? promoLabel,  List<String> tags,  List<String> categoryIds,  List<String> cuisineIds,  List<String> dietaryLabels,  List<RestaurantOffer> offers,  bool isOpen,  int reviewCount,  String? opensAt,  String? closesAt,  List<OpeningHours> openingHours,  String? allergyInfo,  String? aiSummary,  int ordersLastYear,  bool isFeatured,  bool isAlcohol,  Review? myReview)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Restaurant() when $default != null:
-return $default(_that.id,_that.name,_that.logoUrl,_that.coverUrl,_that.cuisine,_that.rating,_that.ratingCount,_that.etaMinutes,_that.distanceMiles,_that.deliveryFee,_that.shortAddress,_that.address,_that.location,_that.originalDeliveryFee,_that.promoLabel,_that.tags,_that.categoryIds,_that.cuisineIds,_that.dietaryLabels,_that.offers,_that.isOpen,_that.reviewCount,_that.opensAt,_that.closesAt,_that.openingHours,_that.allergyInfo,_that.aiSummary,_that.ordersLastYear,_that.isFeatured,_that.isAlcohol);case _:
+return $default(_that.id,_that.name,_that.logoUrl,_that.coverUrl,_that.cuisine,_that.rating,_that.ratingCount,_that.etaMinutes,_that.distanceMiles,_that.deliveryFee,_that.shortAddress,_that.address,_that.location,_that.originalDeliveryFee,_that.promoLabel,_that.tags,_that.categoryIds,_that.cuisineIds,_that.dietaryLabels,_that.offers,_that.isOpen,_that.reviewCount,_that.opensAt,_that.closesAt,_that.openingHours,_that.allergyInfo,_that.aiSummary,_that.ordersLastYear,_that.isFeatured,_that.isAlcohol,_that.myReview);case _:
   return orElse();
 
 }
@@ -223,10 +237,10 @@ return $default(_that.id,_that.name,_that.logoUrl,_that.coverUrl,_that.cuisine,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String logoUrl,  String coverUrl,  String cuisine,  double rating,  int ratingCount,  int etaMinutes,  double distanceMiles, @MoneyConverter()  Money deliveryFee,  String shortAddress,  String address,  GeoPoint location, @NullableMoneyConverter()  Money? originalDeliveryFee,  String? promoLabel,  List<String> tags,  List<String> categoryIds,  List<String> cuisineIds,  List<String> dietaryLabels,  List<RestaurantOffer> offers,  bool isOpen,  int reviewCount,  String? opensAt,  String? closesAt,  List<OpeningHours> openingHours,  String? allergyInfo,  String? aiSummary,  int ordersLastYear,  bool isFeatured,  bool isAlcohol)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String logoUrl,  String coverUrl,  String cuisine,  double rating,  int ratingCount,  int etaMinutes,  double distanceMiles, @MoneyConverter()  Money deliveryFee,  String shortAddress,  String address,  GeoPoint location, @NullableMoneyConverter()  Money? originalDeliveryFee,  String? promoLabel,  List<String> tags,  List<String> categoryIds,  List<String> cuisineIds,  List<String> dietaryLabels,  List<RestaurantOffer> offers,  bool isOpen,  int reviewCount,  String? opensAt,  String? closesAt,  List<OpeningHours> openingHours,  String? allergyInfo,  String? aiSummary,  int ordersLastYear,  bool isFeatured,  bool isAlcohol,  Review? myReview)  $default,) {final _that = this;
 switch (_that) {
 case _Restaurant():
-return $default(_that.id,_that.name,_that.logoUrl,_that.coverUrl,_that.cuisine,_that.rating,_that.ratingCount,_that.etaMinutes,_that.distanceMiles,_that.deliveryFee,_that.shortAddress,_that.address,_that.location,_that.originalDeliveryFee,_that.promoLabel,_that.tags,_that.categoryIds,_that.cuisineIds,_that.dietaryLabels,_that.offers,_that.isOpen,_that.reviewCount,_that.opensAt,_that.closesAt,_that.openingHours,_that.allergyInfo,_that.aiSummary,_that.ordersLastYear,_that.isFeatured,_that.isAlcohol);case _:
+return $default(_that.id,_that.name,_that.logoUrl,_that.coverUrl,_that.cuisine,_that.rating,_that.ratingCount,_that.etaMinutes,_that.distanceMiles,_that.deliveryFee,_that.shortAddress,_that.address,_that.location,_that.originalDeliveryFee,_that.promoLabel,_that.tags,_that.categoryIds,_that.cuisineIds,_that.dietaryLabels,_that.offers,_that.isOpen,_that.reviewCount,_that.opensAt,_that.closesAt,_that.openingHours,_that.allergyInfo,_that.aiSummary,_that.ordersLastYear,_that.isFeatured,_that.isAlcohol,_that.myReview);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -243,10 +257,10 @@ return $default(_that.id,_that.name,_that.logoUrl,_that.coverUrl,_that.cuisine,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String logoUrl,  String coverUrl,  String cuisine,  double rating,  int ratingCount,  int etaMinutes,  double distanceMiles, @MoneyConverter()  Money deliveryFee,  String shortAddress,  String address,  GeoPoint location, @NullableMoneyConverter()  Money? originalDeliveryFee,  String? promoLabel,  List<String> tags,  List<String> categoryIds,  List<String> cuisineIds,  List<String> dietaryLabels,  List<RestaurantOffer> offers,  bool isOpen,  int reviewCount,  String? opensAt,  String? closesAt,  List<OpeningHours> openingHours,  String? allergyInfo,  String? aiSummary,  int ordersLastYear,  bool isFeatured,  bool isAlcohol)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String logoUrl,  String coverUrl,  String cuisine,  double rating,  int ratingCount,  int etaMinutes,  double distanceMiles, @MoneyConverter()  Money deliveryFee,  String shortAddress,  String address,  GeoPoint location, @NullableMoneyConverter()  Money? originalDeliveryFee,  String? promoLabel,  List<String> tags,  List<String> categoryIds,  List<String> cuisineIds,  List<String> dietaryLabels,  List<RestaurantOffer> offers,  bool isOpen,  int reviewCount,  String? opensAt,  String? closesAt,  List<OpeningHours> openingHours,  String? allergyInfo,  String? aiSummary,  int ordersLastYear,  bool isFeatured,  bool isAlcohol,  Review? myReview)?  $default,) {final _that = this;
 switch (_that) {
 case _Restaurant() when $default != null:
-return $default(_that.id,_that.name,_that.logoUrl,_that.coverUrl,_that.cuisine,_that.rating,_that.ratingCount,_that.etaMinutes,_that.distanceMiles,_that.deliveryFee,_that.shortAddress,_that.address,_that.location,_that.originalDeliveryFee,_that.promoLabel,_that.tags,_that.categoryIds,_that.cuisineIds,_that.dietaryLabels,_that.offers,_that.isOpen,_that.reviewCount,_that.opensAt,_that.closesAt,_that.openingHours,_that.allergyInfo,_that.aiSummary,_that.ordersLastYear,_that.isFeatured,_that.isAlcohol);case _:
+return $default(_that.id,_that.name,_that.logoUrl,_that.coverUrl,_that.cuisine,_that.rating,_that.ratingCount,_that.etaMinutes,_that.distanceMiles,_that.deliveryFee,_that.shortAddress,_that.address,_that.location,_that.originalDeliveryFee,_that.promoLabel,_that.tags,_that.categoryIds,_that.cuisineIds,_that.dietaryLabels,_that.offers,_that.isOpen,_that.reviewCount,_that.opensAt,_that.closesAt,_that.openingHours,_that.allergyInfo,_that.aiSummary,_that.ordersLastYear,_that.isFeatured,_that.isAlcohol,_that.myReview);case _:
   return null;
 
 }
@@ -258,7 +272,7 @@ return $default(_that.id,_that.name,_that.logoUrl,_that.coverUrl,_that.cuisine,_
 @JsonSerializable()
 
 class _Restaurant extends Restaurant {
-  const _Restaurant({required this.id, required this.name, required this.logoUrl, required this.coverUrl, required this.cuisine, required this.rating, required this.ratingCount, required this.etaMinutes, required this.distanceMiles, @MoneyConverter() required this.deliveryFee, required this.shortAddress, required this.address, required this.location, @NullableMoneyConverter() this.originalDeliveryFee, this.promoLabel, final  List<String> tags = const [], final  List<String> categoryIds = const [], final  List<String> cuisineIds = const [], final  List<String> dietaryLabels = const [], final  List<RestaurantOffer> offers = const [], this.isOpen = true, this.reviewCount = 0, this.opensAt, this.closesAt, final  List<OpeningHours> openingHours = const [], this.allergyInfo, this.aiSummary, this.ordersLastYear = 0, this.isFeatured = false, this.isAlcohol = false}): _tags = tags,_categoryIds = categoryIds,_cuisineIds = cuisineIds,_dietaryLabels = dietaryLabels,_offers = offers,_openingHours = openingHours,super._();
+  const _Restaurant({required this.id, required this.name, required this.logoUrl, required this.coverUrl, required this.cuisine, required this.rating, required this.ratingCount, required this.etaMinutes, required this.distanceMiles, @MoneyConverter() required this.deliveryFee, required this.shortAddress, required this.address, required this.location, @NullableMoneyConverter() this.originalDeliveryFee, this.promoLabel, final  List<String> tags = const [], final  List<String> categoryIds = const [], final  List<String> cuisineIds = const [], final  List<String> dietaryLabels = const [], final  List<RestaurantOffer> offers = const [], this.isOpen = true, this.reviewCount = 0, this.opensAt, this.closesAt, final  List<OpeningHours> openingHours = const [], this.allergyInfo, this.aiSummary, this.ordersLastYear = 0, this.isFeatured = false, this.isAlcohol = false, this.myReview}): _tags = tags,_categoryIds = categoryIds,_cuisineIds = cuisineIds,_dietaryLabels = dietaryLabels,_offers = offers,_openingHours = openingHours,super._();
   factory _Restaurant.fromJson(Map<String, dynamic> json) => _$RestaurantFromJson(json);
 
 @override final  String id;
@@ -339,6 +353,8 @@ class _Restaurant extends Restaurant {
 @override@JsonKey() final  int ordersLastYear;
 @override@JsonKey() final  bool isFeatured;
 @override@JsonKey() final  bool isAlcohol;
+/// The signed-in customer's own review of this store, if they wrote one.
+@override final  Review? myReview;
 
 /// Create a copy of Restaurant
 /// with the given fields replaced by the non-null parameter values.
@@ -353,16 +369,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Restaurant&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.logoUrl, logoUrl) || other.logoUrl == logoUrl)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.cuisine, cuisine) || other.cuisine == cuisine)&&(identical(other.rating, rating) || other.rating == rating)&&(identical(other.ratingCount, ratingCount) || other.ratingCount == ratingCount)&&(identical(other.etaMinutes, etaMinutes) || other.etaMinutes == etaMinutes)&&(identical(other.distanceMiles, distanceMiles) || other.distanceMiles == distanceMiles)&&(identical(other.deliveryFee, deliveryFee) || other.deliveryFee == deliveryFee)&&(identical(other.shortAddress, shortAddress) || other.shortAddress == shortAddress)&&(identical(other.address, address) || other.address == address)&&(identical(other.location, location) || other.location == location)&&(identical(other.originalDeliveryFee, originalDeliveryFee) || other.originalDeliveryFee == originalDeliveryFee)&&(identical(other.promoLabel, promoLabel) || other.promoLabel == promoLabel)&&const DeepCollectionEquality().equals(other._tags, _tags)&&const DeepCollectionEquality().equals(other._categoryIds, _categoryIds)&&const DeepCollectionEquality().equals(other._cuisineIds, _cuisineIds)&&const DeepCollectionEquality().equals(other._dietaryLabels, _dietaryLabels)&&const DeepCollectionEquality().equals(other._offers, _offers)&&(identical(other.isOpen, isOpen) || other.isOpen == isOpen)&&(identical(other.reviewCount, reviewCount) || other.reviewCount == reviewCount)&&(identical(other.opensAt, opensAt) || other.opensAt == opensAt)&&(identical(other.closesAt, closesAt) || other.closesAt == closesAt)&&const DeepCollectionEquality().equals(other._openingHours, _openingHours)&&(identical(other.allergyInfo, allergyInfo) || other.allergyInfo == allergyInfo)&&(identical(other.aiSummary, aiSummary) || other.aiSummary == aiSummary)&&(identical(other.ordersLastYear, ordersLastYear) || other.ordersLastYear == ordersLastYear)&&(identical(other.isFeatured, isFeatured) || other.isFeatured == isFeatured)&&(identical(other.isAlcohol, isAlcohol) || other.isAlcohol == isAlcohol));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Restaurant&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.logoUrl, logoUrl) || other.logoUrl == logoUrl)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.cuisine, cuisine) || other.cuisine == cuisine)&&(identical(other.rating, rating) || other.rating == rating)&&(identical(other.ratingCount, ratingCount) || other.ratingCount == ratingCount)&&(identical(other.etaMinutes, etaMinutes) || other.etaMinutes == etaMinutes)&&(identical(other.distanceMiles, distanceMiles) || other.distanceMiles == distanceMiles)&&(identical(other.deliveryFee, deliveryFee) || other.deliveryFee == deliveryFee)&&(identical(other.shortAddress, shortAddress) || other.shortAddress == shortAddress)&&(identical(other.address, address) || other.address == address)&&(identical(other.location, location) || other.location == location)&&(identical(other.originalDeliveryFee, originalDeliveryFee) || other.originalDeliveryFee == originalDeliveryFee)&&(identical(other.promoLabel, promoLabel) || other.promoLabel == promoLabel)&&const DeepCollectionEquality().equals(other._tags, _tags)&&const DeepCollectionEquality().equals(other._categoryIds, _categoryIds)&&const DeepCollectionEquality().equals(other._cuisineIds, _cuisineIds)&&const DeepCollectionEquality().equals(other._dietaryLabels, _dietaryLabels)&&const DeepCollectionEquality().equals(other._offers, _offers)&&(identical(other.isOpen, isOpen) || other.isOpen == isOpen)&&(identical(other.reviewCount, reviewCount) || other.reviewCount == reviewCount)&&(identical(other.opensAt, opensAt) || other.opensAt == opensAt)&&(identical(other.closesAt, closesAt) || other.closesAt == closesAt)&&const DeepCollectionEquality().equals(other._openingHours, _openingHours)&&(identical(other.allergyInfo, allergyInfo) || other.allergyInfo == allergyInfo)&&(identical(other.aiSummary, aiSummary) || other.aiSummary == aiSummary)&&(identical(other.ordersLastYear, ordersLastYear) || other.ordersLastYear == ordersLastYear)&&(identical(other.isFeatured, isFeatured) || other.isFeatured == isFeatured)&&(identical(other.isAlcohol, isAlcohol) || other.isAlcohol == isAlcohol)&&(identical(other.myReview, myReview) || other.myReview == myReview));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,name,logoUrl,coverUrl,cuisine,rating,ratingCount,etaMinutes,distanceMiles,deliveryFee,shortAddress,address,location,originalDeliveryFee,promoLabel,const DeepCollectionEquality().hash(_tags),const DeepCollectionEquality().hash(_categoryIds),const DeepCollectionEquality().hash(_cuisineIds),const DeepCollectionEquality().hash(_dietaryLabels),const DeepCollectionEquality().hash(_offers),isOpen,reviewCount,opensAt,closesAt,const DeepCollectionEquality().hash(_openingHours),allergyInfo,aiSummary,ordersLastYear,isFeatured,isAlcohol]);
+int get hashCode => Object.hashAll([runtimeType,id,name,logoUrl,coverUrl,cuisine,rating,ratingCount,etaMinutes,distanceMiles,deliveryFee,shortAddress,address,location,originalDeliveryFee,promoLabel,const DeepCollectionEquality().hash(_tags),const DeepCollectionEquality().hash(_categoryIds),const DeepCollectionEquality().hash(_cuisineIds),const DeepCollectionEquality().hash(_dietaryLabels),const DeepCollectionEquality().hash(_offers),isOpen,reviewCount,opensAt,closesAt,const DeepCollectionEquality().hash(_openingHours),allergyInfo,aiSummary,ordersLastYear,isFeatured,isAlcohol,myReview]);
 
 @override
 String toString() {
-  return 'Restaurant(id: $id, name: $name, logoUrl: $logoUrl, coverUrl: $coverUrl, cuisine: $cuisine, rating: $rating, ratingCount: $ratingCount, etaMinutes: $etaMinutes, distanceMiles: $distanceMiles, deliveryFee: $deliveryFee, shortAddress: $shortAddress, address: $address, location: $location, originalDeliveryFee: $originalDeliveryFee, promoLabel: $promoLabel, tags: $tags, categoryIds: $categoryIds, cuisineIds: $cuisineIds, dietaryLabels: $dietaryLabels, offers: $offers, isOpen: $isOpen, reviewCount: $reviewCount, opensAt: $opensAt, closesAt: $closesAt, openingHours: $openingHours, allergyInfo: $allergyInfo, aiSummary: $aiSummary, ordersLastYear: $ordersLastYear, isFeatured: $isFeatured, isAlcohol: $isAlcohol)';
+  return 'Restaurant(id: $id, name: $name, logoUrl: $logoUrl, coverUrl: $coverUrl, cuisine: $cuisine, rating: $rating, ratingCount: $ratingCount, etaMinutes: $etaMinutes, distanceMiles: $distanceMiles, deliveryFee: $deliveryFee, shortAddress: $shortAddress, address: $address, location: $location, originalDeliveryFee: $originalDeliveryFee, promoLabel: $promoLabel, tags: $tags, categoryIds: $categoryIds, cuisineIds: $cuisineIds, dietaryLabels: $dietaryLabels, offers: $offers, isOpen: $isOpen, reviewCount: $reviewCount, opensAt: $opensAt, closesAt: $closesAt, openingHours: $openingHours, allergyInfo: $allergyInfo, aiSummary: $aiSummary, ordersLastYear: $ordersLastYear, isFeatured: $isFeatured, isAlcohol: $isAlcohol, myReview: $myReview)';
 }
 
 
@@ -373,11 +389,11 @@ abstract mixin class _$RestaurantCopyWith<$Res> implements $RestaurantCopyWith<$
   factory _$RestaurantCopyWith(_Restaurant value, $Res Function(_Restaurant) _then) = __$RestaurantCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String logoUrl, String coverUrl, String cuisine, double rating, int ratingCount, int etaMinutes, double distanceMiles,@MoneyConverter() Money deliveryFee, String shortAddress, String address, GeoPoint location,@NullableMoneyConverter() Money? originalDeliveryFee, String? promoLabel, List<String> tags, List<String> categoryIds, List<String> cuisineIds, List<String> dietaryLabels, List<RestaurantOffer> offers, bool isOpen, int reviewCount, String? opensAt, String? closesAt, List<OpeningHours> openingHours, String? allergyInfo, String? aiSummary, int ordersLastYear, bool isFeatured, bool isAlcohol
+ String id, String name, String logoUrl, String coverUrl, String cuisine, double rating, int ratingCount, int etaMinutes, double distanceMiles,@MoneyConverter() Money deliveryFee, String shortAddress, String address, GeoPoint location,@NullableMoneyConverter() Money? originalDeliveryFee, String? promoLabel, List<String> tags, List<String> categoryIds, List<String> cuisineIds, List<String> dietaryLabels, List<RestaurantOffer> offers, bool isOpen, int reviewCount, String? opensAt, String? closesAt, List<OpeningHours> openingHours, String? allergyInfo, String? aiSummary, int ordersLastYear, bool isFeatured, bool isAlcohol, Review? myReview
 });
 
 
-@override $GeoPointCopyWith<$Res> get location;
+@override $GeoPointCopyWith<$Res> get location;@override $ReviewCopyWith<$Res>? get myReview;
 
 }
 /// @nodoc
@@ -390,7 +406,7 @@ class __$RestaurantCopyWithImpl<$Res>
 
 /// Create a copy of Restaurant
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? logoUrl = null,Object? coverUrl = null,Object? cuisine = null,Object? rating = null,Object? ratingCount = null,Object? etaMinutes = null,Object? distanceMiles = null,Object? deliveryFee = null,Object? shortAddress = null,Object? address = null,Object? location = null,Object? originalDeliveryFee = freezed,Object? promoLabel = freezed,Object? tags = null,Object? categoryIds = null,Object? cuisineIds = null,Object? dietaryLabels = null,Object? offers = null,Object? isOpen = null,Object? reviewCount = null,Object? opensAt = freezed,Object? closesAt = freezed,Object? openingHours = null,Object? allergyInfo = freezed,Object? aiSummary = freezed,Object? ordersLastYear = null,Object? isFeatured = null,Object? isAlcohol = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? logoUrl = null,Object? coverUrl = null,Object? cuisine = null,Object? rating = null,Object? ratingCount = null,Object? etaMinutes = null,Object? distanceMiles = null,Object? deliveryFee = null,Object? shortAddress = null,Object? address = null,Object? location = null,Object? originalDeliveryFee = freezed,Object? promoLabel = freezed,Object? tags = null,Object? categoryIds = null,Object? cuisineIds = null,Object? dietaryLabels = null,Object? offers = null,Object? isOpen = null,Object? reviewCount = null,Object? opensAt = freezed,Object? closesAt = freezed,Object? openingHours = null,Object? allergyInfo = freezed,Object? aiSummary = freezed,Object? ordersLastYear = null,Object? isFeatured = null,Object? isAlcohol = null,Object? myReview = freezed,}) {
   return _then(_Restaurant(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -422,7 +438,8 @@ as String?,aiSummary: freezed == aiSummary ? _self.aiSummary : aiSummary // igno
 as String?,ordersLastYear: null == ordersLastYear ? _self.ordersLastYear : ordersLastYear // ignore: cast_nullable_to_non_nullable
 as int,isFeatured: null == isFeatured ? _self.isFeatured : isFeatured // ignore: cast_nullable_to_non_nullable
 as bool,isAlcohol: null == isAlcohol ? _self.isAlcohol : isAlcohol // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,myReview: freezed == myReview ? _self.myReview : myReview // ignore: cast_nullable_to_non_nullable
+as Review?,
   ));
 }
 
@@ -434,6 +451,18 @@ $GeoPointCopyWith<$Res> get location {
   
   return $GeoPointCopyWith<$Res>(_self.location, (value) {
     return _then(_self.copyWith(location: value));
+  });
+}/// Create a copy of Restaurant
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ReviewCopyWith<$Res>? get myReview {
+    if (_self.myReview == null) {
+    return null;
+  }
+
+  return $ReviewCopyWith<$Res>(_self.myReview!, (value) {
+    return _then(_self.copyWith(myReview: value));
   });
 }
 }

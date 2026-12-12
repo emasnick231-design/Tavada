@@ -13,7 +13,9 @@ _Review _$ReviewFromJson(Map<String, dynamic> json) => _Review(
   comment: json['comment'] as String,
   createdAt: DateTime.parse(json['created_at'] as String),
   avatarSeed: (json['avatar_seed'] as num?)?.toInt() ?? 0,
+  avatarUrl: json['avatar_url'] as String?,
   restaurantReply: json['restaurant_reply'] as String?,
+  isMine: json['is_mine'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$ReviewToJson(_Review instance) => <String, dynamic>{
@@ -23,7 +25,9 @@ Map<String, dynamic> _$ReviewToJson(_Review instance) => <String, dynamic>{
   'comment': instance.comment,
   'created_at': instance.createdAt.toIso8601String(),
   'avatar_seed': instance.avatarSeed,
+  'avatar_url': ?instance.avatarUrl,
   'restaurant_reply': ?instance.restaurantReply,
+  'is_mine': instance.isMine,
 };
 
 _ReviewSummary _$ReviewSummaryFromJson(Map<String, dynamic> json) =>

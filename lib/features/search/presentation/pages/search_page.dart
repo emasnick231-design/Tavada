@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -129,7 +130,7 @@ class _SearchViewState extends State<_SearchView> {
 }
 
 /// Figma search section titles: SemiBold 18.
-final TextStyle _sectionTitle = AppTypography.headlineSmall.copyWith(
+TextStyle get _sectionTitle => AppTypography.headlineSmall.copyWith(
   fontWeight: FontWeight.w600,
 );
 
@@ -143,20 +144,41 @@ class _IdleView extends StatelessWidget {
   final SearchState state;
   final void Function(String query, {RestaurantFilter? filter}) onSubmit;
 
+  /// Category illustration size in the grid.
+  static const double _categorySize = 46;
+
+  /// Every section title sits the same distance below the one before.
+  static SectionHeader _header(String title, {Widget? trailing}) =>
+      SectionHeader(
+        title: title,
+        titleStyle: _sectionTitle,
+        trailing: trailing,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.gutter,
+          AppSpacing.xl,
+          AppSpacing.gutter,
+          AppSpacing.md,
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final width = MediaQuery.sizeOf(context).width;
+    final textScaler = MediaQuery.textScalerOf(context);
     final cuisineWidth = (width - AppSpacing.gutter * 2 - AppSpacing.md) / 2;
+    final categories = state.categories;
+    final cuisines = state.options.cuisines;
     return ListView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.only(
-        bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.xl,
+        top: AppSpacing.xs,
+        bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
       ),
       children: [
         if (state.recent.isNotEmpty) ...[
-          SectionHeader(
-            title: l10n.searchRecent,
+          _header(
+            l10n.searchRecent,
             trailing: AppButton.neutral(
               label: l10n.commonClearAll,
               size: AppButtonSize.xs,
@@ -169,60 +191,63 @@ class _IdleView extends StatelessWidget {
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
               children: [
-                for (final q in state.recent)
-                  AppTag(label: q, onTap: () => onSubmit(q)),
+                for (var i = 0; i < state.recent.length; i++)
+                  AppTag(
+                    label: state.recent[i],
+                    onTap: () => onSubmit(state.recent[i]),
+                  ).entranceX(index: i),
               ],
             ),
           ),
         ],
-        if (state.categories.isNotEmpty) ...[
-          SectionHeader(
-            title: l10n.searchCategories,
-            titleStyle: _sectionTitle,
-          ),
+        if (categories.isNotEmpty) ...[
+          _header(l10n.searchCategories),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-            child: GridView.count(
-              crossAxisCount: 4,
+            child: GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              // Figma: 104pt row pitch.
-              childAspectRatio: 0.86,
-              children: [
-                for (var i = 0; i < state.categories.length; i++)
-                  CategoryItem(
-                    category: state.categories[i],
-                    onTap: () => onSubmit(
-                      state.categories[i].name,
-                      filter: RestaurantFilter(
-                        categoryId: state.categories[i].id,
-                      ),
-                    ),
-                  ).entrance(index: i),
-              ],
+              padding: EdgeInsets.zero,
+              // Rows sized to the sticker + its name, so there is no dead
+              // space between them.
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 4,
+                mainAxisSpacing: AppSpacing.sm,
+                mainAxisExtent:
+                    CategoryItem.artHeight(_categorySize) +
+                    textScaler.scale(18) +
+                    AppSpacing.xxs,
+              ),
+              itemCount: categories.length,
+              itemBuilder: (context, i) => CategoryItem(
+                category: categories[i],
+                size: _categorySize,
+                onTap: () => onSubmit(
+                  categories[i].name,
+                  filter: RestaurantFilter(categoryId: categories[i].id),
+                ),
+              ).entrance(index: i),
             ),
           ),
         ],
-        if (state.options.cuisines.isNotEmpty) ...[
-          SectionHeader(
-            title: l10n.searchTrendyCuisines,
-            titleStyle: _sectionTitle,
-          ),
+        if (cuisines.isNotEmpty) ...[
+          _header(l10n.searchTrendyCuisines),
           Padding(
             padding: AppInsets.page,
             child: Wrap(
               spacing: AppSpacing.md,
-              runSpacing: AppSpacing.lg,
+              runSpacing: AppSpacing.md,
               children: [
-                for (var i = 0; i < state.options.cuisines.length; i++)
+                for (var i = 0; i < cuisines.length; i++)
                   SizedBox(
                     width: cuisineWidth,
                     child: CuisineCard(
-                      cuisine: state.options.cuisines[i],
+                      cuisine: cuisines[i],
+                      height: cuisineWidth * 0.68,
                       onTap: () => onSubmit(
-                        state.options.cuisines[i].name,
+                        cuisines[i].name,
                         filter: RestaurantFilter(
-                          cuisineIds: {state.options.cuisines[i].id},
+                          cuisineIds: {cuisines[i].id},
                         ),
                       ),
                     ),
@@ -437,6 +462,27 @@ class _Results extends StatelessWidget {
             ),
           ),
         ),
+        if (!loading && hits.isNotEmpty && !state.status.isFailure)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.gutter,
+                AppSpacing.lg,
+                AppSpacing.gutter,
+                0,
+              ),
+              child: Text(
+                l10n.searchResultsCount(
+                  math.max(state.results?.total ?? 0, hits.length),
+                ),
+                style: AppTypography.caption.copyWith(
+                  color: colors.textTertiary,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.3,
+                ),
+              ),
+            ).entrance(),
+          ),
         if (state.status.isFailure)
           SliverFillRemaining(
             hasScrollBody: false,
@@ -487,7 +533,7 @@ class _HitTile extends StatelessWidget {
     final cart = context.watch<CartBloc>().state;
     final meta = AppTypography.bodySmall.copyWith(color: colors.textSecondary);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -503,7 +549,12 @@ class _HitTile extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(r.name, style: AppTypography.labelMedium),
+                        Text(
+                          r.name,
+                          style: AppTypography.labelLarge,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         const SizedBox(height: AppSpacing.xxs),
                         Row(
                           children: [
@@ -530,12 +581,18 @@ class _HitTile extends StatelessWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(width: AppSpacing.sm),
+                  AppIcon(
+                    Assets.icons.altArrowRightLinear,
+                    size: AppSizes.iconSm,
+                    color: colors.textTertiary,
+                  ),
                 ],
               ),
             ),
           ),
           if (hit.dishes.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
             SizedBox(
               height: 168,
               child: ListView.separated(

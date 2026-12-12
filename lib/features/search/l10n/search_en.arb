@@ -29,5 +29,13 @@
       }
     }
   },
-  "searchNoResultsMessage": "Check the spelling or try a different dish, drink or restaurant."
+  "searchNoResultsMessage": "Check the spelling or try a different dish, drink or restaurant.",
+  "searchResultsCount": "{count, plural, =1{1 restaurant} other{{count} restaurants}}",
+  "@searchResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -171,5 +171,36 @@
     }
   },
   "dishNoteTitle": "Special instructions",
-  "restaurantClosedNow": "Closed"
+  "restaurantClosedNow": "Closed",
+  "reviewsWrite": "Write a review",
+  "reviewsEditMine": "Edit your review",
+  "reviewsYours": "Your review",
+  "reviewsYouBadge": "You",
+  "reviewsRatePrompt": "How was {name}?",
+  "@reviewsRatePrompt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsRateHint": "Tap a star to rate. Your review helps others choose.",
+  "reviewsComposerTitle": "Rate your experience",
+  "reviewsComposerHint": "What did you love? How were the food, delivery and packaging?",
+  "reviewsRating1": "Terrible",
+  "reviewsRating2": "Not great",
+  "reviewsRating3": "Okay",
+  "reviewsRating4": "Good",
+  "reviewsRating5": "Excellent!",
+  "reviewsPickRating": "Tap a star to rate",
+  "reviewsPost": "Post review",
+  "reviewsUpdate": "Update review",
+  "reviewsDelete": "Delete review",
+  "reviewsDeleteTitle": "Delete your review?",
+  "reviewsDeleteMessage": "It will be removed from this restaurant's reviews.",
+  "reviewsPosted": "Thanks! Your review is live",
+  "reviewsUpdated": "Your review was updated",
+  "reviewsDeleted": "Your review was deleted",
+  "reviewsSignInTitle": "Sign in to leave a review",
+  "reviewsSignInMessage": "Reviews are tied to your account so you can edit them later."
 }

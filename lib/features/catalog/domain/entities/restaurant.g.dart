@@ -61,6 +61,9 @@ _Restaurant _$RestaurantFromJson(Map<String, dynamic> json) => _Restaurant(
   ordersLastYear: (json['orders_last_year'] as num?)?.toInt() ?? 0,
   isFeatured: json['is_featured'] as bool? ?? false,
   isAlcohol: json['is_alcohol'] as bool? ?? false,
+  myReview: json['my_review'] == null
+      ? null
+      : Review.fromJson(json['my_review'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$RestaurantToJson(_Restaurant instance) =>
@@ -97,6 +100,7 @@ Map<String, dynamic> _$RestaurantToJson(_Restaurant instance) =>
       'orders_last_year': instance.ordersLastYear,
       'is_featured': instance.isFeatured,
       'is_alcohol': instance.isAlcohol,
+      'my_review': ?instance.myReview?.toJson(),
     };
 
 _RestaurantOffer _$RestaurantOfferFromJson(Map<String, dynamic> json) =>

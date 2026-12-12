@@ -63,7 +63,8 @@ class MockAccounts {
   static const _chatMessages = 'support_chat_messages';
 
   /// Erases the account document and every record the user owns: orders,
-  /// wallet history and the support conversation (document + messages).
+  /// wallet history, reviews and the support conversation (document +
+  /// messages).
   Future<void> delete(String userId) => _db.transaction(() async {
     await _db.deleteDocument(_docName(userId));
 
@@ -83,7 +84,9 @@ class MockAccounts {
       await _db.deleteDocument(chatDoc);
     }
 
-    for (final name in ['orders', 'wallet_transactions']) {
+    // `user_reviews` must match `UserReviewsStore.collection` (core can't
+    // import the catalog feature).
+    for (final name in ['orders', 'wallet_transactions', 'user_reviews']) {
       await _db.removeWhere(name, (r) => owns(r, userId));
     }
   });

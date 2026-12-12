@@ -20,6 +20,10 @@ enum AppIconButtonVariant {
   /// Frosted glass circle (over imagery when content scrolls).
   glass,
 
+  /// Dark frosted circle with a white icon: sits on any photo, light or
+  /// dark, without hiding it (close button on dish photos).
+  scrim,
+
   /// Light grey circle.
   muted,
 
@@ -56,7 +60,10 @@ class AppIconButton extends StatelessWidget {
       size: iconSize,
       color: onPressed == null
           ? colors.textDisabled
-          : color ?? colors.textPrimary,
+          : color ??
+                (variant == AppIconButtonVariant.scrim
+                    ? AppColors.white
+                    : colors.textPrimary),
     );
 
     var body = switch (variant) {
@@ -69,6 +76,37 @@ class AppIconButton extends StatelessWidget {
             alignment: Alignment.center,
             color: colors.surface.withValues(alpha: 0.72),
             child: iconWidget,
+          ),
+        ),
+      ),
+      AppIconButtonVariant.scrim => DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.black.withValues(alpha: 0.12),
+              blurRadius: 12,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: ClipOval(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: AppBlur.md, sigmaY: AppBlur.md),
+            child: Container(
+              width: size,
+              height: size,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.black.withValues(alpha: 0.34),
+                border: Border.all(
+                  color: AppColors.white.withValues(alpha: 0.22),
+                  width: 0.75,
+                ),
+              ),
+              child: iconWidget,
+            ),
           ),
         ),
       ),
@@ -111,10 +149,14 @@ class AppBackButton extends StatelessWidget {
     this.onPressed,
     this.variant = AppIconButtonVariant.outlined,
     this.useCloseIcon = false,
+    this.size = AppSizes.circleButton,
+    this.iconSize = AppSizes.iconMd,
   });
 
   final VoidCallback? onPressed;
   final AppIconButtonVariant variant;
+  final double size;
+  final double iconSize;
 
   /// Shows "×" instead of "←" (modal screens such as product details).
   final bool useCloseIcon;
@@ -129,6 +171,8 @@ class AppBackButton extends StatelessWidget {
       // Figma close button: plain bold "×" in the white circle.
       icon: close ? Assets.icons.closeBold : Assets.icons.arrowLeftLinear,
       variant: variant,
+      size: size,
+      iconSize: iconSize,
       tooltip: context.l10n.commonBack,
       onPressed:
           onPressed ??

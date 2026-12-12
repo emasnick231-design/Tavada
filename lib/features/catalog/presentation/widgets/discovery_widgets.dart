@@ -1,123 +1,89 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:tavada_eats/core/extensions/context_x.dart';
 import 'package:tavada_eats/core/theme/theme.dart';
 import 'package:tavada_eats/features/catalog/domain/entities/discovery.dart';
 import 'package:tavada_eats/gen/assets.gen.dart';
 import 'package:tavada_eats/shared/widgets/widgets.dart';
 
-/// Category illustration + label ("Breakfast"). [selected] adds the peach
-/// halo used when the category filters the home feed.
-class CategoryItem extends StatelessWidget {
-  const CategoryItem({
-    required this.category,
-    super.key,
-    this.onTap,
-    this.selected = false,
-    this.size = 42,
-    this.width = 84,
-  });
+export 'category_item.dart';
 
-  final Category category;
-  final VoidCallback? onTap;
-  final bool selected;
-  final double size;
-  final double width;
-
-  static Widget placeholder() => const CategoryItem(
-    category: Category(id: 'placeholder', name: 'Category', imageUrl: ''),
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return PressableScale(
-      onTap: onTap,
-      scale: 0.92,
-      semanticLabel: category.name,
-      child: SizedBox(
-        width: width,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedContainer(
-              duration: AppDurations.normal,
-              curve: AppCurves.spring,
-              width: size + 8,
-              height: size + 8,
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: selected ? colors.brandMuted : Colors.transparent,
-              ),
-              child: AnimatedScale(
-                scale: selected ? 0.9 : 1,
-                duration: AppDurations.normal,
-                curve: AppCurves.spring,
-                child: AppImage(
-                  category.imageUrl,
-                  width: size,
-                  height: size,
-                  fit: BoxFit.contain,
-                ),
-              ),
-            ),
-            Text(
-              category.name,
-              style: AppTypography.bodySmall.copyWith(
-                color: selected ? colors.brand : colors.textPrimary,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Cuisine photo card ("Trendy cuisines near you").
+/// Cuisine photo card ("Trendy cuisines near you"): the photo, with a
+/// parallax drift and soft lift, and the cuisine's name set on a warm scrim
+/// along its bottom edge.
 class CuisineCard extends StatelessWidget {
   const CuisineCard({
     required this.cuisine,
     super.key,
     this.onTap,
-    this.imageHeight = 100,
+    this.height = 116,
   });
 
   final Cuisine cuisine;
   final VoidCallback? onTap;
-  final double imageHeight;
+  final double height;
+
+  /// Names are always white on the photo, in light and dark mode.
+  static final TextStyle _nameStyle = AppTypography.scaleFor(Brightness.light)
+      .titleSmall
+      .copyWith(
+        color: AppColors.white,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.1,
+        shadows: const [
+          Shadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 1)),
+        ],
+      );
 
   @override
   Widget build(BuildContext context) {
     return PressableScale(
       onTap: onTap,
+      tilt: 0.14,
       semanticLabel: cuisine.name,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppImage(
-            cuisine.imageUrl,
-            height: imageHeight,
-            width: double.infinity,
-            borderRadius: AppRadii.lgAll,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Padding(
-            padding: const EdgeInsets.only(left: AppSpacing.sm),
-            child: Text(
-              cuisine.name,
-              style: AppTypography.titleSmall.copyWith(
-                fontWeight: FontWeight.w600,
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            DepthImage(
+              cuisine.imageUrl,
+              borderRadius: AppRadii.lgAll,
+              parallax: 0.1,
+              lift: 0.7,
+            ),
+            // Scrim: clear over the food, deepening towards the name.
+            const IgnorePointer(
+              child: ClipRRect(
+                borderRadius: AppRadii.lgAll,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: [0.38, 1],
+                      colors: [Color(0x00160A04), Color(0xB3160A04)],
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-        ],
+            Positioned(
+              left: AppSpacing.md,
+              right: AppSpacing.md,
+              bottom: AppSpacing.sm + 2,
+              child: ExcludeSemantics(
+                child: Text(
+                  cuisine.name,
+                  style: _nameStyle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -158,14 +124,19 @@ class PromoBannerCard extends StatelessWidget {
   /// Figma title box width: wraps "Get 10% off / your first order!".
   static const double _titleWidth = 93;
 
-  static final TextStyle _titleStyle = AppTypography.labelMedium.copyWith(
-    height: 16 / 12,
-  );
-  static final TextStyle _ctaStyle = AppTypography.badge.copyWith(
-    fontWeight: FontWeight.w700,
-    height: 14 / 11,
-    color: AppColors.white,
-  );
+  /// Promo cards stay pastel in dark mode too, so their copy is always
+  /// dark ink.
+  static final TextStyle _titleStyle = AppTypography.scaleFor(
+    Brightness.light,
+  ).labelMedium.copyWith(height: 16 / 12);
+  static final TextStyle _ctaStyle =
+      AppTypography.scaleFor(
+        Brightness.light,
+      ).badge.copyWith(
+        fontWeight: FontWeight.w700,
+        height: 14 / 11,
+        color: AppColors.white,
+      );
 
   /// Banner width in the home rail: the screen minus the page gutters.
   static double cardWidth(BuildContext context) =>

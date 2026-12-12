@@ -128,7 +128,9 @@ class AppRouter {
   }
 
   static bool _needsAccount(String location) =>
-      (location.startsWith('/account/') && location != AppRoutes.language) ||
+      (location.startsWith('/account/') &&
+          location != AppRoutes.language &&
+          location != AppRoutes.appearance) ||
       location.startsWith('/orders/');
 
   /// Where the splash screen should go once its animation completes.

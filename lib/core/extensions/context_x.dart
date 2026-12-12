@@ -8,6 +8,9 @@ extension BuildContextX on BuildContext {
   AppColorScheme get colors =>
       Theme.of(this).extension<AppColorScheme>() ?? AppColorScheme.light;
 
+  /// Whether the app is currently drawn in dark mode.
+  bool get isDark => Theme.of(this).brightness == Brightness.dark;
+
   /// Material text theme mapped to the app type scale.
   TextTheme get textTheme => Theme.of(this).textTheme;
 

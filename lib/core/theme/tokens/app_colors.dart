@@ -112,4 +112,11 @@ abstract final class AppColors {
     begin: Alignment.bottomLeft,
     end: Alignment.topRight,
   );
+
+  /// Dark mode wallet card: the same warm family, deepened to amber-brown.
+  static const walletGradientDark = LinearGradient(
+    colors: [Color(0xFF6A2E10), Color(0xFF45200F), Color(0xFF2C1A12)],
+    begin: Alignment.bottomLeft,
+    end: Alignment.topRight,
+  );
 }

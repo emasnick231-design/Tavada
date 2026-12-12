@@ -51,11 +51,11 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Take a photo of your order when chatting with our support team.</string>
+	<string>Take a profile photo, or a photo of your order when chatting with our support team.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Tavada Eats uses your location to show restaurants that deliver to you and to set your delivery address.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Attach photos when chatting with our support team.</string>
+	<string>Choose a profile photo, or attach photos when chatting with our support team.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

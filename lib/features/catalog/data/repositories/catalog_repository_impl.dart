@@ -7,56 +7,34 @@ import 'package:tavada_eats/features/catalog/domain/entities/restaurant_filter.d
 import 'package:tavada_eats/features/catalog/domain/entities/review.dart';
 import 'package:tavada_eats/features/catalog/domain/repositories/catalog_repository.dart';
 
+/// No entity cache here: responses are cached by the HTTP layer
+/// (`CacheInterceptor`), which is keyed per user and wiped on sign-out. A
+/// map of restaurants kept here outlived both, so it could show a previous
+/// customer's `my_review` to the next account.
 class CatalogRepositoryImpl implements CatalogRepository {
   CatalogRepositoryImpl(this._remote);
 
   final CatalogRemoteDataSource _remote;
 
-  /// Restaurants rarely change during a session; cache detail lookups so
-  /// navigating card → details is instant (the hero image already flew in).
-  final Map<String, Restaurant> _restaurantCache = {};
-
-  void _remember(Iterable<Restaurant> items) {
-    for (final r in items) {
-      _restaurantCache[r.id] = r;
-    }
-  }
-
   @override
-  FutureResult<HomeFeed> getHomeFeed() => guard(() async {
-    final feed = await _remote.fetchHomeFeed();
-    for (final s in feed.sections) {
-      _remember(s.restaurants);
-    }
-    return feed;
-  });
+  FutureResult<HomeFeed> getHomeFeed({bool forceRefresh = false}) =>
+      guard(() => _remote.fetchHomeFeed(forceRefresh: forceRefresh));
 
   @override
   FutureResult<List<Restaurant>> getRestaurants({
     RestaurantFilter filter = const RestaurantFilter(),
-  }) => guard(() async {
-    final items = await _remote.fetchRestaurants(filter);
-    _remember(items);
-    return items;
-  });
+    bool forceRefresh = false,
+  }) => guard(
+    () => _remote.fetchRestaurants(filter, forceRefresh: forceRefresh),
+  );
 
   @override
-  FutureResult<List<Restaurant>> getFeaturedStores() => guard(() async {
-    final items = await _remote.fetchFeatured();
-    _remember(items);
-    return items;
-  });
+  FutureResult<List<Restaurant>> getFeaturedStores() =>
+      guard(_remote.fetchFeatured);
 
   @override
-  FutureResult<Restaurant> getRestaurant(String id) => guard(() async {
-    final restaurant = await _remote.fetchRestaurant(id);
-    _restaurantCache[id] = restaurant;
-    return restaurant;
-  });
-
-  /// Synchronous peek used to paint headers immediately while the full
-  /// record loads.
-  Restaurant? cachedRestaurant(String id) => _restaurantCache[id];
+  FutureResult<Restaurant> getRestaurant(String id) =>
+      guard(() => _remote.fetchRestaurant(id));
 
   @override
   FutureResult<List<MenuSection>> getMenu(String restaurantId) =>
@@ -88,14 +66,25 @@ class CatalogRepositoryImpl implements CatalogRepository {
       guard(() => _remote.fetchReviews(restaurantId, page: page));
 
   @override
+  FutureResult<Review> saveReview(
+    String restaurantId, {
+    required int rating,
+    required String comment,
+  }) => guard(
+    () => _remote.saveReview(restaurantId, rating: rating, comment: comment),
+  );
+
+  @override
+  FutureResult<Unit> deleteMyReview(String restaurantId) => guard(() async {
+    await _remote.deleteMyReview(restaurantId);
+    return unit;
+  });
+
+  @override
   FutureResult<SearchResults> search(
     String query, {
     RestaurantFilter filter = const RestaurantFilter(),
-  }) => guard(() async {
-    final results = await _remote.search(query, filter);
-    _remember(results.hits.map((h) => h.restaurant));
-    return results;
-  });
+  }) => guard(() => _remote.search(query, filter));
 
   @override
   FutureResult<List<String>> searchSuggestions(String query) =>

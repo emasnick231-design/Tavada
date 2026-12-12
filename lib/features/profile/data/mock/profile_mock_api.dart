@@ -1,5 +1,7 @@
+import 'package:dio/dio.dart';
 import 'package:tavada_eats/core/network/mock/mock_accounts.dart';
 import 'package:tavada_eats/core/network/mock/mock_database.dart';
+import 'package:tavada_eats/core/network/mock/mock_media_store.dart';
 import 'package:tavada_eats/core/network/mock/mock_server.dart';
 import 'package:uuid/uuid.dart';
 
@@ -10,11 +12,16 @@ import 'package:uuid/uuid.dart';
 /// lives in `wallet_transactions` (records carry a `user_id`) — checkout
 /// reads the same balance and records its payments there. Guests get 401.
 class ProfileMockApi implements MockApi {
-  ProfileMockApi(this._db, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now,
-      _accounts = MockAccounts(_db);
+  ProfileMockApi(
+    this._db, {
+    DateTime Function()? clock,
+    MockMediaStore? media,
+  }) : _clock = clock ?? DateTime.now,
+       _media = media ?? MockMediaStore(),
+       _accounts = MockAccounts(_db);
 
   final MockDatabase _db;
+  final MockMediaStore _media;
   final MockAccounts _accounts;
   final DateTime Function() _clock;
 
@@ -39,6 +46,8 @@ class ProfileMockApi implements MockApi {
     MockRoute.put('/me/phone', _updatePhone),
     MockRoute.post('/me/password', _changePassword),
     MockRoute.put('/me/profile', _updateProfile),
+    MockRoute.put('/me/avatar', _updateAvatar),
+    MockRoute.delete('/me/avatar', _removeAvatar),
     MockRoute.delete('/me', _deleteAccount),
     MockRoute.get('/me/notifications', _notifications),
     MockRoute.put('/me/notifications/:channel', _updateNotifications),
@@ -204,6 +213,9 @@ class ProfileMockApi implements MockApi {
   // ── Account settings ──────────────────────────────────────────────────────
 
   static const _users = 'auth_users';
+
+  /// Every account starts with (and returns to) the illustrated parrot.
+  static const defaultAvatar = 'assets/images/avatars/parrot.png';
   static const otpCode = '1234';
 
   static String _digits(String value) => value.replaceAll(RegExp(r'\D'), '');
@@ -359,11 +371,71 @@ class ProfileMockApi implements MockApi {
     return MockResponse.ok(_public(updated!));
   }
 
-  /// Deletes the account and everything it owns (orders, wallet, settings).
+  /// `PUT /me/avatar` with a multipart `photo` (PNG or JPEG, up to 5 MB):
+  /// stores it and makes it the account's profile photo.
+  Future<MockResponse> _updateAvatar(MockRequest req) async {
+    final lang = _lang(req);
+    final me = await _me(req);
+    if (me == null) return MockResponse.unauthorized();
+    final form = req.body;
+    final upload = form is FormData
+        ? form.files.where((f) => f.key == 'photo').firstOrNull?.value
+        : null;
+    // Size first, from the multipart header: never buffer a huge upload.
+    final tooLarge = upload != null && upload.length > MockMediaStore.maxBytes;
+    final bytes = upload == null || tooLarge
+        ? const <int>[]
+        : await upload.finalize().expand((chunk) => chunk).toList();
+    if (!tooLarge && !MockMediaStore.isImage(bytes)) {
+      return MockResponse.validation(
+        _t(
+          lang,
+          'Choose a JPEG or PNG photo.',
+          'JPEG veya PNG bir fotoğraf seçin.',
+        ),
+        code: 'invalid_photo',
+      );
+    }
+    if (tooLarge || bytes.length > MockMediaStore.maxBytes) {
+      return MockResponse.validation(
+        _t(
+          lang,
+          'That photo is too large. Choose one under 5 MB.',
+          'Bu fotoğraf çok büyük. 5 MB’tan küçük bir fotoğraf seçin.',
+        ),
+        code: 'photo_too_large',
+      );
+    }
+    final id = '${me['id']}';
+    final png = bytes.first == 0x89;
+    // A new name per upload, so image caches never show the old photo.
+    final path = await _media.save(
+      'avatar_${id}_${_clock().millisecondsSinceEpoch}.${png ? 'png' : 'jpg'}',
+      bytes,
+    );
+    final updated = await _db.update(_users, id, {'avatar_url': path});
+    await _media.delete('${me['avatar_url'] ?? ''}');
+    return MockResponse.ok(_public(updated!));
+  }
+
+  /// `DELETE /me/avatar`: back to the default avatar.
+  Future<MockResponse> _removeAvatar(MockRequest req) async {
+    final me = await _me(req);
+    if (me == null) return MockResponse.unauthorized();
+    final updated = await _db.update(_users, '${me['id']}', {
+      'avatar_url': defaultAvatar,
+    });
+    await _media.delete('${me['avatar_url'] ?? ''}');
+    return MockResponse.ok(_public(updated!));
+  }
+
+  /// Deletes the account and everything it owns (orders, wallet, settings,
+  /// profile photo).
   Future<MockResponse> _deleteAccount(MockRequest req) async {
     final me = await _me(req);
     if (me == null) return MockResponse.unauthorized();
     final id = '${me['id']}';
+    await _media.delete('${me['avatar_url'] ?? ''}');
     await _accounts.delete(id);
     await _db.remove(_users, id);
     return MockResponse.noContent();

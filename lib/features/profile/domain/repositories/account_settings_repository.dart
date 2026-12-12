@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:tavada_eats/core/error/result.dart';
 import 'package:tavada_eats/core/models/user_profile.dart';
 import 'package:tavada_eats/features/profile/domain/entities/account_settings.dart';
@@ -20,6 +22,13 @@ abstract interface class AccountSettingsRepository {
     required String firstName,
     required String lastName,
   });
+
+  /// Sets the profile photo from PNG or JPEG [bytes]; returns the updated
+  /// user.
+  FutureResult<UserProfile> updateAvatar(Uint8List bytes);
+
+  /// Back to the default avatar; returns the updated user.
+  FutureResult<UserProfile> removeAvatar();
 
   /// Permanently deletes the signed-in account and its data.
   FutureResult<Unit> deleteAccount();

@@ -2,12 +2,15 @@ import 'dart:io' show SocketException;
 
 import 'package:dio/dio.dart';
 import 'package:tavada_eats/core/error/app_exception.dart';
+import 'package:tavada_eats/core/network/cache/cache_policy.dart';
 
 /// HTTP client used by every remote data source.
 ///
 /// * Unwraps the `{ "data": … }` response envelope.
 /// * Converts [DioException]s into typed [AppException]s, reading the
 ///   `{ "error": { "code", "message", "fields" } }` error envelope.
+///
+/// * Lets each GET opt into the response cache with a [CachePolicy].
 ///
 /// Data sources depend on this class only, never on Dio directly, so the
 /// mock API and a real backend are interchangeable.
@@ -16,14 +19,21 @@ class ApiClient {
 
   final Dio _dio;
 
+  /// GETs [path]. With a [cache] policy the response may come from, and
+  /// is stored in, the response cache; without one it always hits the
+  /// network.
   Future<T> get<T>(
     String path, {
     Map<String, dynamic>? query,
+    CachePolicy? cache,
     CancelToken? cancelToken,
   }) => _send<T>(
     () => _dio.get<Object?>(
       path,
       queryParameters: _clean(query),
+      options: cache == null
+          ? null
+          : Options(extra: {CachePolicy.extraKey: cache}),
       cancelToken: cancelToken,
     ),
   );

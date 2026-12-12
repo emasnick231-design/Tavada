@@ -91,7 +91,7 @@ class _HomeView extends StatelessWidget {
             }
             final loading = state.status.isBusy;
             return AppRefreshIndicator(
-              onRefresh: cubit.load,
+              onRefresh: cubit.refresh,
               child: CustomScrollView(
                 slivers: [
                   const SliverToBoxAdapter(child: _HomeHeader()),
@@ -566,8 +566,10 @@ class _Discovery extends StatelessWidget {
           ),
         if (banners.isNotEmpty) const SizedBox(height: AppSpacing.xxl + 2),
         SizedBox(
-          // 50pt image slot + one 12/18 label line (text-scale aware).
-          height: 50 + MediaQuery.textScalerOf(context).scale(18),
+          // Floating 3D artwork + one 12/18 label line (text-scale aware).
+          height:
+              CategoryItem.artHeight() +
+              MediaQuery.textScalerOf(context).scale(18),
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -636,7 +638,7 @@ class _RestaurantRail extends StatelessWidget {
                   AppRoutes.restaurant(restaurant.id),
                   extra: (restaurant, heroTag),
                 ),
-              );
+              ).entranceX(index: i);
             },
           ),
         ),
@@ -670,7 +672,9 @@ class _StoreGrid extends StatelessWidget {
           SectionHeader(title: section.title, subtitle: section.subtitle),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: AppInsets.page,
+            // Room above and below so the raised tiles' light and shade
+            // aren't clipped by the scroll view.
+            padding: AppInsets.page.copyWith(top: 6, bottom: 12),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -695,7 +699,7 @@ class _StoreGrid extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.xl - 12),
         ],
       ),
     );

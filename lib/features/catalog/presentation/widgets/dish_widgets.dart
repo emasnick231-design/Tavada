@@ -102,6 +102,7 @@ class DishCard extends StatelessWidget {
     final colors = context.colors;
     return PressableScale(
       onTap: onTap,
+      tilt: 0.16,
       semanticLabel: item.name,
       child: SizedBox(
         width: width,
@@ -114,20 +115,23 @@ class DishCard extends StatelessWidget {
               child: Stack(
                 children: [
                   Positioned.fill(
-                    child: AppImage(
+                    child: DepthImage(
                       item.imageUrl,
-                      width: width,
-                      height: imageHeight,
                       borderRadius: AppRadii.lgAll,
                       heroTag: enableHero ? item.heroTag : null,
+                      parallax: 0.1,
+                      lift: 0.7,
                     ),
                   ),
                   Positioned(
                     right: AppSpacing.sm,
                     bottom: AppSpacing.sm,
-                    child: AddToCartButton(
-                      onTap: onAdd ?? onTap,
-                      quantity: quantity,
+                    // Hidden while loading: only the dish shape shimmers.
+                    child: Skeleton.ignore(
+                      child: AddToCartButton(
+                        onTap: onAdd ?? onTap,
+                        quantity: quantity,
+                      ),
                     ),
                   ),
                 ],
@@ -229,9 +233,12 @@ class MenuItemTile extends StatelessWidget {
                   Positioned(
                     right: 6,
                     bottom: 6,
-                    child: AddToCartButton(
-                      onTap: onAdd ?? onTap,
-                      quantity: quantity,
+                    // Hidden while loading: only the dish shape shimmers.
+                    child: Skeleton.ignore(
+                      child: AddToCartButton(
+                        onTap: onAdd ?? onTap,
+                        quantity: quantity,
+                      ),
                     ),
                   ),
                 ],

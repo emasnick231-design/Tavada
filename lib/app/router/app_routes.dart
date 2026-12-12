@@ -75,6 +75,7 @@ abstract final class AppRoutes {
   static const updatePhone = '/account/phone';
   static const changePassword = '/account/password';
   static const editProfile = '/account/profile';
+  static const profilePhoto = '/account/photo';
   static const notificationPreferences = '/account/notifications';
   static const notificationChannelPath = '/account/notifications/:channel';
   static String notificationChannel(String channel) =>
@@ -82,6 +83,7 @@ abstract final class AppRoutes {
   static const accessibility = '/account/accessibility';
   static const rewards = '/account/rewards';
   static const language = '/account/language';
+  static const appearance = '/account/appearance';
 
   // ── Support ───────────────────────────────────────────────────────────────
   static const help = '/support';

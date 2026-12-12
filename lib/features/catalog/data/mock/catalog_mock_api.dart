@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:tavada_eats/core/network/mock/mock_accounts.dart';
 import 'package:tavada_eats/core/network/mock/mock_database.dart';
 import 'package:tavada_eats/core/network/mock/mock_delivery_area.dart';
 import 'package:tavada_eats/core/network/mock/mock_server.dart';
+import 'package:tavada_eats/features/catalog/data/mock/user_reviews_store.dart';
 
 /// Fake backend for the catalog domain.
 ///
@@ -12,13 +14,17 @@ import 'package:tavada_eats/core/network/mock/mock_server.dart';
 /// * `catalog_categories.json`, `catalog_cuisines.json`, `catalog_dietary.json`
 /// * `catalog_banners.json`, `catalog_home_sections.json`
 /// * `catalog_reviews.json`
+/// * `user_reviews.json`         — reviews customers write in the app (see
+///   [UserReviewsStore]); they count towards each store's rating.
 ///
 /// Localizable fixture strings are `{ "en": …, "tr": … }` maps resolved from
 /// the `Accept-Language` header, exactly like a real API would.
 class CatalogMockApi implements MockApi {
-  CatalogMockApi(this._db);
+  CatalogMockApi(this._db, {DateTime Function()? clock})
+    : _userReviews = UserReviewsStore(_db, clock: clock);
 
   final MockDatabase _db;
+  final UserReviewsStore _userReviews;
 
   @override
   List<MockRoute> get routes => [
@@ -30,6 +36,8 @@ class CatalogMockApi implements MockApi {
     MockRoute.get('/restaurants/:id/menu', _menu),
     MockRoute.get('/restaurants/:id/menu/:itemId', _menuItem),
     MockRoute.get('/restaurants/:id/reviews', _reviews),
+    MockRoute.post('/restaurants/:id/reviews', _saveReview),
+    MockRoute.delete('/restaurants/:id/reviews/mine', _deleteReview),
     MockRoute.get('/menu-items/popular', _popularItems),
     MockRoute.get('/categories', _categories),
     MockRoute.get('/catalog/filters', _filters),
@@ -63,13 +71,43 @@ class CatalogMockApi implements MockApi {
     final reviews =
         ((await _db.document('catalog_reviews'))['reviews'] as List?)?.length ??
         0;
+    final written = await _userReviews.byRestaurant();
     return [
       for (final r
           in (_localize(await _db.collection('catalog_restaurants'), lang)!
                   as List)
               .cast<Map<String, dynamic>>())
-        {...r, 'review_count': reviews},
+        _withCustomerReviews(
+          {...r, 'review_count': reviews},
+          written[r['id']] ?? const [],
+        ),
     ];
+  }
+
+  /// Folds reviews written in the app into a store's rating, rating count
+  /// and comment count, like a real backend's aggregates.
+  static Map<String, dynamic> _withCustomerReviews(
+    Map<String, dynamic> r,
+    List<Map<String, dynamic>> written,
+  ) {
+    if (written.isEmpty) return r;
+    final count = (r['rating_count'] as num).toInt();
+    final sum =
+        (r['rating'] as num).toDouble() * count +
+        written.fold<int>(0, (s, w) => s + (w['rating'] as num).toInt());
+    final total = count + written.length;
+    return {
+      ...r,
+      'rating': (sum / total * 10).round() / 10,
+      'rating_count': total,
+      'review_count': (r['review_count'] as int) + written.length,
+    };
+  }
+
+  /// "Tunde B." from the account's names.
+  Future<String> _authorName(String userId) async {
+    final user = await _db.findById('auth_users', userId);
+    return user == null ? 'Tavada customer' : ReviewAuthor.fromUser(user).name;
   }
 
   /// Stores that deliver to the request's address, with distance / ETA
@@ -297,9 +335,69 @@ class CatalogMockApi implements MockApi {
 
   Future<MockResponse> _restaurant(MockRequest req) async {
     final r = await _findRestaurant(req.param('id')!, _lang(req));
-    return r == null
-        ? MockResponse.notFound('This store is no longer available.')
-        : MockResponse.ok(MockDeliveryArea.adjust(r, req.deliveryLocation));
+    if (r == null) {
+      return MockResponse.notFound('This store is no longer available.');
+    }
+    final userId = req.userId;
+    final mine = userId == null
+        ? null
+        : await _userReviews.mine(userId, '${r['id']}');
+    return MockResponse.ok({
+      ...MockDeliveryArea.adjust(r, req.deliveryLocation),
+      if (mine != null)
+        'my_review': UserReviewsStore.toJson(
+          mine,
+          viewerId: userId,
+          author: (await _userReviews.authorsOf([mine]))[userId],
+        ),
+    });
+  }
+
+  /// `POST /restaurants/:id/reviews {rating, comment}`: writes (or edits)
+  /// the caller's review. Guests get 401.
+  Future<MockResponse> _saveReview(MockRequest req) async {
+    final userId = req.userId;
+    if (userId == null) {
+      return MockResponse.unauthorized('Sign in to leave a review.');
+    }
+    final r = await _findRestaurant(req.param('id')!, _lang(req));
+    if (r == null) return MockResponse.notFound();
+    final rating = req.json['rating'];
+    final comment = '${req.json['comment'] ?? ''}'.trim();
+    if (rating is! int || rating < 1 || rating > 5) {
+      return MockResponse.validation(
+        'Choose a rating from 1 to 5 stars.',
+        fields: const {'rating': 'Choose a rating from 1 to 5 stars.'},
+      );
+    }
+    if (comment.length > UserReviewsStore.maxCommentLength) {
+      return MockResponse.validation(
+        'Keep it under ${UserReviewsStore.maxCommentLength} characters.',
+        fields: const {'comment': 'Too long'},
+      );
+    }
+    final saved = await _userReviews.save(
+      userId: userId,
+      restaurantId: '${r['id']}',
+      authorName: await _authorName(userId),
+      rating: rating,
+      comment: comment,
+    );
+    return MockResponse.ok(
+      UserReviewsStore.toJson(
+        saved,
+        viewerId: userId,
+        author: (await _userReviews.authorsOf([saved]))[userId],
+      ),
+    );
+  }
+
+  /// `DELETE /restaurants/:id/reviews/mine`.
+  Future<MockResponse> _deleteReview(MockRequest req) async {
+    final userId = req.userId;
+    if (userId == null) return MockResponse.unauthorized();
+    final deleted = await _userReviews.delete(userId, req.param('id')!);
+    return deleted ? MockResponse.noContent() : MockResponse.notFound();
   }
 
   Future<MockResponse> _menu(MockRequest req) async {
@@ -329,7 +427,26 @@ class CatalogMockApi implements MockApi {
     final doc =
         _localize(await _db.document('catalog_reviews'), lang)!
             as Map<String, dynamic>;
-    final all = (doc['reviews'] as List).cast<Map<String, dynamic>>();
+    // The caller's own review first, then other customers' (newest first),
+    // then the fixture's.
+    final viewer = req.userId;
+    final records = await _userReviews.forRestaurant('${r['id']}');
+    final authors = await _userReviews.authorsOf(records);
+    final written = [
+      for (final w in records)
+        UserReviewsStore.toJson(
+          w,
+          viewerId: viewer,
+          author: authors['${w['user_id']}'],
+        ),
+    ];
+    // Partitioned rather than sorted: `List.sort` is not stable, so it could
+    // shuffle the newest-first order of the others.
+    final all = [
+      ...written.where((w) => w['is_mine'] == true),
+      ...written.where((w) => w['is_mine'] != true),
+      ...(doc['reviews'] as List).cast<Map<String, dynamic>>(),
+    ];
     const pageSize = 5;
     final page = req.queryInt('page') ?? 1;
     final start = (page - 1) * pageSize;

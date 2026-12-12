@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:tavada_eats/core/models/money.dart';
 import 'package:tavada_eats/core/models/user_profile.dart';
 import 'package:tavada_eats/core/network/api_client.dart';
@@ -14,6 +17,7 @@ abstract final class ProfileEndpoints {
   static const phone = '/me/phone';
   static const phoneCode = '/me/phone/code';
   static const profile = '/me/profile';
+  static const avatar = '/me/avatar';
   static const me = '/me';
   static const password = '/me/password';
   static const notifications = '/me/notifications';
@@ -78,6 +82,27 @@ class AccountSettingsRemoteDataSource {
       ProfileEndpoints.profile,
       body: {'first_name': firstName, 'last_name': lastName},
     ),
+  );
+
+  /// Uploads [bytes] (PNG or JPEG) as the profile photo.
+  Future<UserProfile> uploadAvatar(Uint8List bytes) async {
+    final png = bytes.isNotEmpty && bytes.first == 0x89;
+    return UserProfile.fromJson(
+      await _client.put<Map<String, dynamic>>(
+        ProfileEndpoints.avatar,
+        body: FormData.fromMap({
+          'photo': MultipartFile.fromBytes(
+            bytes,
+            filename: png ? 'avatar.png' : 'avatar.jpg',
+            contentType: DioMediaType('image', png ? 'png' : 'jpeg'),
+          ),
+        }),
+      ),
+    );
+  }
+
+  Future<UserProfile> removeAvatar() async => UserProfile.fromJson(
+    await _client.delete<Map<String, dynamic>>(ProfileEndpoints.avatar),
   );
 
   Future<void> deleteAccount() => _client.delete<Object?>(ProfileEndpoints.me);

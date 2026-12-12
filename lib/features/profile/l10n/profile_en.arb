@@ -161,6 +161,12 @@
   "rewardsCopied": "Code copied",
   "languageTitle": "Language",
   "languageSubtitle": "Choose the language for the app",
+  "profileAppearance": "Appearance",
+  "appearanceTitle": "Appearance",
+  "appearanceSubtitle": "Choose how Tavada Eats looks",
+  "appearanceSystem": "Same as my phone",
+  "appearanceLight": "Light",
+  "appearanceDark": "Dark",
   "changePasswordCurrentHint": "Current password",
   "changePasswordNewHint": "New password",
   "updatePhoneCodeTitle": "Enter the code we sent you",
@@ -193,5 +199,20 @@
       }
     }
   },
-  "rewardsPointsSuffix": " pts"
+  "rewardsPointsSuffix": " pts",
+  "profilePhotoTitle": "Profile photo",
+  "profilePhotoSubtitle": "Shown on your profile and on the reviews you write",
+  "profilePhotoChoose": "Choose from library",
+  "profilePhotoTake": "Take a photo",
+  "profilePhotoRemove": "Remove photo",
+  "profilePhotoRemoveTitle": "Remove your photo?",
+  "profilePhotoRemoveMessage": "You’ll go back to the default avatar. You can add a new photo any time.",
+  "profilePhotoFrameTitle": "Move and scale",
+  "profilePhotoFrameHint": "Drag and pinch to fit your face in the circle",
+  "profilePhotoUse": "Use this photo",
+  "profilePhotoChooseAnother": "Choose another",
+  "profilePhotoUpdated": "Profile photo updated",
+  "profilePhotoRemoved": "Profile photo removed",
+  "profilePhotoAccessDenied": "Allow photo and camera access in Settings to change your photo.",
+  "profilePhotoChange": "Change profile photo"
 }

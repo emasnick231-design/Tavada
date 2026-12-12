@@ -20,9 +20,11 @@ class WalletCard extends StatelessWidget {
     final l10n = context.l10n;
     // Figma: peach→salmon gradient with faint diagonal stripes.
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         borderRadius: AppRadii.xxxlAll,
-        gradient: AppColors.walletGradient,
+        gradient: context.isDark
+            ? AppColors.walletGradientDark
+            : AppColors.walletGradient,
       ),
       clipBehavior: Clip.antiAlias,
       child: CustomPaint(
@@ -37,8 +39,8 @@ class WalletCard extends StatelessWidget {
                   Container(
                     width: 24,
                     height: 24,
-                    decoration: const BoxDecoration(
-                      color: AppColors.gold50,
+                    decoration: BoxDecoration(
+                      color: context.colors.warningSubtle,
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,

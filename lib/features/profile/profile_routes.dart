@@ -3,12 +3,14 @@ import 'package:tavada_eats/app/router/app_routes.dart';
 import 'package:tavada_eats/app/router/app_transitions.dart';
 import 'package:tavada_eats/features/profile/presentation/pages/accessibility_page.dart';
 import 'package:tavada_eats/features/profile/presentation/pages/add_money_page.dart';
+import 'package:tavada_eats/features/profile/presentation/pages/appearance_page.dart';
 import 'package:tavada_eats/features/profile/presentation/pages/change_password_page.dart';
 import 'package:tavada_eats/features/profile/presentation/pages/edit_profile_page.dart';
 import 'package:tavada_eats/features/profile/presentation/pages/language_page.dart';
 import 'package:tavada_eats/features/profile/presentation/pages/notification_channel_page.dart';
 import 'package:tavada_eats/features/profile/presentation/pages/notification_preferences_page.dart';
 import 'package:tavada_eats/features/profile/presentation/pages/profile_page.dart';
+import 'package:tavada_eats/features/profile/presentation/pages/profile_photo_page.dart';
 import 'package:tavada_eats/features/profile/presentation/pages/rewards_page.dart';
 import 'package:tavada_eats/features/profile/presentation/pages/update_phone_page.dart';
 import 'package:tavada_eats/features/profile/presentation/pages/wallet_activity_page.dart';
@@ -48,6 +50,11 @@ final profileRoutes = <RouteBase>[
         AppTransitions.adaptive(state, const EditProfilePage()),
   ),
   GoRoute(
+    path: AppRoutes.profilePhoto,
+    pageBuilder: (context, state) =>
+        AppTransitions.adaptive(state, const ProfilePhotoPage()),
+  ),
+  GoRoute(
     path: AppRoutes.notificationPreferences,
     pageBuilder: (context, state) =>
         AppTransitions.adaptive(state, const NotificationPreferencesPage()),
@@ -66,6 +73,11 @@ final profileRoutes = <RouteBase>[
     path: AppRoutes.language,
     pageBuilder: (context, state) =>
         AppTransitions.adaptive(state, const LanguagePage()),
+  ),
+  GoRoute(
+    path: AppRoutes.appearance,
+    pageBuilder: (context, state) =>
+        AppTransitions.adaptive(state, const AppearancePage()),
   ),
   GoRoute(
     path: AppRoutes.notificationChannelPath,

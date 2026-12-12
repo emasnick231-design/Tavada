@@ -304,10 +304,27 @@ class _OrdersState extends State<_Orders> {
     super.dispose();
   }
 
+  /// Only the newest load applies its answer: an older poll, or anything
+  /// still in flight for the previous account, is dropped.
+  int _request = 0;
+
+  /// Another customer (or a guest) now uses the app: forget the previous
+  /// account's orders at once and load this one's.
+  void _onUserChanged() {
+    _request++;
+    setState(() {
+      _orders = const [];
+      _failure = null;
+      _status = ViewStatus.loading;
+    });
+    if (!_isGuest) unawaited(_load());
+  }
+
   Future<void> _load({bool silent = false}) async {
+    final request = ++_request;
     if (!silent) setState(() => _status = ViewStatus.loading);
     final result = await sl<OrdersRepository>().getOrders(widget.type);
-    if (!mounted) return;
+    if (!mounted || request != _request) return;
     setState(() {
       result.fold(
         (f) {
@@ -328,26 +345,26 @@ class _OrdersState extends State<_Orders> {
     final ongoing = widget.type == OrderListType.ongoing;
     // Orders belong to an account: guests are asked to sign in instead.
     final isGuest = context.select<SessionCubit, bool>((c) => c.state.isGuest);
-    if (isGuest) {
-      return EmptyState(
-        title: l10n.signInRequiredTitle,
-        message: l10n.signInRequiredMessage,
-        image: Assets.images.illustrations.riderDelivered.path,
-        imageSize: 120,
-        actionLabel: l10n.signInRequiredAction,
-        onAction: () => context.push(
-          Uri(
-            path: AppRoutes.login,
-            queryParameters: {'from': AppRoutes.basket},
-          ).toString(),
-        ),
-      );
-    }
     return BlocListener<SessionCubit, SessionState>(
-      // Signed in from the prompt above: load this account's orders.
+      // Mounted for guests too, so signing in from the prompt below (this
+      // tab stays alive under the auth pages) loads the account's orders.
       listenWhen: (a, b) => a.user?.id != b.user?.id,
-      listener: (_, _) => unawaited(_load()),
-      child: _list(context, l10n, ongoing: ongoing),
+      listener: (_, _) => _onUserChanged(),
+      child: isGuest
+          ? EmptyState(
+              title: l10n.signInRequiredTitle,
+              message: l10n.signInRequiredMessage,
+              image: Assets.images.illustrations.riderDelivered.path,
+              imageSize: 120,
+              actionLabel: l10n.signInRequiredAction,
+              onAction: () => context.push(
+                Uri(
+                  path: AppRoutes.login,
+                  queryParameters: {'from': AppRoutes.basket},
+                ).toString(),
+              ),
+            )
+          : _list(context, l10n, ongoing: ongoing),
     );
   }
 

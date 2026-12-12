@@ -75,6 +75,7 @@ class RestaurantCard extends StatelessWidget {
     return PressableScale(
       onTap: onTap,
       scale: 0.98,
+      tilt: 0.09,
       semanticLabel: r.name,
       child: SizedBox(
         width: width,
@@ -89,10 +90,8 @@ class RestaurantCard extends StatelessWidget {
                 children: [
                   Positioned.fill(
                     bottom: 14,
-                    child: AppImage(
+                    child: DepthImage(
                       r.coverUrl,
-                      width: width,
-                      height: imageHeight,
                       borderRadius: AppRadii.lgAll,
                       heroTag: enableHero ? heroTag ?? r.coverHeroTag : null,
                     ),

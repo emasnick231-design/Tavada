@@ -34,9 +34,9 @@ class MenuItemPage extends StatefulWidget {
   final String restaurantId;
   final String itemId;
 
-  /// The tapped dish, when opened from a menu/rail: photo, name and price
-  /// show on the first frame (the photo flies in as a hero) while the full
-  /// dish with its options loads.
+  /// The tapped dish, when opened from a menu/rail. The page still waits
+  /// for the full dish (with its options) behind a full-screen loader so
+  /// everything appears at once.
   final MenuItem? preview;
 
   /// Basket line being edited ("Edit selection" at checkout).
@@ -46,7 +46,19 @@ class MenuItemPage extends StatefulWidget {
   State<MenuItemPage> createState() => _MenuItemPageState();
 }
 
-class _MenuItemPageState extends State<MenuItemPage> {
+class _MenuItemPageState extends State<MenuItemPage>
+    with SingleTickerProviderStateMixin {
+  /// Fades the whole dish in at once when it has fully loaded, so the
+  /// customer never sees the page assemble itself piece by piece.
+  late final AnimationController _reveal = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 420),
+  );
+  late final Animation<double> _revealCurve = CurvedAnimation(
+    parent: _reveal,
+    curve: AppCurves.emphasized,
+  );
+
   ViewStatus _status = ViewStatus.loading;
   Failure? _failure;
   MenuItem? _item;
@@ -69,8 +81,15 @@ class _MenuItemPageState extends State<MenuItemPage> {
     unawaited(_load());
   }
 
+  @override
+  void dispose() {
+    _reveal.dispose();
+    super.dispose();
+  }
+
   Future<void> _load() async {
     setState(() => _status = ViewStatus.loading);
+    _reveal.value = 0;
     final repository = sl<CatalogRepository>();
     final (item, restaurant) = await (
       repository.getMenuItem(
@@ -123,6 +142,13 @@ class _MenuItemPageState extends State<MenuItemPage> {
         },
       );
     });
+    if (_status.isSuccess) {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _reveal.value = 1;
+      } else {
+        unawaited(_reveal.forward());
+      }
+    }
   }
 
   void _toggle(OptionGroup group, MenuOption option) {
@@ -252,9 +278,10 @@ class _MenuItemPageState extends State<MenuItemPage> {
 
   @override
   Widget build(BuildContext context) {
-    final ready = _item != null;
-    final item = _item ?? (_status.isFailure ? null : widget.preview);
+    final item = _item;
     if (item == null) {
+      // The sizzle loader fills the screen until the whole dish is here;
+      // then photo, details, options and the Add button appear together.
       return AppScaffold(
         appBar: const AppTopBar(useCloseIcon: true),
         body: _status.isFailure
@@ -266,110 +293,128 @@ class _MenuItemPageState extends State<MenuItemPage> {
     // A closed store can be browsed but takes no orders.
     final closed = !_isEditing && !(_restaurant?.isOpen ?? true);
     return AppScaffold(
-      bottomBar: !ready
-          ? null
-          : StickyBottomBar(
-              showShadow: false,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  QuantityStepper(
-                    value: _quantity,
-                    style: QuantityStepperStyle.large,
-                    onChanged: (v) => setState(() => _quantity = v),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AppButton(
-                    label: closed
-                        ? switch (_restaurant?.opensAt) {
-                            final opensAt? => l10n.restaurantClosedOpensAt(
-                              opensAt,
-                            ),
-                            null => l10n.restaurantClosedNow,
-                          }
-                        : _isEditing
-                        ? l10n.dishUpdateFor(_total.format())
-                        : l10n.dishAddFor(_total.format()),
-                    // Stays tappable while choices are missing so we can say which.
-                    onPressed: closed ? null : _add,
-                  ),
-                ],
-              ),
+      bottomBar: FadeTransition(
+        opacity: _revealCurve,
+        child: SlideTransition(
+          position: Tween(
+            begin: const Offset(0, 0.25),
+            end: Offset.zero,
+          ).animate(_revealCurve),
+          child: StickyBottomBar(
+            showShadow: false,
+            animateIn: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                QuantityStepper(
+                  value: _quantity,
+                  style: QuantityStepperStyle.large,
+                  onChanged: (v) => setState(() => _quantity = v),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppButton(
+                  label: closed
+                      ? switch (_restaurant?.opensAt) {
+                          final opensAt? => l10n.restaurantClosedOpensAt(
+                            opensAt,
+                          ),
+                          null => l10n.restaurantClosedNow,
+                        }
+                      : _isEditing
+                      ? l10n.dishUpdateFor(_total.format())
+                      : l10n.dishAddFor(_total.format()),
+                  // Stays tappable while choices are missing so we can say which.
+                  onPressed: closed ? null : _add,
+                ),
+              ],
             ),
+          ),
+        ),
+      ),
       body: CustomScrollView(
         slivers: [
-          SliverToBoxAdapter(child: _Hero(item: item)),
-          SliverToBoxAdapter(
-            child: _Details(item: item, restaurant: _restaurant),
-          ),
-          if (ready)
-            for (final group in item.optionGroups) ...[
-              SliverToBoxAdapter(
-                child: _GroupHeader(
-                  key: _groupKeys.putIfAbsent(group.id, GlobalKey.new),
-                  group: group,
+          SliverFadeTransition(
+            opacity: _revealCurve,
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(child: _Hero(item: item)),
+                SliverToBoxAdapter(
+                  child: _Details(item: item, restaurant: _restaurant),
                 ),
-              ),
-              // Figma: options sit on a Gray/50 band with white dividers.
-              DecoratedSliver(
-                decoration: BoxDecoration(color: context.colors.surfaceMuted),
-                sliver: SliverList.list(
-                  children: [
-                    for (final option in group.options)
-                      AppSelectionTile(
-                        dividerColor: context.colors.surface,
-                        title: option.name,
-                        isRadio: group.isSingleChoice,
-                        selected:
-                            _selected[group.id]?.contains(option.id) ?? false,
-                        trailingText: option.price.isZero
-                            ? null
-                            : '+${option.price.format()}',
-                        onTap: () => _toggle(group, option),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          if (ready)
-            SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SectionGap(),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.gutter,
-                      AppSpacing.lg,
-                      AppSpacing.gutter,
-                      0,
+                for (final group in item.optionGroups) ...[
+                  SliverToBoxAdapter(
+                    child: _GroupHeader(
+                      key: _groupKeys.putIfAbsent(group.id, GlobalKey.new),
+                      group: group,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                  ),
+                  // Figma: options sit on a Gray/50 band with white dividers.
+                  DecoratedSliver(
+                    decoration: BoxDecoration(
+                      color: context.colors.surfaceMuted,
+                    ),
+                    sliver: SliverList.list(
                       children: [
-                        Text(
-                          l10n.dishNoteTitle,
-                          style: AppTypography.titleMedium.copyWith(
-                            fontWeight: FontWeight.w500,
+                        for (final option in group.options)
+                          AppSelectionTile(
+                            dividerColor: context.colors.surface,
+                            title: option.name,
+                            isRadio: group.isSingleChoice,
+                            selected:
+                                _selected[group.id]?.contains(option.id) ??
+                                false,
+                            trailingText: option.price.isZero
+                                ? null
+                                : '+${option.price.format()}',
+                            onTap: () => _toggle(group, option),
                           ),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        AppTextField(
-                          initialValue: _note,
-                          hint: l10n.dishNoteHint,
-                          maxLines: 3,
-                          minLines: 1,
-                          maxLength: 140,
-                          textCapitalization: TextCapitalization.sentences,
-                          onChanged: (v) => _note = v,
-                        ),
                       ],
                     ),
                   ),
                 ],
-              ),
+                SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SectionGap(),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.gutter,
+                          AppSpacing.lg,
+                          AppSpacing.gutter,
+                          0,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              l10n.dishNoteTitle,
+                              style: AppTypography.titleMedium.copyWith(
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            AppTextField(
+                              initialValue: _note,
+                              hint: l10n.dishNoteHint,
+                              maxLines: 3,
+                              minLines: 1,
+                              maxLength: 140,
+                              textCapitalization: TextCapitalization.sentences,
+                              onChanged: (v) => _note = v,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppSpacing.xl),
+                ),
+              ],
             ),
-          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+          ),
         ],
       ),
     );
@@ -403,12 +448,36 @@ class _Hero extends StatelessWidget {
           Positioned.fill(
             child: AppImage(item.imageUrl, heroTag: item.heroTag),
           ),
+          // Soft shade under the status bar so the clock and the close
+          // button stay readable on bright photos.
           Positioned(
-            top: top + 18,
+            top: 0,
+            left: 0,
+            right: 0,
+            height: top + 64,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppColors.black.withValues(alpha: 0.28),
+                      AppColors.black.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: top + AppSpacing.sm,
             left: AppSpacing.gutter,
             child: const AppBackButton(
               useCloseIcon: true,
-              variant: AppIconButtonVariant.elevated,
+              variant: AppIconButtonVariant.scrim,
+              size: 36,
+              iconSize: AppSizes.iconSm,
             ),
           ),
         ],
@@ -443,7 +512,7 @@ class _Details extends StatelessWidget {
             style: AppTypography.headlineSmall.copyWith(
               fontWeight: FontWeight.w600,
             ),
-          ).entrance(),
+          ),
           const SizedBox(height: AppSpacing.xs),
           Row(
             children: [
@@ -466,14 +535,14 @@ class _Details extends StatelessWidget {
                 ),
               ],
             ],
-          ).entrance(index: 1),
+          ),
           const SizedBox(height: AppSpacing.sm),
           Text(
             item.description,
             style: AppTypography.caption.copyWith(
               color: colors.textSecondary,
             ),
-          ).entrance(index: 2),
+          ),
           if (r != null) ...[
             const SizedBox(height: AppSpacing.lg),
             PressableScale(
@@ -513,7 +582,7 @@ class _Details extends StatelessWidget {
                   ),
                 ],
               ),
-            ).entrance(index: 3),
+            ),
           ],
           const SizedBox(height: AppSpacing.lg),
           Container(
@@ -522,7 +591,7 @@ class _Details extends StatelessWidget {
             decoration: BoxDecoration(
               color: colors.surfaceWarm,
               borderRadius: AppRadii.lgAll,
-              border: Border.all(color: AppColors.primary100),
+              border: Border.all(color: colors.brandMuted),
             ),
             child: Text.rich(
               TextSpan(
@@ -540,7 +609,7 @@ class _Details extends StatelessWidget {
                 ],
               ),
             ),
-          ).entrance(index: 4),
+          ),
         ],
       ),
     );

@@ -36,6 +36,42 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('page loading view shows the looping sizzle loader', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(const AppLoadingView()));
+    // The view fades in after a short beat.
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(SizzleLoader), findsOneWidget);
+    expect(find.byType(AppLoader), findsNothing);
+    expect(find.bySemanticsLabel('Loading'), findsOneWidget);
+    expect(tester.getSize(find.byType(SizzleLoader)), SizzleLoader.extent);
+    // Runs for several loops without errors, and keeps animating.
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 350));
+    }
+    expect(tester.hasRunningAnimations, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sizzle loader honours reduced motion; smaller sizes keep '
+      'the bubble loader', (tester) async {
+    await tester.pumpWidget(
+      _wrap(const AppLoadingView(), reduceMotion: true),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(SizzleLoader), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(
+      _wrap(const AppLoadingView(size: AppLoaderSize.medium)),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(AppLoader), findsOneWidget);
+    expect(find.byType(SizzleLoader), findsNothing);
+  });
+
   testWidgets('loading AppButton shows the bubble loader', (tester) async {
     await tester.pumpWidget(
       _wrap(AppButton(label: 'Pay', onPressed: () {}, isLoading: true)),

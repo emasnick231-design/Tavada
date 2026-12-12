@@ -18,7 +18,7 @@ abstract final class AppDurations {
   static const pageReverse = Duration(milliseconds: 280);
 
   /// Slide-up screens and bottom sheets.
-  static const modal = Duration(milliseconds: 380);
+  static const modal = Duration(milliseconds: 440);
   static const modalReverse = Duration(milliseconds: 260);
 
   /// Content entrance (fade + slide-up of list items and sections).

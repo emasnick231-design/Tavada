@@ -1,4 +1,5 @@
 import 'package:tavada_eats/core/network/api_client.dart';
+import 'package:tavada_eats/core/network/cache/cache_policy.dart';
 import 'package:tavada_eats/features/support/domain/entities/chat.dart';
 import 'package:tavada_eats/features/support/domain/entities/help.dart';
 
@@ -21,14 +22,21 @@ class SupportRemoteDataSource {
   Future<List<HelpTopic>> fetchTopics() async =>
       (await _client.get<List<dynamic>>(
         SupportEndpoints.topics,
+        cache: CachePolicy.reference,
       )).map((e) => HelpTopic.fromJson(e as Map<String, dynamic>)).toList();
 
   Future<HelpTopic> fetchTopic(String id) async => HelpTopic.fromJson(
-    await _client.get<Map<String, dynamic>>(SupportEndpoints.topic(id)),
+    await _client.get<Map<String, dynamic>>(
+      SupportEndpoints.topic(id),
+      cache: CachePolicy.reference,
+    ),
   );
 
   Future<HelpArticle> fetchArticle(String id) async => HelpArticle.fromJson(
-    await _client.get<Map<String, dynamic>>(SupportEndpoints.article(id)),
+    await _client.get<Map<String, dynamic>>(
+      SupportEndpoints.article(id),
+      cache: CachePolicy.reference,
+    ),
   );
 
   Future<void> sendFeedback(String id, {required bool helpful}) =>

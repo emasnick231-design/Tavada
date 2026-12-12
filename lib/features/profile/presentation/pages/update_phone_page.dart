@@ -54,6 +54,8 @@ class _UpdatePhoneViewState extends State<_UpdatePhoneView> {
             state.awaitingCode &&
             !state.status.isSuccess &&
             state.failure == null) {
+          // A new code was sent; the bloc dropped what was typed so far.
+          _code.clear();
           AppToast.show(context, l10n.authCodeResent);
           return;
         }

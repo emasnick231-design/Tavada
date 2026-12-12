@@ -102,18 +102,24 @@ class SearchCubit extends Cubit<SearchState> {
     _debounce?.cancel();
     _suggestRequest++;
     final submit = ++_submitRequest;
+    // Results of an earlier search must not show under this query, even
+    // while this one waits for discovery data.
+    _request++;
     final recent = [
       q,
       ...state.recent.where((r) => r != q),
-    ].take(_maxRecent);
-    unawaited(_storage.setStringList(StorageKeys.recentSearches, [...recent]));
+    ].take(_maxRecent).toList();
+    unawaited(_storage.setStringList(StorageKeys.recentSearches, recent));
     var next = filter;
     if (next == null) {
       // Show the results phase immediately; cuisines may still be loading.
+      // The state's recent list matches what was just stored, even if a
+      // newer submit takes over below.
       emit(
         state.copyWith(
           phase: SearchPhase.results,
           query: q,
+          recent: recent,
           status: ViewStatus.loading,
         ),
       );
@@ -129,7 +135,7 @@ class SearchCubit extends Cubit<SearchState> {
       state.copyWith(
         phase: SearchPhase.results,
         query: q,
-        recent: [...recent],
+        recent: recent,
         filter: next,
       ),
     );

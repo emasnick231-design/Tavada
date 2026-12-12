@@ -13,6 +13,7 @@ import 'package:tavada_eats/core/session/user_data_vault.dart';
 import 'package:tavada_eats/core/theme/theme.dart';
 import 'package:tavada_eats/features/profile/domain/repositories/account_settings_repository.dart';
 import 'package:tavada_eats/features/profile/presentation/bloc/account_bloc.dart';
+import 'package:tavada_eats/features/profile/presentation/pages/profile_photo_page.dart';
 import 'package:tavada_eats/features/profile/presentation/widgets/profile_widgets.dart';
 import 'package:tavada_eats/gen/assets.gen.dart';
 import 'package:tavada_eats/shared/widgets/widgets.dart';
@@ -134,22 +135,29 @@ class _SignedInProfileState extends State<_SignedInProfile> {
       ),
     );
     if (!(confirmed ?? false) || !mounted) return;
+    // Taken before the request: once the account is gone, signing out and
+    // wiping its data must happen even if this tab was torn down (or the
+    // session already dropped the user) meanwhile.
+    final router = GoRouter.of(context);
+    final session = context.read<SessionCubit>();
+    final userId = session.state.user?.id;
     setState(() => _deleting = true);
     final result = await sl<AccountSettingsRepository>().deleteAccount();
-    if (!mounted) return;
-    setState(() => _deleting = false);
+    if (mounted) setState(() => _deleting = false);
     await result.fold(
-      (failure) async => AppToast.show(
-        context,
-        failure.localizedMessage(l10n),
-        type: ToastType.error,
-      ),
+      (failure) async {
+        if (!mounted) return;
+        AppToast.show(
+          context,
+          failure.localizedMessage(l10n),
+          type: ToastType.error,
+        );
+      },
       (_) async {
-        final router = GoRouter.of(context);
-        AppToast.show(context, l10n.profileDeleted, type: ToastType.success);
-        final session = context.read<SessionCubit>();
+        if (mounted) {
+          AppToast.show(context, l10n.profileDeleted, type: ToastType.success);
+        }
         // A deleted account leaves nothing behind on the device.
-        final userId = session.state.user?.id;
         if (userId != null) await sl<UserDataVault>().forget(userId);
         await session.signOut();
         router.go(AppRoutes.welcome);
@@ -199,8 +207,9 @@ class _SignedInProfileState extends State<_SignedInProfile> {
                       ),
                     ),
                   ),
-                  AppAvatar(
+                  _EditableAvatar(
                     imageUrl: user.avatar ?? Assets.images.avatars.parrot.path,
+                    onTap: () => context.push(AppRoutes.profilePhoto),
                   ),
                 ],
               ).entrance(),
@@ -223,6 +232,11 @@ class _SignedInProfileState extends State<_SignedInProfile> {
                 icon: Assets.icons.userLinear,
                 label: l10n.profileEditProfile,
                 onTap: () => context.push(AppRoutes.editProfile),
+              ),
+              SettingsRow(
+                icon: Assets.icons.cameraLinear,
+                label: l10n.profilePhotoTitle,
+                onTap: () => context.push(AppRoutes.profilePhoto),
               ),
               SettingsRow(
                 icon: Assets.icons.phoneRoundedLinear,
@@ -285,7 +299,7 @@ class _SignedInProfileState extends State<_SignedInProfile> {
   }
 }
 
-/// Language + help + haptics — available signed in or not.
+/// Language + appearance + help — available signed in or not.
 List<Widget> _commonRows(BuildContext context) {
   final l10n = context.l10n;
   return [
@@ -293,6 +307,11 @@ List<Widget> _commonRows(BuildContext context) {
       icon: Assets.icons.translationLinear,
       label: l10n.profileLanguage,
       onTap: () => context.push(AppRoutes.language),
+    ),
+    SettingsRow(
+      icon: context.isDark ? Assets.icons.moonLinear : Assets.icons.sunLinear,
+      label: l10n.profileAppearance,
+      onTap: () => context.push(AppRoutes.appearance),
     ),
     SettingsRow(
       icon: Assets.icons.headphonesRoundLinear,
@@ -334,7 +353,7 @@ class _GuestProfile extends StatelessWidget {
           decoration: BoxDecoration(
             color: colors.surfaceWarm,
             borderRadius: AppRadii.xxlAll,
-            border: Border.all(color: AppColors.primary100),
+            border: Border.all(color: context.colors.brandMuted),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -359,6 +378,60 @@ class _GuestProfile extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         ..._commonRows(context),
       ],
+    );
+  }
+}
+
+/// The account's photo with a small camera badge: tap to change it.
+class _EditableAvatar extends StatelessWidget {
+  const _EditableAvatar({required this.imageUrl, required this.onTap});
+
+  final String imageUrl;
+  final VoidCallback onTap;
+
+  static const double _size = AppSizes.avatarMd;
+  static const double _badge = 18;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Semantics(
+      button: true,
+      label: context.l10n.profilePhotoChange,
+      child: PressableScale(
+        onTap: onTap,
+        child: SizedBox(
+          width: _size + 4,
+          height: _size + 4,
+          child: Stack(
+            children: [
+              AppAvatar(
+                imageUrl: imageUrl,
+                heroTag: profileAvatarHeroTag,
+              ),
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  width: _badge,
+                  height: _badge,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: colors.brand,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: colors.background, width: 2),
+                  ),
+                  child: AppIcon(
+                    Assets.icons.cameraLinear,
+                    size: 10,
+                    color: colors.onBrand,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

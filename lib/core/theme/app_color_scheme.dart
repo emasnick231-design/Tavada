@@ -91,6 +91,51 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     skeletonHighlight: AppColors.gray100,
   );
 
+  /// Dark mode: near-black surfaces (pages and cards share one colour, as
+  /// in light mode), soft white text, the same brand orange for actions and
+  /// a lighter orange for orange text so it stays readable.
+  static const dark = AppColorScheme(
+    brand: AppColors.primary600,
+    brandStrong: AppColors.primary400,
+    brandSubtle: Color(0xFF2A1A10),
+    brandMuted: Color(0xFF3A2314),
+    onBrand: AppColors.white,
+    background: Color(0xFF121214),
+    surface: Color(0xFF121214),
+    surfaceMuted: Color(0xFF1E1E21),
+    surfaceWarm: Color(0xFF2A2118),
+    surfaceInverse: AppColors.gray50,
+    textPrimary: Color(0xFFF2F2F3),
+    textSecondary: AppColors.gray300,
+    textTertiary: AppColors.gray400,
+    textDisabled: AppColors.gray700,
+    textInverse: AppColors.gray950,
+    textBrand: AppColors.primary400,
+    border: Color(0xFF2A2A2E),
+    borderStrong: Color(0xFF3A3A3F),
+    borderFocus: AppColors.primary800,
+    divider: Color(0xFF242428),
+    success: AppColors.success500,
+    successSubtle: Color(0xFF0F2A1D),
+    error: AppColors.error500,
+    errorSubtle: Color(0xFF331513),
+    warning: AppColors.gold400,
+    warningSubtle: Color(0xFF2E2310),
+    rating: AppColors.gold400,
+    ratingGood: AppColors.java500,
+    accentTeal: AppColors.java500,
+    accentTealSubtle: Color(0xFF0E2F30),
+    accentTealInk: AppColors.java100,
+    accentPink: AppColors.cosmos500,
+    accentPinkSubtle: Color(0xFF34191A),
+    accentLavender: Color(0xFFB993C6),
+    accentLavenderSubtle: Color(0xFF2A2230),
+    buttonDisabled: Color(0xFF2E2E32),
+    scrim: Color(0x99000000),
+    skeletonBase: Color(0xFF1C1C1F),
+    skeletonHighlight: Color(0xFF29292D),
+  );
+
   final Color brand;
   final Color brandStrong;
   final Color brandSubtle;

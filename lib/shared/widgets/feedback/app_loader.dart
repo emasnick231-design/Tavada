@@ -7,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:tavada_eats/core/l10n/gen/app_localizations.dart';
 import 'package:tavada_eats/core/theme/app_typography.dart';
 import 'package:tavada_eats/core/theme/tokens/tokens.dart';
+import 'package:tavada_eats/shared/widgets/feedback/sizzle_loader.dart';
 
 /// Sphere diameter / spacing presets for [AppLoader].
 enum AppLoaderSize {
@@ -173,8 +174,10 @@ class _AppLoaderState extends State<AppLoader>
   }
 }
 
-/// Centered, page-level loading state: a large [AppLoader] with an optional
-/// caption. Fades in after a short beat so fast loads never flash it.
+/// Centered, page-level loading state with an optional caption. At the
+/// default large size it shows the [SizzleLoader] (a looping mini splash);
+/// smaller sizes use the bubble [AppLoader]. Fades in after a short beat so
+/// fast loads never flash it.
 class AppLoadingView extends StatelessWidget {
   const AppLoadingView({
     super.key,
@@ -194,7 +197,10 @@ class AppLoadingView extends StatelessWidget {
           Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AppLoader(size: size),
+                  if (size == AppLoaderSize.large)
+                    const SizzleLoader()
+                  else
+                    AppLoader(size: size),
                   if (message != null) ...[
                     const SizedBox(height: AppSpacing.md),
                     Text(

@@ -8,6 +8,7 @@ import 'package:tavada_eats/app/flavor/flavor_config.dart';
 import 'package:tavada_eats/app/router/app_router.dart';
 import 'package:tavada_eats/core/di/injection.dart';
 import 'package:tavada_eats/core/l10n/l10n.dart';
+import 'package:tavada_eats/core/network/cache/response_cache.dart';
 import 'package:tavada_eats/core/session/session_cubit.dart';
 import 'package:tavada_eats/core/session/user_data_vault.dart';
 import 'package:tavada_eats/core/settings/settings_cubit.dart';
@@ -47,30 +48,24 @@ class TavadaApp extends StatelessWidget {
           listener: (_, state) => Haptics.enabled = state.hapticsEnabled,
           builder: (context, settings) {
             Haptics.enabled = settings.hapticsEnabled;
-            return AnnotatedRegion<SystemUiOverlayStyle>(
-              value: SystemUiOverlayStyle.dark.copyWith(
-                statusBarColor: Colors.transparent,
-                systemNavigationBarColor: Colors.transparent,
-              ),
-              child: MaterialApp.router(
-                title: config.appName,
-                debugShowCheckedModeBanner: config.showDebugBanner,
-                theme: AppTheme.light,
-                themeMode: ThemeMode.light,
-                locale: settings.locale,
-                supportedLocales: supportedAppLocales,
-                localizationsDelegates: const [
-                  AppLocalizations.delegate,
-                  ...GlobalMaterialLocalizations.delegates,
-                ],
-                routerConfig: sl<AppRouter>().router,
-                builder: (context, child) => SkeletonizerConfig(
-                  data: AppTheme.skeleton,
-                  child: OfflineBanner(
-                    child: MediaQuery.withClampedTextScaling(
-                      maxScaleFactor: 1.3,
-                      child: child ?? const SizedBox.shrink(),
-                    ),
+            return MaterialApp.router(
+              title: config.appName,
+              debugShowCheckedModeBanner: config.showDebugBanner,
+              theme: AppTheme.light,
+              darkTheme: AppTheme.dark,
+              themeMode: settings.themeMode,
+              locale: settings.locale,
+              supportedLocales: supportedAppLocales,
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                ...GlobalMaterialLocalizations.delegates,
+              ],
+              routerConfig: sl<AppRouter>().router,
+              builder: (context, child) => _ThemeSync(
+                child: OfflineBanner(
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.3,
+                    child: child ?? const SizedBox.shrink(),
                   ),
                 ),
               ),
@@ -92,6 +87,9 @@ class TavadaApp extends StatelessWidget {
   static void _onUserChanged(BuildContext context, SessionState session) {
     sl<AccountBloc>().add(const AccountReset());
     AuthFlowMemory.clear();
+    // Cache keys are per user already; this also frees the space and drops
+    // anything still in flight for the previous account.
+    unawaited(sl<ResponseCache>().clear());
     final vault = sl<UserDataVault>();
     final storage = sl<LocalStorage>();
     final cart = context.read<CartBloc>();
@@ -117,5 +115,53 @@ class TavadaApp extends StatelessWidget {
           ? SearchCubit.clearStoredRecent(storage)
           : storage.setStringList(StorageKeys.recentSearches, recent),
     );
+  }
+}
+
+/// Keeps everything that is not read from the [Theme] in step with light /
+/// dark mode: text styles ([AppTypography.brightness]), skeleton shimmer and
+/// the status / navigation bar icons. When the mode changes, every screen
+/// (including ones kept alive in the background) is rebuilt in place, so
+/// nothing is left in the old colours and no state is lost.
+class _ThemeSync extends StatefulWidget {
+  const _ThemeSync({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ThemeSync> createState() => _ThemeSyncState();
+}
+
+class _ThemeSyncState extends State<_ThemeSync> {
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    if (AppTypography.brightness != brightness) {
+      AppTypography.brightness = brightness;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _rebuildAll());
+    }
+    final dark = brightness == Brightness.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+          .copyWith(
+            statusBarColor: Colors.transparent,
+            systemNavigationBarColor: Colors.transparent,
+          ),
+      child: SkeletonizerConfig(
+        data: AppTheme.skeletonFor(brightness),
+        child: widget.child,
+      ),
+    );
+  }
+
+  void _rebuildAll() {
+    if (!mounted) return;
+    void mark(Element element) {
+      element
+        ..markNeedsBuild()
+        ..visitChildren(mark);
+    }
+
+    (context as Element).visitChildren(mark);
   }
 }

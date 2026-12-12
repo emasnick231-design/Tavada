@@ -27,7 +27,11 @@ void main() {
     expect(cubit.state.isResolving, isFalse);
     expect(cubit.state.resolveFailed, isTrue);
 
-    const place = Place(id: 'p', title: '23, Fredrick Avenue', location: center);
+    const place = Place(
+      id: 'p',
+      title: '23, Fredrick Avenue',
+      location: center,
+    );
     when(
       () => repository.reverseGeocode(any()),
     ).thenAnswer((_) async => const Right(place));

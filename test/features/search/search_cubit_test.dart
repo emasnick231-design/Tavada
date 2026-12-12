@@ -94,6 +94,40 @@ void main() {
     await cubit.close();
   });
 
+  test('results of an earlier search never show under a newer query', () async {
+    final slow = Completer<Either<Failure, SearchResults>>();
+    when(
+      () => repository.search('suya', filter: any(named: 'filter')),
+    ).thenAnswer((_) => slow.future);
+    final filters = Completer<Either<Failure, CatalogFilters>>();
+    when(repository.getFilters).thenAnswer((_) => filters.future);
+    final cubit = SearchCubit(repository, storage);
+    final discovery = cubit.loadDiscovery();
+    // A tile search goes out at once...
+    final first = cubit.submit(
+      'suya',
+      filter: const RestaurantFilter(categoryId: 'grill'),
+    );
+    await pumpEventQueue();
+    // ...then a free-text one waits for discovery data before searching:
+    // the tile's answer must not land under "jollof" meanwhile.
+    final second = cubit.submit('jollof');
+    slow.complete(const Right(SearchResults(query: 'suya')));
+    await first;
+    expect(cubit.state.query, 'jollof');
+    expect(cubit.state.results?.query, isNot('suya'));
+    filters.complete(const Right(CatalogFilters()));
+    await discovery;
+    await second;
+    expect(cubit.state.results?.query, 'jollof');
+    expect(cubit.state.recent, ['jollof', 'suya']);
+    expect(storage.getStringList(StorageKeys.recentSearches), [
+      'jollof',
+      'suya',
+    ]);
+    await cubit.close();
+  });
+
   // Review 4 #6: a free-text submit waiting for discovery overrode a tile.
   test('a later tile tap wins over a pending free-text submit', () async {
     final cubit = SearchCubit(repository, storage);

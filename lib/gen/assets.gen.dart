@@ -976,12 +976,55 @@ class $AssetsImagesAvatarsGen {
   AssetGenImage get parrot =>
       const AssetGenImage('assets/images/avatars/parrot.png');
 
+  /// File path: assets/images/avatars/reviewer_adaeze.jpg
+  AssetGenImage get reviewerAdaeze =>
+      const AssetGenImage('assets/images/avatars/reviewer_adaeze.jpg');
+
+  /// File path: assets/images/avatars/reviewer_daniel.jpg
+  AssetGenImage get reviewerDaniel =>
+      const AssetGenImage('assets/images/avatars/reviewer_daniel.jpg');
+
+  /// File path: assets/images/avatars/reviewer_fatima.jpg
+  AssetGenImage get reviewerFatima =>
+      const AssetGenImage('assets/images/avatars/reviewer_fatima.jpg');
+
+  /// File path: assets/images/avatars/reviewer_grace.jpg
+  AssetGenImage get reviewerGrace =>
+      const AssetGenImage('assets/images/avatars/reviewer_grace.jpg');
+
+  /// File path: assets/images/avatars/reviewer_james.jpg
+  AssetGenImage get reviewerJames =>
+      const AssetGenImage('assets/images/avatars/reviewer_james.jpg');
+
+  /// File path: assets/images/avatars/reviewer_kemi.jpg
+  AssetGenImage get reviewerKemi =>
+      const AssetGenImage('assets/images/avatars/reviewer_kemi.jpg');
+
+  /// File path: assets/images/avatars/reviewer_oliver.jpg
+  AssetGenImage get reviewerOliver =>
+      const AssetGenImage('assets/images/avatars/reviewer_oliver.jpg');
+
+  /// File path: assets/images/avatars/reviewer_tunde.jpg
+  AssetGenImage get reviewerTunde =>
+      const AssetGenImage('assets/images/avatars/reviewer_tunde.jpg');
+
   /// File path: assets/images/avatars/support_agent.jpg
   AssetGenImage get supportAgent =>
       const AssetGenImage('assets/images/avatars/support_agent.jpg');
 
   /// List of all assets
-  List<AssetGenImage> get values => [parrot, supportAgent];
+  List<AssetGenImage> get values => [
+    parrot,
+    reviewerAdaeze,
+    reviewerDaniel,
+    reviewerFatima,
+    reviewerGrace,
+    reviewerJames,
+    reviewerKemi,
+    reviewerOliver,
+    reviewerTunde,
+    supportAgent,
+  ];
 }
 
 class $AssetsImagesBannersGen {

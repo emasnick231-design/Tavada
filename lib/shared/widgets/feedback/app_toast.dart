@@ -150,7 +150,10 @@ class _ToastViewState extends State<_ToastView>
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: AppBlur.lg, sigmaY: AppBlur.lg),
           child: Material(
-            color: AppColors.gray950.withValues(alpha: 0.86),
+            // Graphite in dark mode so the toast lifts off a dark page.
+            color: Theme.of(context).brightness == Brightness.dark
+                ? const Color(0xEB2C2C30)
+                : AppColors.gray950.withValues(alpha: 0.86),
             shape: RoundedRectangleBorder(
               borderRadius: AppRadii.xxlAll,
               side: BorderSide(color: AppColors.white.withValues(alpha: 0.08)),

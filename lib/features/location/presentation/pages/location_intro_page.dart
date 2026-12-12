@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tavada_eats/app/router/app_routes.dart';
 import 'package:tavada_eats/core/di/injection.dart';
+import 'package:tavada_eats/core/extensions/context_x.dart';
 import 'package:tavada_eats/core/l10n/l10n.dart';
 import 'package:tavada_eats/core/models/geo_point.dart';
 import 'package:tavada_eats/core/theme/theme.dart';
@@ -46,7 +47,9 @@ class _LocationIntroPageState extends State<LocationIntroPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AppScaffold(
-      backgroundColor: AppColors.primary100,
+      backgroundColor: context.isDark
+          ? context.colors.brandSubtle
+          : AppColors.primary100,
       // Spacers keep the Figma positions on phones; on short screens or
       // with large text the page scrolls instead of overflowing.
       body: SafeArea(

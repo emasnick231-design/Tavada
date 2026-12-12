@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 mixin _$SettingsState {
 
 /// `null` follows the system locale.
- String? get languageCode; bool get hapticsEnabled;
+ String? get languageCode; bool get hapticsEnabled;/// Light, dark, or follow the phone (default).
+ ThemeMode get themeMode;
 /// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,16 +30,16 @@ $SettingsStateCopyWith<SettingsState> get copyWith => _$SettingsStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsState&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.hapticsEnabled, hapticsEnabled) || other.hapticsEnabled == hapticsEnabled));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsState&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.hapticsEnabled, hapticsEnabled) || other.hapticsEnabled == hapticsEnabled)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,languageCode,hapticsEnabled);
+int get hashCode => Object.hash(runtimeType,languageCode,hapticsEnabled,themeMode);
 
 @override
 String toString() {
-  return 'SettingsState(languageCode: $languageCode, hapticsEnabled: $hapticsEnabled)';
+  return 'SettingsState(languageCode: $languageCode, hapticsEnabled: $hapticsEnabled, themeMode: $themeMode)';
 }
 
 
@@ -49,7 +50,7 @@ abstract mixin class $SettingsStateCopyWith<$Res>  {
   factory $SettingsStateCopyWith(SettingsState value, $Res Function(SettingsState) _then) = _$SettingsStateCopyWithImpl;
 @useResult
 $Res call({
- String? languageCode, bool hapticsEnabled
+ String? languageCode, bool hapticsEnabled, ThemeMode themeMode
 });
 
 
@@ -66,11 +67,12 @@ class _$SettingsStateCopyWithImpl<$Res>
 
 /// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? languageCode = freezed,Object? hapticsEnabled = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? languageCode = freezed,Object? hapticsEnabled = null,Object? themeMode = null,}) {
   return _then(_self.copyWith(
 languageCode: freezed == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
 as String?,hapticsEnabled: null == hapticsEnabled ? _self.hapticsEnabled : hapticsEnabled // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
+as ThemeMode,
   ));
 }
 
@@ -155,10 +157,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? languageCode,  bool hapticsEnabled)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? languageCode,  bool hapticsEnabled,  ThemeMode themeMode)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SettingsState() when $default != null:
-return $default(_that.languageCode,_that.hapticsEnabled);case _:
+return $default(_that.languageCode,_that.hapticsEnabled,_that.themeMode);case _:
   return orElse();
 
 }
@@ -176,10 +178,10 @@ return $default(_that.languageCode,_that.hapticsEnabled);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? languageCode,  bool hapticsEnabled)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? languageCode,  bool hapticsEnabled,  ThemeMode themeMode)  $default,) {final _that = this;
 switch (_that) {
 case _SettingsState():
-return $default(_that.languageCode,_that.hapticsEnabled);case _:
+return $default(_that.languageCode,_that.hapticsEnabled,_that.themeMode);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -196,10 +198,10 @@ return $default(_that.languageCode,_that.hapticsEnabled);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? languageCode,  bool hapticsEnabled)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? languageCode,  bool hapticsEnabled,  ThemeMode themeMode)?  $default,) {final _that = this;
 switch (_that) {
 case _SettingsState() when $default != null:
-return $default(_that.languageCode,_that.hapticsEnabled);case _:
+return $default(_that.languageCode,_that.hapticsEnabled,_that.themeMode);case _:
   return null;
 
 }
@@ -211,12 +213,14 @@ return $default(_that.languageCode,_that.hapticsEnabled);case _:
 @JsonSerializable()
 
 class _SettingsState extends SettingsState {
-  const _SettingsState({this.languageCode, this.hapticsEnabled = true}): super._();
+  const _SettingsState({this.languageCode, this.hapticsEnabled = true, this.themeMode = ThemeMode.system}): super._();
   factory _SettingsState.fromJson(Map<String, dynamic> json) => _$SettingsStateFromJson(json);
 
 /// `null` follows the system locale.
 @override final  String? languageCode;
 @override@JsonKey() final  bool hapticsEnabled;
+/// Light, dark, or follow the phone (default).
+@override@JsonKey() final  ThemeMode themeMode;
 
 /// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
@@ -231,16 +235,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettingsState&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.hapticsEnabled, hapticsEnabled) || other.hapticsEnabled == hapticsEnabled));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettingsState&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.hapticsEnabled, hapticsEnabled) || other.hapticsEnabled == hapticsEnabled)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,languageCode,hapticsEnabled);
+int get hashCode => Object.hash(runtimeType,languageCode,hapticsEnabled,themeMode);
 
 @override
 String toString() {
-  return 'SettingsState(languageCode: $languageCode, hapticsEnabled: $hapticsEnabled)';
+  return 'SettingsState(languageCode: $languageCode, hapticsEnabled: $hapticsEnabled, themeMode: $themeMode)';
 }
 
 
@@ -251,7 +255,7 @@ abstract mixin class _$SettingsStateCopyWith<$Res> implements $SettingsStateCopy
   factory _$SettingsStateCopyWith(_SettingsState value, $Res Function(_SettingsState) _then) = __$SettingsStateCopyWithImpl;
 @override @useResult
 $Res call({
- String? languageCode, bool hapticsEnabled
+ String? languageCode, bool hapticsEnabled, ThemeMode themeMode
 });
 
 
@@ -268,11 +272,12 @@ class __$SettingsStateCopyWithImpl<$Res>
 
 /// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? languageCode = freezed,Object? hapticsEnabled = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? languageCode = freezed,Object? hapticsEnabled = null,Object? themeMode = null,}) {
   return _then(_SettingsState(
 languageCode: freezed == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
 as String?,hapticsEnabled: null == hapticsEnabled ? _self.hapticsEnabled : hapticsEnabled // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
+as ThemeMode,
   ));
 }
 

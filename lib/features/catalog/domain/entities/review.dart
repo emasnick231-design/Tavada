@@ -12,9 +12,15 @@ abstract class Review with _$Review {
     required String comment,
     required DateTime createdAt,
 
-    /// Seed for the gradient avatar circle.
+    /// Seed for the gradient circle shown when there's no [avatarUrl].
     @Default(0) int avatarSeed,
+
+    /// The author's profile photo (asset path, URL or local file).
+    String? avatarUrl,
     String? restaurantReply,
+
+    /// Written by the signed-in customer (they can edit or delete it).
+    @Default(false) bool isMine,
   }) = _Review;
 
   factory Review.fromJson(Map<String, dynamic> json) => _$ReviewFromJson(json);

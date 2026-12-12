@@ -73,7 +73,15 @@ class SessionCubit extends HydratedCubit<SessionState> {
     );
   }
 
-  void updateUser(UserProfile user) => emit(state.copyWith(user: user));
+  /// Replaces the signed-in customer's profile after they edited it.
+  ///
+  /// Only for that same customer: an answer that lands after they signed
+  /// out (or switched account) must not sign them back in, without tokens,
+  /// or overwrite someone else's profile.
+  void updateUser(UserProfile user) {
+    if (state.user?.id != user.id) return;
+    emit(state.copyWith(user: user));
+  }
 
   void setAddress(DeliveryAddress address) =>
       emit(state.copyWith(address: address));

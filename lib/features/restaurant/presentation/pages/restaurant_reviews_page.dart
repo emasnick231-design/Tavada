@@ -6,11 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tavada_eats/core/di/injection.dart';
 import 'package:tavada_eats/core/extensions/context_x.dart';
 import 'package:tavada_eats/core/l10n/l10n.dart';
+import 'package:tavada_eats/core/session/session_cubit.dart';
 import 'package:tavada_eats/core/theme/theme.dart';
 import 'package:tavada_eats/core/utils/formatters.dart';
 import 'package:tavada_eats/features/catalog/domain/entities/review.dart';
 import 'package:tavada_eats/features/restaurant/presentation/bloc/reviews_cubit.dart';
 import 'package:tavada_eats/features/restaurant/presentation/widgets/restaurant_widgets.dart';
+import 'package:tavada_eats/features/restaurant/presentation/widgets/review_widgets.dart';
 import 'package:tavada_eats/gen/assets.gen.dart';
 import 'package:tavada_eats/shared/widgets/widgets.dart';
 
@@ -28,7 +30,13 @@ class RestaurantReviewsPage extends StatelessWidget {
         unawaited(cubit.load());
         return cubit;
       },
-      child: const _ReviewsView(),
+      child: BlocListener<SessionCubit, SessionState>(
+        // Signed in from the review prompt: show their own review, if any.
+        listenWhen: (a, b) => a.user?.id != b.user?.id,
+        listener: (context, _) =>
+            unawaited(context.read<ReviewsCubit>().refresh()),
+        child: const _ReviewsView(),
+      ),
     );
   }
 }
@@ -77,6 +85,15 @@ class _ReviewsView extends StatelessWidget {
                     padding: const EdgeInsets.all(AppSpacing.gutter),
                     child: _Summary(summary: summary!),
                   ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.gutter,
+                      0,
+                      AppSpacing.gutter,
+                      AppSpacing.xxl,
+                    ),
+                    child: _WriteReviewButton(mine: cubit.mine),
+                  ),
                   if (summary.aiSummary != null)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(
@@ -104,6 +121,9 @@ class _ReviewsView extends StatelessWidget {
                           ),
                         for (var i = 0; i < state.reviews.length; i++)
                           Padding(
+                            // "Read more" stays with its review when the
+                            // list changes (own review added on top, …).
+                            key: ValueKey(state.reviews[i].id),
                             padding: const EdgeInsets.fromLTRB(
                               AppSpacing.gutter,
                               0,
@@ -129,6 +149,37 @@ class _ReviewsView extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// "Write a review" / "Edit your review".
+class _WriteReviewButton extends StatelessWidget {
+  const _WriteReviewButton({required this.mine});
+
+  final Review? mine;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    final cubit = context.read<ReviewsCubit>();
+    return AppButton.secondary(
+      label: mine == null ? l10n.reviewsWrite : l10n.reviewsEditMine,
+      size: AppButtonSize.lg,
+      leading: AppIcon(
+        Assets.icons.starBold,
+        size: AppSizes.iconSm,
+        color: colors.rating,
+      ),
+      onPressed: () async {
+        final outcome = await openReviewComposer(
+          context,
+          restaurantId: cubit.restaurantId,
+          existing: mine,
+        );
+        if (outcome != null) await cubit.refresh();
+      },
     );
   }
 }
@@ -259,6 +310,48 @@ class _SummaryFeedbackState extends State<_SummaryFeedback> {
   }
 }
 
+/// The writer's profile photo; a soft gradient circle with their initial
+/// when they have none.
+class _ReviewerAvatar extends StatelessWidget {
+  const _ReviewerAvatar({required this.review});
+
+  final Review review;
+
+  static const double _size = AppSizes.avatarMd;
+  static const _gradients = [
+    [Color(0xFFFFB6C1), Color(0xFFFFE29F)],
+    [Color(0xFFA0C4FF), Color(0xFFFFC6FF)],
+    [Color(0xFFB9FBC0), Color(0xFF98F5E1)],
+    [Color(0xFFFFD6A5), Color(0xFFFDFFB6)],
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final url = review.avatarUrl;
+    if (url != null && url.isNotEmpty) {
+      return AppAvatar(imageUrl: url);
+    }
+    final name = review.authorName.trim();
+    return Container(
+      width: _size,
+      height: _size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          colors: _gradients[review.avatarSeed % _gradients.length],
+        ),
+      ),
+      child: Text(
+        name.isEmpty ? '' : name.characters.first.toUpperCase(),
+        style: AppTypography.labelLarge.copyWith(
+          color: const Color(0xFF3D3D3D),
+        ),
+      ),
+    );
+  }
+}
+
 class _ReviewCard extends StatefulWidget {
   const _ReviewCard({required this.review});
 
@@ -270,13 +363,6 @@ class _ReviewCard extends StatefulWidget {
 
 class _ReviewCardState extends State<_ReviewCard> {
   bool _expanded = false;
-
-  static const _gradients = [
-    [Color(0xFFFFB6C1), Color(0xFFFFE29F)],
-    [Color(0xFFA0C4FF), Color(0xFFFFC6FF)],
-    [Color(0xFFB9FBC0), Color(0xFF98F5E1)],
-    [Color(0xFFFFD6A5), Color(0xFFFDFFB6)],
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -298,19 +384,52 @@ class _ReviewCardState extends State<_ReviewCard> {
         children: [
           Row(
             children: [
-              Container(
-                width: 24,
-                height: 24,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: _gradients[r.avatarSeed % _gradients.length],
-                  ),
+              _ReviewerAvatar(review: r),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            r.authorName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.labelLarge.copyWith(
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                        ),
+                        if (r.isMine) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                              vertical: 1,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colors.brandSubtle,
+                              borderRadius: AppRadii.pillAll,
+                            ),
+                            child: Text(
+                              l10n.reviewsYouBadge,
+                              style: AppTypography.caption.copyWith(
+                                color: colors.brand,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    RatingStars(rating: r.rating.toDouble()),
+                  ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
-              RatingStars(rating: r.rating.toDouble(), size: 18),
-              const Spacer(),
+              const SizedBox(width: AppSpacing.sm),
               Text(
                 Formatters.relative(r.createdAt, l10n),
                 style: AppTypography.caption.copyWith(

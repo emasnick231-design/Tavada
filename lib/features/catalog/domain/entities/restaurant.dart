@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:tavada_eats/core/models/geo_point.dart';
 import 'package:tavada_eats/core/models/money.dart';
+import 'package:tavada_eats/features/catalog/domain/entities/review.dart';
 
 part 'restaurant.freezed.dart';
 part 'restaurant.g.dart';
@@ -64,6 +65,9 @@ abstract class Restaurant with _$Restaurant {
     @Default(0) int ordersLastYear,
     @Default(false) bool isFeatured,
     @Default(false) bool isAlcohol,
+
+    /// The signed-in customer's own review of this store, if they wrote one.
+    Review? myReview,
   }) = _Restaurant;
 
   const Restaurant._();

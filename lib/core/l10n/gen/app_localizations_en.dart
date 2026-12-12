@@ -1433,6 +1433,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageSubtitle => 'Choose the language for the app';
 
   @override
+  String get profileAppearance => 'Appearance';
+
+  @override
+  String get appearanceTitle => 'Appearance';
+
+  @override
+  String get appearanceSubtitle => 'Choose how Tavada Eats looks';
+
+  @override
+  String get appearanceSystem => 'Same as my phone';
+
+  @override
+  String get appearanceLight => 'Light';
+
+  @override
+  String get appearanceDark => 'Dark';
+
+  @override
   String get changePasswordCurrentHint => 'Current password';
 
   @override
@@ -1485,6 +1503,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rewardsPointsSuffix => ' pts';
+
+  @override
+  String get profilePhotoTitle => 'Profile photo';
+
+  @override
+  String get profilePhotoSubtitle =>
+      'Shown on your profile and on the reviews you write';
+
+  @override
+  String get profilePhotoChoose => 'Choose from library';
+
+  @override
+  String get profilePhotoTake => 'Take a photo';
+
+  @override
+  String get profilePhotoRemove => 'Remove photo';
+
+  @override
+  String get profilePhotoRemoveTitle => 'Remove your photo?';
+
+  @override
+  String get profilePhotoRemoveMessage =>
+      'You’ll go back to the default avatar. You can add a new photo any time.';
+
+  @override
+  String get profilePhotoFrameTitle => 'Move and scale';
+
+  @override
+  String get profilePhotoFrameHint =>
+      'Drag and pinch to fit your face in the circle';
+
+  @override
+  String get profilePhotoUse => 'Use this photo';
+
+  @override
+  String get profilePhotoChooseAnother => 'Choose another';
+
+  @override
+  String get profilePhotoUpdated => 'Profile photo updated';
+
+  @override
+  String get profilePhotoRemoved => 'Profile photo removed';
+
+  @override
+  String get profilePhotoAccessDenied =>
+      'Allow photo and camera access in Settings to change your photo.';
+
+  @override
+  String get profilePhotoChange => 'Change profile photo';
 
   @override
   String restaurantComments(int count) {
@@ -1669,6 +1736,84 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restaurantClosedNow => 'Closed';
 
   @override
+  String get reviewsWrite => 'Write a review';
+
+  @override
+  String get reviewsEditMine => 'Edit your review';
+
+  @override
+  String get reviewsYours => 'Your review';
+
+  @override
+  String get reviewsYouBadge => 'You';
+
+  @override
+  String reviewsRatePrompt(String name) {
+    return 'How was $name?';
+  }
+
+  @override
+  String get reviewsRateHint =>
+      'Tap a star to rate. Your review helps others choose.';
+
+  @override
+  String get reviewsComposerTitle => 'Rate your experience';
+
+  @override
+  String get reviewsComposerHint =>
+      'What did you love? How were the food, delivery and packaging?';
+
+  @override
+  String get reviewsRating1 => 'Terrible';
+
+  @override
+  String get reviewsRating2 => 'Not great';
+
+  @override
+  String get reviewsRating3 => 'Okay';
+
+  @override
+  String get reviewsRating4 => 'Good';
+
+  @override
+  String get reviewsRating5 => 'Excellent!';
+
+  @override
+  String get reviewsPickRating => 'Tap a star to rate';
+
+  @override
+  String get reviewsPost => 'Post review';
+
+  @override
+  String get reviewsUpdate => 'Update review';
+
+  @override
+  String get reviewsDelete => 'Delete review';
+
+  @override
+  String get reviewsDeleteTitle => 'Delete your review?';
+
+  @override
+  String get reviewsDeleteMessage =>
+      'It will be removed from this restaurant\'s reviews.';
+
+  @override
+  String get reviewsPosted => 'Thanks! Your review is live';
+
+  @override
+  String get reviewsUpdated => 'Your review was updated';
+
+  @override
+  String get reviewsDeleted => 'Your review was deleted';
+
+  @override
+  String get reviewsSignInTitle => 'Sign in to leave a review';
+
+  @override
+  String get reviewsSignInMessage =>
+      'Reviews are tied to your account so you can edit them later.';
+
+  @override
   String get searchHint => 'Search African dishes and restaurants';
 
   @override
@@ -1704,6 +1849,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get searchNoResultsMessage =>
       'Check the spelling or try a different dish, drink or restaurant.';
+
+  @override
+  String searchResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count restaurants',
+      one: '1 restaurant',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get helpTitle => 'How can we help?';

@@ -57,7 +57,11 @@ class _WalletActivityView extends StatelessWidget {
               onRefresh: () async {
                 account.add(const AccountRefreshed());
                 bloc.add(const WalletActivityRefreshed());
-                await bloc.stream.firstWhere((s) => !s.isRefreshing);
+                // Left mid-refresh: the bloc closes and the stream ends.
+                await bloc.stream.firstWhere(
+                  (s) => !s.isRefreshing,
+                  orElse: () => bloc.state,
+                );
               },
               child: ListView(
                 padding: EdgeInsets.fromLTRB(

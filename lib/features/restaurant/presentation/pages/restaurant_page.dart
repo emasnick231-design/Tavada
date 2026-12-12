@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,7 @@ import 'package:tavada_eats/app/router/app_routes.dart';
 import 'package:tavada_eats/core/di/injection.dart';
 import 'package:tavada_eats/core/extensions/context_x.dart';
 import 'package:tavada_eats/core/l10n/l10n.dart';
+import 'package:tavada_eats/core/session/session_cubit.dart';
 import 'package:tavada_eats/core/theme/theme.dart';
 import 'package:tavada_eats/core/utils/formatters.dart';
 import 'package:tavada_eats/features/cart/presentation/bloc/cart_bloc.dart';
@@ -18,6 +20,7 @@ import 'package:tavada_eats/features/catalog/presentation/widgets/dish_widgets.d
 import 'package:tavada_eats/features/catalog/presentation/widgets/restaurant_card.dart';
 import 'package:tavada_eats/features/restaurant/presentation/bloc/restaurant_cubit.dart';
 import 'package:tavada_eats/features/restaurant/presentation/widgets/restaurant_widgets.dart';
+import 'package:tavada_eats/features/restaurant/presentation/widgets/review_widgets.dart';
 import 'package:tavada_eats/gen/assets.gen.dart';
 import 'package:tavada_eats/shared/widgets/widgets.dart';
 
@@ -26,6 +29,7 @@ const _coverHeight = 158.0;
 const _logoSize = 75.0;
 const _logoOverlap = 39.0;
 const _tabBarHeight = 56.0;
+const _ticketShadowRoom = 10.0;
 
 /// Restaurant: cover, details, offers, AI summary, popular orders and the
 /// full menu with a sticky section bar.
@@ -127,6 +131,13 @@ class _RestaurantViewState extends State<_RestaurantView> {
     _jumping = false;
   }
 
+  /// The reviews screen; the store is refreshed on return, as the customer
+  /// may have written, edited or deleted their review there.
+  Future<void> _openReviews(String id) async {
+    await context.push(AppRoutes.restaurantReviews(id));
+    if (mounted) await context.read<RestaurantCubit>().refreshRestaurant();
+  }
+
   Future<void> _openMenuSheet(List<MenuSection> menu) async {
     final picked = await showSelectionSheet<int>(
       context: context,
@@ -144,6 +155,16 @@ class _RestaurantViewState extends State<_RestaurantView> {
 
   @override
   Widget build(BuildContext context) {
+    return BlocListener<SessionCubit, SessionState>(
+      // Signed in (e.g. from the review prompt): load their own review.
+      listenWhen: (a, b) => a.user?.id != b.user?.id,
+      listener: (context, _) =>
+          unawaited(context.read<RestaurantCubit>().refreshRestaurant()),
+      child: _build(context),
+    );
+  }
+
+  Widget _build(BuildContext context) {
     return BlocBuilder<RestaurantCubit, RestaurantState>(
       builder: (context, state) {
         final restaurant = state.restaurant;
@@ -168,8 +189,12 @@ class _RestaurantViewState extends State<_RestaurantView> {
         }
         return AppScaffold(
           bottomBar: loading ? null : _BasketBar(restaurant: r),
+          // Opened from a card, everything the card knew (cover, header,
+          // offers, AI summary) shows crisp at once and only the parts still
+          // on their way shimmer, so nothing fades or jumps when they land.
+          // Only a cold open (deep link) skeletons the whole page.
           body: AppSkeleton(
-            enabled: loading,
+            enabled: loading && preview == null,
             child: CustomScrollView(
               controller: _scroll,
               slivers: [
@@ -188,20 +213,49 @@ class _RestaurantViewState extends State<_RestaurantView> {
                 if (r.offers.isNotEmpty)
                   SliverToBoxAdapter(
                     child: SizedBox(
-                      height: 84,
+                      // 84pt tickets + room for their shadow.
+                      height: 84 + _ticketShadowRoom,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
-                        padding: AppInsets.page,
+                        padding: AppInsets.page.copyWith(
+                          bottom: _ticketShadowRoom,
+                        ),
                         itemCount: r.offers.length,
                         separatorBuilder: (_, _) =>
                             const SizedBox(width: AppSpacing.md),
                         itemBuilder: (_, i) => RestaurantOfferCard(
                           offer: r.offers[i],
+                          index: i,
                         ).entranceX(index: i),
                       ),
                     ),
                   ),
                 if (r.aiSummary != null)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.gutter,
+                        r.offers.isEmpty
+                            ? AppSpacing.xxl
+                            : AppSpacing.xxl - _ticketShadowRoom,
+                        AppSpacing.gutter,
+                        0,
+                      ),
+                      child: AiSummaryCard(
+                        summary: r.aiSummary!,
+                        maxLines: 3,
+                        onTap: () => _openReviews(r.id),
+                      ).entrance(index: 2),
+                    ),
+                  ),
+                if (loading)
+                  const SliverToBoxAdapter(child: _PopularOrdersLoading())
+                else if (state.popular.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: _PopularOrders(restaurant: r, items: state.popular),
+                  ),
+                // "How was it?": rate the store, or see / edit your review.
+                if (!loading)
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(
@@ -210,32 +264,19 @@ class _RestaurantViewState extends State<_RestaurantView> {
                         AppSpacing.gutter,
                         0,
                       ),
-                      child: AiSummaryCard(
-                        summary: r.aiSummary!,
-                        maxLines: 3,
-                        onTap: () =>
-                            context.push(AppRoutes.restaurantReviews(r.id)),
-                      ),
+                      child: RateRestaurantCard(
+                        restaurant: r,
+                        onChanged: () => unawaited(
+                          context.read<RestaurantCubit>().refreshRestaurant(),
+                        ),
+                      ).entrance(index: 3),
                     ),
-                  ),
-                if (state.popular.isNotEmpty)
-                  SliverToBoxAdapter(
-                    child: _PopularOrders(restaurant: r, items: state.popular),
                   ),
                 const SliverToBoxAdapter(
                   child: SizedBox(height: AppSpacing.lg),
                 ),
-                // Menu-shaped shimmer under the preview while it loads.
-                if (loading && preview != null)
-                  SliverToBoxAdapter(
-                    child: Column(
-                      children: [
-                        const SectionGap(),
-                        for (var i = 0; i < 4; i++)
-                          MenuItemTile(item: DishCard.placeholderItem(i)),
-                      ],
-                    ),
-                  ),
+                // Menu-shaped shimmer while it loads.
+                if (loading) const SliverToBoxAdapter(child: _MenuLoading()),
                 if (state.menu.isNotEmpty) ...[
                   SliverPersistentHeader(
                     pinned: true,
@@ -299,7 +340,16 @@ class _CoverAppBar extends StatelessWidget {
             : AppIconButtonVariant.elevated;
         return SliverAppBar(
           pinned: true,
+          // Pull down past the top and the cover zooms with your finger
+          // (the flexible space bar zooms its background by default).
+          stretch: true,
           expandedHeight: _coverHeight,
+          // Light status bar over the photo; the theme's once collapsed.
+          systemOverlayStyle:
+              (isCollapsed && !context.isDark
+                      ? SystemUiOverlayStyle.dark
+                      : SystemUiOverlayStyle.light)
+                  .copyWith(statusBarColor: Colors.transparent),
           backgroundColor: colors.surface,
           surfaceTintColor: Colors.transparent,
           elevation: 0,
@@ -365,11 +415,22 @@ class _CoverAppBar extends StatelessWidget {
                       heroTag: enableHero ? heroTag ?? r.coverHeroTag : null,
                     ),
                   ),
+                  // Soft shade behind the status bar and buttons so they
+                  // read on any photo; fades in once the cover has landed.
+                  const Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 110,
+                    child: _TopScrim(),
+                  ),
                   Positioned(
                     left: AppSpacing.gutter,
                     bottom: 0,
                     child: Hero(
                       tag: r.logoHeroTag,
+                      // No shadow: the app bar clips at the logo's bottom
+                      // edge, which would cut any shadow into a hard band.
                       child: AppAvatar(
                         imageUrl: r.logoUrl,
                         size: _logoSize,
@@ -383,6 +444,36 @@ class _CoverAppBar extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _TopScrim extends StatelessWidget {
+  const _TopScrim();
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: AppDurations.slower,
+        curve: const Interval(0.4, 1, curve: Curves.easeOut),
+        builder: (context, t, child) => Opacity(opacity: t, child: child),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.black.withValues(alpha: 0.38),
+                Colors.black.withValues(alpha: 0.12),
+                Colors.black.withValues(alpha: 0),
+              ],
+              stops: const [0, 0.55, 1],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -465,7 +556,7 @@ class _Header extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                RestaurantStats(restaurant: r),
+                RestaurantStats(restaurant: r).entrance(index: 1),
                 if (!r.isOpen) ...[
                   const SizedBox(height: AppSpacing.md),
                   InfoBanner(
@@ -495,12 +586,28 @@ class _RatingBadge extends StatelessWidget {
     final reviews = r.reviewCount;
     // Figma: ~103×52 two-row box; the "27 comments >" half is Primary/50.
     return PressableScale(
-      onTap: () => context.push(AppRoutes.restaurantReviews(r.id)),
+      onTap: () async {
+        final cubit = context.read<RestaurantCubit>();
+        await context.push(AppRoutes.restaurantReviews(r.id));
+        await cubit.refreshRestaurant();
+      },
+      tilt: 0.14,
       child: Container(
         constraints: const BoxConstraints(minWidth: 103),
         decoration: BoxDecoration(
+          color: colors.surface,
           borderRadius: AppRadii.lgAll,
           border: Border.all(color: colors.border),
+          boxShadow: [
+            BoxShadow(
+              color: AppShadows.ink.withValues(
+                alpha: context.isDark ? 0.4 : 0.07,
+              ),
+              offset: const Offset(0, 6),
+              blurRadius: 14,
+              spreadRadius: -4,
+            ),
+          ],
         ),
         clipBehavior: Clip.antiAlias,
         child: IntrinsicWidth(
@@ -617,6 +724,78 @@ class _PopularOrders extends StatelessWidget {
                 ),
               ).entranceX(index: i);
             },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// "Popular orders" while loading: the real title over shimmering dish
+/// cards of the real size, so the loaded rail slots straight in.
+class _PopularOrdersLoading extends StatelessWidget {
+  const _PopularOrdersLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(
+          title: context.l10n.restaurantPopularOrders,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.gutter,
+            AppSpacing.xxl,
+            AppSpacing.gutter,
+            AppSpacing.md,
+          ),
+        ),
+        SizedBox(
+          height: 168,
+          child: AppSkeleton(
+            enabled: true,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: AppInsets.page,
+              itemCount: 4,
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
+              itemBuilder: (_, _) => DishCard.placeholder(),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The menu while loading: a section band, a title and a few dish rows.
+class _MenuLoading extends StatelessWidget {
+  const _MenuLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SectionGap(),
+        AppSkeleton(
+          enabled: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.gutter,
+                  AppSpacing.lg,
+                  AppSpacing.gutter,
+                  0,
+                ),
+                child: Text('Menu section', style: AppTypography.titleMedium),
+              ),
+              for (var i = 0; i < 4; i++)
+                MenuItemTile(item: DishCard.placeholderItem(i)),
+            ],
           ),
         ),
       ],

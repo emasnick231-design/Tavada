@@ -1407,6 +1407,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String get languageSubtitle => 'Uygulamanın dilini seç';
 
   @override
+  String get profileAppearance => 'Görünüm';
+
+  @override
+  String get appearanceTitle => 'Görünüm';
+
+  @override
+  String get appearanceSubtitle => 'Tavada Eats\'in nasıl görüneceğini seç';
+
+  @override
+  String get appearanceSystem => 'Telefonumla aynı';
+
+  @override
+  String get appearanceLight => 'Açık';
+
+  @override
+  String get appearanceDark => 'Koyu';
+
+  @override
   String get changePasswordCurrentHint => 'Mevcut şifre';
 
   @override
@@ -1459,6 +1477,55 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get rewardsPointsSuffix => ' puan';
+
+  @override
+  String get profilePhotoTitle => 'Profil fotoğrafı';
+
+  @override
+  String get profilePhotoSubtitle =>
+      'Profilinizde ve yazdığınız değerlendirmelerde gösterilir';
+
+  @override
+  String get profilePhotoChoose => 'Galeriden seç';
+
+  @override
+  String get profilePhotoTake => 'Fotoğraf çek';
+
+  @override
+  String get profilePhotoRemove => 'Fotoğrafı kaldır';
+
+  @override
+  String get profilePhotoRemoveTitle => 'Fotoğrafınız kaldırılsın mı?';
+
+  @override
+  String get profilePhotoRemoveMessage =>
+      'Varsayılan avatara döneceksiniz. İstediğiniz zaman yeni bir fotoğraf ekleyebilirsiniz.';
+
+  @override
+  String get profilePhotoFrameTitle => 'Taşı ve ölçekle';
+
+  @override
+  String get profilePhotoFrameHint =>
+      'Yüzünüzü daireye sığdırmak için sürükleyin ve yakınlaştırın';
+
+  @override
+  String get profilePhotoUse => 'Bu fotoğrafı kullan';
+
+  @override
+  String get profilePhotoChooseAnother => 'Başka bir fotoğraf seç';
+
+  @override
+  String get profilePhotoUpdated => 'Profil fotoğrafı güncellendi';
+
+  @override
+  String get profilePhotoRemoved => 'Profil fotoğrafı kaldırıldı';
+
+  @override
+  String get profilePhotoAccessDenied =>
+      'Fotoğrafınızı değiştirmek için Ayarlar’dan fotoğraf ve kamera erişimine izin verin.';
+
+  @override
+  String get profilePhotoChange => 'Profil fotoğrafını değiştir';
 
   @override
   String restaurantComments(int count) {
@@ -1643,6 +1710,84 @@ class AppLocalizationsTr extends AppLocalizations {
   String get restaurantClosedNow => 'Kapalı';
 
   @override
+  String get reviewsWrite => 'Değerlendirme yaz';
+
+  @override
+  String get reviewsEditMine => 'Değerlendirmeni düzenle';
+
+  @override
+  String get reviewsYours => 'Değerlendirmen';
+
+  @override
+  String get reviewsYouBadge => 'Sen';
+
+  @override
+  String reviewsRatePrompt(String name) {
+    return '$name nasıldı?';
+  }
+
+  @override
+  String get reviewsRateHint =>
+      'Puan vermek için bir yıldıza dokun. Değerlendirmen başkalarının seçim yapmasına yardımcı olur.';
+
+  @override
+  String get reviewsComposerTitle => 'Deneyimini puanla';
+
+  @override
+  String get reviewsComposerHint =>
+      'Neleri sevdin? Yemek, teslimat ve paketleme nasıldı?';
+
+  @override
+  String get reviewsRating1 => 'Çok kötü';
+
+  @override
+  String get reviewsRating2 => 'Pek iyi değil';
+
+  @override
+  String get reviewsRating3 => 'İdare eder';
+
+  @override
+  String get reviewsRating4 => 'İyi';
+
+  @override
+  String get reviewsRating5 => 'Mükemmel!';
+
+  @override
+  String get reviewsPickRating => 'Puan vermek için bir yıldıza dokun';
+
+  @override
+  String get reviewsPost => 'Değerlendirmeyi paylaş';
+
+  @override
+  String get reviewsUpdate => 'Değerlendirmeyi güncelle';
+
+  @override
+  String get reviewsDelete => 'Değerlendirmeyi sil';
+
+  @override
+  String get reviewsDeleteTitle => 'Değerlendirmen silinsin mi?';
+
+  @override
+  String get reviewsDeleteMessage =>
+      'Bu restoranın değerlendirmelerinden kaldırılacak.';
+
+  @override
+  String get reviewsPosted => 'Teşekkürler! Değerlendirmen yayında';
+
+  @override
+  String get reviewsUpdated => 'Değerlendirmen güncellendi';
+
+  @override
+  String get reviewsDeleted => 'Değerlendirmen silindi';
+
+  @override
+  String get reviewsSignInTitle => 'Değerlendirme yazmak için giriş yap';
+
+  @override
+  String get reviewsSignInMessage =>
+      'Değerlendirmeler hesabına bağlıdır, böylece daha sonra düzenleyebilirsin.';
+
+  @override
   String get searchHint => 'Afrika yemekleri ve restoranları ara';
 
   @override
@@ -1678,6 +1823,11 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get searchNoResultsMessage =>
       'Yazımı kontrol et ya da farklı bir yemek, içecek veya restoran dene.';
+
+  @override
+  String searchResultsCount(int count) {
+    return '$count restoran';
+  }
 
   @override
   String get helpTitle => 'Nasıl yardımcı olabiliriz?';

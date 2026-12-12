@@ -750,6 +750,12 @@
   "rewardsCopied": "Code copied",
   "languageTitle": "Language",
   "languageSubtitle": "Choose the language for the app",
+  "profileAppearance": "Appearance",
+  "appearanceTitle": "Appearance",
+  "appearanceSubtitle": "Choose how Tavada Eats looks",
+  "appearanceSystem": "Same as my phone",
+  "appearanceLight": "Light",
+  "appearanceDark": "Dark",
   "changePasswordCurrentHint": "Current password",
   "changePasswordNewHint": "New password",
   "updatePhoneCodeTitle": "Enter the code we sent you",
@@ -783,6 +789,21 @@
     }
   },
   "rewardsPointsSuffix": " pts",
+  "profilePhotoTitle": "Profile photo",
+  "profilePhotoSubtitle": "Shown on your profile and on the reviews you write",
+  "profilePhotoChoose": "Choose from library",
+  "profilePhotoTake": "Take a photo",
+  "profilePhotoRemove": "Remove photo",
+  "profilePhotoRemoveTitle": "Remove your photo?",
+  "profilePhotoRemoveMessage": "You’ll go back to the default avatar. You can add a new photo any time.",
+  "profilePhotoFrameTitle": "Move and scale",
+  "profilePhotoFrameHint": "Drag and pinch to fit your face in the circle",
+  "profilePhotoUse": "Use this photo",
+  "profilePhotoChooseAnother": "Choose another",
+  "profilePhotoUpdated": "Profile photo updated",
+  "profilePhotoRemoved": "Profile photo removed",
+  "profilePhotoAccessDenied": "Allow photo and camera access in Settings to change your photo.",
+  "profilePhotoChange": "Change profile photo",
   "restaurantComments": "{count} comments",
   "@restaurantComments": {
     "placeholders": {
@@ -956,6 +977,37 @@
   },
   "dishNoteTitle": "Special instructions",
   "restaurantClosedNow": "Closed",
+  "reviewsWrite": "Write a review",
+  "reviewsEditMine": "Edit your review",
+  "reviewsYours": "Your review",
+  "reviewsYouBadge": "You",
+  "reviewsRatePrompt": "How was {name}?",
+  "@reviewsRatePrompt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsRateHint": "Tap a star to rate. Your review helps others choose.",
+  "reviewsComposerTitle": "Rate your experience",
+  "reviewsComposerHint": "What did you love? How were the food, delivery and packaging?",
+  "reviewsRating1": "Terrible",
+  "reviewsRating2": "Not great",
+  "reviewsRating3": "Okay",
+  "reviewsRating4": "Good",
+  "reviewsRating5": "Excellent!",
+  "reviewsPickRating": "Tap a star to rate",
+  "reviewsPost": "Post review",
+  "reviewsUpdate": "Update review",
+  "reviewsDelete": "Delete review",
+  "reviewsDeleteTitle": "Delete your review?",
+  "reviewsDeleteMessage": "It will be removed from this restaurant's reviews.",
+  "reviewsPosted": "Thanks! Your review is live",
+  "reviewsUpdated": "Your review was updated",
+  "reviewsDeleted": "Your review was deleted",
+  "reviewsSignInTitle": "Sign in to leave a review",
+  "reviewsSignInMessage": "Reviews are tied to your account so you can edit them later.",
   "searchHint": "Search African dishes and restaurants",
   "searchRecent": "Recent searches",
   "searchCategories": "Categories",
@@ -987,6 +1039,14 @@
     }
   },
   "searchNoResultsMessage": "Check the spelling or try a different dish, drink or restaurant.",
+  "searchResultsCount": "{count, plural, =1{1 restaurant} other{{count} restaurants}}",
+  "@searchResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "helpTitle": "How can we help?",
   "helpSubtitle": "Our team is ready to help you 24/7",
   "helpChatWithPerson": "Chat with a person",

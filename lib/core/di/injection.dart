@@ -1,3 +1,4 @@
+import 'dart:io' show Directory;
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -5,11 +6,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show basicLocaleListResolution;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tavada_eats/app/flavor/flavor_config.dart';
 import 'package:tavada_eats/app/router/app_router.dart';
 import 'package:tavada_eats/core/l10n/l10n.dart' show supportedAppLocales;
 import 'package:tavada_eats/core/network/api_client.dart';
+import 'package:tavada_eats/core/network/cache/cache_interceptor.dart';
+import 'package:tavada_eats/core/network/cache/cache_store.dart';
+import 'package:tavada_eats/core/network/cache/response_cache.dart';
 import 'package:tavada_eats/core/network/dio_factory.dart';
 import 'package:tavada_eats/core/network/interceptors/auth_interceptor.dart';
 import 'package:tavada_eats/core/network/mock/mock_database.dart';
@@ -100,10 +105,22 @@ Future<void> configureDependencies(FlavorConfig config) async {
         },
       ),
     )
+    // HTTP response cache: memory in front of disk (the OS may purge the
+    // cache directory at any time, which only costs a network round trip).
+    ..registerLazySingleton<ResponseCache>(
+      () => ResponseCache(
+        disk: FileCacheStore(
+          () async =>
+              Directory('${(await getApplicationCacheDirectory()).path}/http'),
+        ),
+      ),
+    )
+    ..registerLazySingleton<CacheInterceptor>(() => CacheInterceptor(sl()))
     ..registerLazySingleton(
       () => buildDio(
         config: config,
         authInterceptor: sl(),
+        cacheInterceptor: sl(),
         mockServer: config.useMockApi ? sl() : null,
       ),
     )

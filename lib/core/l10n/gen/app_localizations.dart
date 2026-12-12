@@ -2564,6 +2564,42 @@ abstract class AppLocalizations {
   /// **'Choose the language for the app'**
   String get languageSubtitle;
 
+  /// No description provided for @profileAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get profileAppearance;
+
+  /// No description provided for @appearanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearanceTitle;
+
+  /// No description provided for @appearanceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how Tavada Eats looks'**
+  String get appearanceSubtitle;
+
+  /// No description provided for @appearanceSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as my phone'**
+  String get appearanceSystem;
+
+  /// No description provided for @appearanceLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get appearanceLight;
+
+  /// No description provided for @appearanceDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get appearanceDark;
+
   /// No description provided for @changePasswordCurrentHint.
   ///
   /// In en, this message translates to:
@@ -2659,6 +2695,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **' pts'**
   String get rewardsPointsSuffix;
+
+  /// No description provided for @profilePhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo'**
+  String get profilePhotoTitle;
+
+  /// No description provided for @profilePhotoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on your profile and on the reviews you write'**
+  String get profilePhotoSubtitle;
+
+  /// No description provided for @profilePhotoChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from library'**
+  String get profilePhotoChoose;
+
+  /// No description provided for @profilePhotoTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get profilePhotoTake;
+
+  /// No description provided for @profilePhotoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get profilePhotoRemove;
+
+  /// No description provided for @profilePhotoRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove your photo?'**
+  String get profilePhotoRemoveTitle;
+
+  /// No description provided for @profilePhotoRemoveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ll go back to the default avatar. You can add a new photo any time.'**
+  String get profilePhotoRemoveMessage;
+
+  /// No description provided for @profilePhotoFrameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move and scale'**
+  String get profilePhotoFrameTitle;
+
+  /// No description provided for @profilePhotoFrameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag and pinch to fit your face in the circle'**
+  String get profilePhotoFrameHint;
+
+  /// No description provided for @profilePhotoUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this photo'**
+  String get profilePhotoUse;
+
+  /// No description provided for @profilePhotoChooseAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another'**
+  String get profilePhotoChooseAnother;
+
+  /// No description provided for @profilePhotoUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo updated'**
+  String get profilePhotoUpdated;
+
+  /// No description provided for @profilePhotoRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo removed'**
+  String get profilePhotoRemoved;
+
+  /// No description provided for @profilePhotoAccessDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow photo and camera access in Settings to change your photo.'**
+  String get profilePhotoAccessDenied;
+
+  /// No description provided for @profilePhotoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change profile photo'**
+  String get profilePhotoChange;
 
   /// No description provided for @restaurantComments.
   ///
@@ -2948,6 +3074,150 @@ abstract class AppLocalizations {
   /// **'Closed'**
   String get restaurantClosedNow;
 
+  /// No description provided for @reviewsWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a review'**
+  String get reviewsWrite;
+
+  /// No description provided for @reviewsEditMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit your review'**
+  String get reviewsEditMine;
+
+  /// No description provided for @reviewsYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your review'**
+  String get reviewsYours;
+
+  /// No description provided for @reviewsYouBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get reviewsYouBadge;
+
+  /// No description provided for @reviewsRatePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'How was {name}?'**
+  String reviewsRatePrompt(String name);
+
+  /// No description provided for @reviewsRateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a star to rate. Your review helps others choose.'**
+  String get reviewsRateHint;
+
+  /// No description provided for @reviewsComposerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate your experience'**
+  String get reviewsComposerTitle;
+
+  /// No description provided for @reviewsComposerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you love? How were the food, delivery and packaging?'**
+  String get reviewsComposerHint;
+
+  /// No description provided for @reviewsRating1.
+  ///
+  /// In en, this message translates to:
+  /// **'Terrible'**
+  String get reviewsRating1;
+
+  /// No description provided for @reviewsRating2.
+  ///
+  /// In en, this message translates to:
+  /// **'Not great'**
+  String get reviewsRating2;
+
+  /// No description provided for @reviewsRating3.
+  ///
+  /// In en, this message translates to:
+  /// **'Okay'**
+  String get reviewsRating3;
+
+  /// No description provided for @reviewsRating4.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get reviewsRating4;
+
+  /// No description provided for @reviewsRating5.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent!'**
+  String get reviewsRating5;
+
+  /// No description provided for @reviewsPickRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a star to rate'**
+  String get reviewsPickRating;
+
+  /// No description provided for @reviewsPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Post review'**
+  String get reviewsPost;
+
+  /// No description provided for @reviewsUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update review'**
+  String get reviewsUpdate;
+
+  /// No description provided for @reviewsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete review'**
+  String get reviewsDelete;
+
+  /// No description provided for @reviewsDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your review?'**
+  String get reviewsDeleteTitle;
+
+  /// No description provided for @reviewsDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be removed from this restaurant\'s reviews.'**
+  String get reviewsDeleteMessage;
+
+  /// No description provided for @reviewsPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks! Your review is live'**
+  String get reviewsPosted;
+
+  /// No description provided for @reviewsUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Your review was updated'**
+  String get reviewsUpdated;
+
+  /// No description provided for @reviewsDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your review was deleted'**
+  String get reviewsDeleted;
+
+  /// No description provided for @reviewsSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to leave a review'**
+  String get reviewsSignInTitle;
+
+  /// No description provided for @reviewsSignInMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews are tied to your account so you can edit them later.'**
+  String get reviewsSignInMessage;
+
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
@@ -3007,6 +3277,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check the spelling or try a different dish, drink or restaurant.'**
   String get searchNoResultsMessage;
+
+  /// No description provided for @searchResultsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 restaurant} other{{count} restaurants}}'**
+  String searchResultsCount(int count);
 
   /// No description provided for @helpTitle.
   ///

@@ -116,9 +116,11 @@ class _PointsHero extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.xl),
       // Same peach family as the wallet card instead of a saturated
       // orange glow (no Figma frame for this screen).
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         borderRadius: AppRadii.xxxlAll,
-        gradient: AppColors.walletGradient,
+        gradient: context.isDark
+            ? AppColors.walletGradientDark
+            : AppColors.walletGradient,
       ),
       child: Row(
         children: [

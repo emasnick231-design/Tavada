@@ -9,50 +9,58 @@ import 'package:tavada_eats/core/theme/tokens/tokens.dart';
 
 /// Builds the app [ThemeData] from design tokens.
 abstract final class AppTheme {
-  static ThemeData get light {
-    const semantic = AppColorScheme.light;
+  static ThemeData get light => _build(Brightness.light);
+  static ThemeData get dark => _build(Brightness.dark);
+
+  static ThemeData _build(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    final semantic = isDark ? AppColorScheme.dark : AppColorScheme.light;
+    final type = AppTypography.scaleFor(brightness);
     final colorScheme =
         ColorScheme.fromSeed(
           seedColor: AppColors.primary600,
+          brightness: brightness,
         ).copyWith(
-          primary: AppColors.primary600,
-          onPrimary: AppColors.white,
-          primaryContainer: AppColors.primary50,
-          onPrimaryContainer: AppColors.primary900,
-          secondary: AppColors.gray950,
-          onSecondary: AppColors.white,
-          tertiary: AppColors.java600,
-          surface: AppColors.white,
-          onSurface: AppColors.gray950,
-          onSurfaceVariant: AppColors.gray600,
-          surfaceContainerLowest: AppColors.white,
-          surfaceContainerLow: AppColors.gray50,
-          surfaceContainer: AppColors.gray50,
-          surfaceContainerHigh: AppColors.gray100,
-          outline: AppColors.gray200,
-          outlineVariant: AppColors.gray100,
-          error: AppColors.error600,
+          primary: semantic.brand,
+          onPrimary: semantic.onBrand,
+          primaryContainer: semantic.brandSubtle,
+          onPrimaryContainer: isDark
+              ? AppColors.primary200
+              : AppColors.primary900,
+          secondary: semantic.textPrimary,
+          onSecondary: semantic.textInverse,
+          tertiary: semantic.accentTeal,
+          surface: semantic.surface,
+          onSurface: semantic.textPrimary,
+          onSurfaceVariant: semantic.textSecondary,
+          surfaceContainerLowest: semantic.surface,
+          surfaceContainerLow: semantic.surfaceMuted,
+          surfaceContainer: semantic.surfaceMuted,
+          surfaceContainerHigh: semantic.border,
+          outline: semantic.borderStrong,
+          outlineVariant: semantic.border,
+          error: semantic.error,
           onError: AppColors.white,
           scrim: AppColors.gray950,
           shadow: AppShadows.ink,
         );
 
     final textTheme = TextTheme(
-      displayLarge: AppTypography.displayLarge,
-      displayMedium: AppTypography.displayMedium,
-      displaySmall: AppTypography.displaySmall,
-      headlineLarge: AppTypography.headlineLarge,
-      headlineMedium: AppTypography.headlineMedium,
-      headlineSmall: AppTypography.headlineSmall,
-      titleLarge: AppTypography.titleLarge,
-      titleMedium: AppTypography.titleMedium,
-      titleSmall: AppTypography.titleSmall,
-      bodyLarge: AppTypography.bodyLarge,
-      bodyMedium: AppTypography.bodyMedium,
-      bodySmall: AppTypography.bodySmall,
-      labelLarge: AppTypography.labelLarge,
-      labelMedium: AppTypography.labelMedium,
-      labelSmall: AppTypography.labelSmall,
+      displayLarge: type.displayLarge,
+      displayMedium: type.displayMedium,
+      displaySmall: type.displaySmall,
+      headlineLarge: type.headlineLarge,
+      headlineMedium: type.headlineMedium,
+      headlineSmall: type.headlineSmall,
+      titleLarge: type.titleLarge,
+      titleMedium: type.titleMedium,
+      titleSmall: type.titleSmall,
+      bodyLarge: type.bodyLarge,
+      bodyMedium: type.bodyMedium,
+      bodySmall: type.bodySmall,
+      labelLarge: type.labelLarge,
+      labelMedium: type.labelMedium,
+      labelSmall: type.labelSmall,
     );
 
     const inputBorder = OutlineInputBorder(
@@ -62,7 +70,7 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.light,
+      brightness: brightness,
       colorScheme: colorScheme,
       fontFamily: AppTypography.fontFamily,
       textTheme: textTheme,
@@ -74,7 +82,7 @@ abstract final class AppTheme {
       splashColor: AppColors.primary600.withValues(alpha: 0.06),
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      extensions: const [semantic],
+      extensions: [semantic],
       appBarTheme: AppBarTheme(
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -82,10 +90,12 @@ abstract final class AppTheme {
         backgroundColor: semantic.surface,
         surfaceTintColor: Colors.transparent,
         foregroundColor: semantic.textPrimary,
-        titleTextStyle: AppTypography.titleMedium,
-        systemOverlayStyle: SystemUiOverlayStyle.dark.copyWith(
-          statusBarColor: Colors.transparent,
-        ),
+        titleTextStyle: type.titleMedium,
+        systemOverlayStyle:
+            (isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+                .copyWith(
+                  statusBarColor: Colors.transparent,
+                ),
       ),
       dividerTheme: DividerThemeData(
         color: semantic.divider,
@@ -100,14 +110,14 @@ abstract final class AppTheme {
           horizontal: AppSpacing.md + 2,
           vertical: AppSpacing.md,
         ),
-        hintStyle: AppTypography.bodyMedium.copyWith(
+        hintStyle: type.bodyMedium.copyWith(
           color: semantic.textTertiary,
           fontWeight: FontWeight.w400,
         ),
-        labelStyle: AppTypography.bodyMedium.copyWith(
+        labelStyle: type.bodyMedium.copyWith(
           color: semantic.textSecondary,
         ),
-        errorStyle: AppTypography.bodySmall.copyWith(color: semantic.error),
+        errorStyle: type.bodySmall.copyWith(color: semantic.error),
         border: inputBorder,
         enabledBorder: inputBorder,
         disabledBorder: inputBorder,
@@ -115,9 +125,11 @@ abstract final class AppTheme {
           borderRadius: AppRadii.mdAll,
           borderSide: BorderSide(color: semantic.borderFocus),
         ),
-        errorBorder: const OutlineInputBorder(
+        errorBorder: OutlineInputBorder(
           borderRadius: AppRadii.mdAll,
-          borderSide: BorderSide(color: AppColors.error300),
+          borderSide: BorderSide(
+            color: isDark ? AppColors.error700 : AppColors.error300,
+          ),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: AppRadii.mdAll,
@@ -126,7 +138,7 @@ abstract final class AppTheme {
       ),
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: semantic.brand,
-        selectionColor: AppColors.primary200,
+        selectionColor: isDark ? AppColors.primary800 : AppColors.primary200,
         selectionHandleColor: semantic.brand,
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
@@ -153,7 +165,7 @@ abstract final class AppTheme {
         overlayColor: semantic.brand.withValues(alpha: 0.08),
         trackHeight: 6,
         valueIndicatorColor: semantic.surfaceInverse,
-        valueIndicatorTextStyle: AppTypography.labelMedium.copyWith(
+        valueIndicatorTextStyle: type.labelMedium.copyWith(
           color: semantic.textInverse,
         ),
       ),
@@ -167,13 +179,13 @@ abstract final class AppTheme {
         backgroundColor: semantic.surface,
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(borderRadius: AppRadii.xxxlAll),
-        titleTextStyle: AppTypography.headlineSmall,
-        contentTextStyle: AppTypography.paragraph,
+        titleTextStyle: type.headlineSmall,
+        contentTextStyle: type.paragraph,
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: semantic.surfaceInverse,
-        contentTextStyle: AppTypography.bodyMedium.copyWith(
+        contentTextStyle: type.bodyMedium.copyWith(
           color: semantic.textInverse,
         ),
         shape: const RoundedRectangleBorder(borderRadius: AppRadii.xlAll),
@@ -183,7 +195,7 @@ abstract final class AppTheme {
           color: semantic.surfaceInverse,
           borderRadius: AppRadii.mdAll,
         ),
-        textStyle: AppTypography.bodySmall.copyWith(
+        textStyle: type.bodySmall.copyWith(
           color: semantic.textInverse,
         ),
         padding: const EdgeInsets.all(AppSpacing.md),
@@ -198,14 +210,22 @@ abstract final class AppTheme {
   }
 
   /// Shimmer configuration shared by every skeleton in the app.
-  static SkeletonizerConfigData get skeleton => SkeletonizerConfigData(
-    effectResolver: (_) => const ShimmerEffect(
-      baseColor: AppColors.gray50,
-      highlightColor: AppColors.gray100,
-      duration: Duration(milliseconds: 1300),
-    ),
-    textBorderRadius: const TextBoneBorderRadius(AppRadii.xsAll),
-    justifyMultiLineText: false,
-    enableSwitchAnimation: true,
-  );
+  static SkeletonizerConfigData get skeleton => skeletonFor(Brightness.light);
+
+  /// Shimmer configuration for light or dark mode.
+  static SkeletonizerConfigData skeletonFor(Brightness brightness) {
+    final colors = brightness == Brightness.dark
+        ? AppColorScheme.dark
+        : AppColorScheme.light;
+    return SkeletonizerConfigData(
+      effectResolver: (_) => ShimmerEffect(
+        baseColor: colors.skeletonBase,
+        highlightColor: colors.skeletonHighlight,
+        duration: const Duration(milliseconds: 1300),
+      ),
+      textBorderRadius: const TextBoneBorderRadius(AppRadii.xsAll),
+      justifyMultiLineText: false,
+      enableSwitchAnimation: true,
+    );
+  }
 }

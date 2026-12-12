@@ -1,5 +1,6 @@
 import 'package:tavada_eats/core/models/geo_point.dart';
 import 'package:tavada_eats/core/network/api_client.dart';
+import 'package:tavada_eats/core/network/cache/cache_policy.dart';
 import 'package:tavada_eats/features/location/domain/entities/place.dart';
 
 /// Endpoints owned by the location feature.
@@ -17,6 +18,7 @@ class LocationRemoteDataSource {
     await _client.get<Map<String, dynamic>>(
       LocationEndpoints.reverse,
       query: {'lat': point.latitude, 'lng': point.longitude},
+      cache: CachePolicy.reference,
     ),
   );
 
@@ -24,5 +26,6 @@ class LocationRemoteDataSource {
       (await _client.get<List<dynamic>>(
         LocationEndpoints.search,
         query: {'q': query},
+        cache: CachePolicy.live,
       )).map((e) => Place.fromJson(e as Map<String, dynamic>)).toList();
 }

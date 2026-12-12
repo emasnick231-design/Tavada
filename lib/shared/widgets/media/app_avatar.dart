@@ -40,8 +40,12 @@ class AppAvatar extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.center,
+      // The picture sits inside the border, so it gets its own round clip:
+      // the outer one alone would leave the square picture's edges flat.
       child: hasImage
-          ? AppImage(imageUrl!, width: size, height: size)
+          ? ClipOval(
+              child: AppImage(imageUrl!, width: size, height: size),
+            )
           : Text(
               initials ?? '',
               style: AppTypography.labelLarge.copyWith(

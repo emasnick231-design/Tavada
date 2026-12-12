@@ -49,9 +49,21 @@ class RestaurantStats extends StatelessWidget {
     // Figma: 58pt strip, 12pt labels and SemiBold 12 values.
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
+      // Softly raised off the page.
       decoration: BoxDecoration(
+        color: colors.surface,
         borderRadius: AppRadii.pillAll,
         border: Border.all(color: colors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppShadows.ink.withValues(
+              alpha: context.isDark ? 0.45 : 0.06,
+            ),
+            offset: const Offset(0, 8),
+            blurRadius: 20,
+            spreadRadius: -8,
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -96,10 +108,14 @@ class RestaurantStats extends StatelessWidget {
 }
 
 /// "Free delivery — Don't worry, it's on us" promo tile.
+///
+/// It sits on a soft shadow that follows its wavy edge, and a glint of light
+/// sweeps across it once as it arrives ([index] staggers the glints).
 class RestaurantOfferCard extends StatelessWidget {
-  const RestaurantOfferCard({required this.offer, super.key});
+  const RestaurantOfferCard({required this.offer, super.key, this.index = 0});
 
   final RestaurantOffer offer;
+  final int index;
 
   @override
   Widget build(BuildContext context) {
@@ -122,58 +138,153 @@ class RestaurantOfferCard extends StatelessWidget {
       ),
     };
     // Figma "ticket": scalloped top and bottom edges.
-    return ClipPath(
-      clipper: const _TicketClipper(),
-      child: Container(
-        width: 208,
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        color: background,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned(
-              right: -AppSpacing.xl,
-              top: -AppSpacing.xs,
-              child: Transform.rotate(
-                angle: 0.5,
-                child: AppIcon(
-                  Assets.icons.tagPriceBold,
-                  size: 44,
-                  color: accent.withValues(alpha: 0.12),
-                ),
+    return CustomPaint(
+      painter: _TicketShadowPainter(
+        color: context.isDark
+            ? Colors.black.withValues(alpha: 0.6)
+            : accent.withValues(alpha: 0.35),
+      ),
+      child: ClipPath(
+        clipper: const _TicketClipper(),
+        child: Container(
+          width: 208,
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          color: background,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                left: -AppSpacing.lg,
+                top: -AppSpacing.lg,
+                right: -AppSpacing.lg,
+                bottom: -AppSpacing.lg,
+                child: _Glint(delay: AppDurations.stagger * index),
               ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Row(
-                  children: [
-                    AppIcon(icon, size: AppSizes.iconSm, color: accent),
-                    const SizedBox(width: AppSpacing.xs),
-                    Flexible(
-                      child: Text(
-                        offer.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.labelMedium,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  offer.subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.caption.copyWith(
-                    color: colors.textSecondary,
+              Positioned(
+                right: -AppSpacing.xl,
+                top: -AppSpacing.xs,
+                child: Transform.rotate(
+                  angle: 0.5,
+                  child: AppIcon(
+                    Assets.icons.tagPriceBold,
+                    size: 44,
+                    color: accent.withValues(alpha: 0.12),
                   ),
                 ),
-              ],
-            ),
-          ],
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Row(
+                    children: [
+                      AppIcon(icon, size: AppSizes.iconSm, color: accent),
+                      const SizedBox(width: AppSpacing.xs),
+                      Flexible(
+                        child: Text(
+                          offer.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.labelMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    offer.subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.caption.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+/// Soft shadow under a [_TicketClipper] shape (a clip can't cast one).
+class _TicketShadowPainter extends CustomPainter {
+  const _TicketShadowPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = const _TicketClipper().getClip(size);
+    canvas.drawShadow(path, color, 4, false);
+  }
+
+  @override
+  bool shouldRepaint(_TicketShadowPainter old) => old.color != color;
+}
+
+/// A band of light that crosses its area once, after [delay].
+class _Glint extends StatefulWidget {
+  const _Glint({this.delay = Duration.zero});
+
+  final Duration delay;
+
+  @override
+  State<_Glint> createState() => _GlintState();
+}
+
+class _GlintState extends State<_Glint> with SingleTickerProviderStateMixin {
+  late final AnimationController _sweep = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  );
+  Timer? _start;
+
+  @override
+  void initState() {
+    super.initState();
+    _start = Timer(
+      const Duration(milliseconds: 450) + widget.delay,
+      () {
+        if (mounted && !MediaQuery.disableAnimationsOf(context)) {
+          unawaited(_sweep.forward());
+        }
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _start?.cancel();
+    _sweep.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _sweep,
+        builder: (context, _) {
+          final t = Curves.easeInOutCubic.transform(_sweep.value);
+          if (t == 0 || t == 1) return const SizedBox.expand();
+          final x = -1.8 + t * 3.6;
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment(x - 0.5, -1),
+                end: Alignment(x + 0.5, 1),
+                colors: [
+                  Colors.white.withValues(alpha: 0),
+                  Colors.white.withValues(alpha: context.isDark ? 0.12 : 0.6),
+                  Colors.white.withValues(alpha: 0),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -216,6 +327,10 @@ class _TicketClipper extends CustomClipper<Path> {
 }
 
 /// Cream card with the AI review summary; the ⓘ explains where it's from.
+///
+/// A soft arc of light travels slowly around its border and the sparkle
+/// icon twinkles now and then: a quiet "AI at work" cue. Still when the
+/// system asks for reduced motion.
 class AiSummaryCard extends StatelessWidget {
   const AiSummaryCard({
     required this.summary,
@@ -238,98 +353,244 @@ class AiSummaryCard extends StatelessWidget {
       onTap: onTap,
       enabled: onTap != null,
       scale: 0.99,
-      child: Container(
-        decoration: BoxDecoration(
-          color: colors.surfaceWarm,
-          borderRadius: AppRadii.xlAll,
-          border: Border.all(color: AppColors.primary200),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              margin: const EdgeInsets.all(AppSpacing.sm),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
-              ),
-              decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: AppRadii.lgAll,
-              ),
-              child: Row(
-                children: [
-                  AppIcon(
-                    Assets.icons.sparklesBold,
-                    size: AppSizes.iconSm,
-                    color: colors.brand,
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Text(
-                    l10n.restaurantAiSummary,
-                    style: AppTypography.labelMedium,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Tooltip(
-                    message: l10n.restaurantAiDisclaimer,
-                    triggerMode: TooltipTriggerMode.tap,
-                    showDuration: const Duration(seconds: 5),
-                    margin: AppInsets.page,
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    decoration: BoxDecoration(
-                      color: colors.surfaceInverse,
-                      borderRadius: AppRadii.mdAll,
+      child: _AiGlow(
+        child: Container(
+          decoration: BoxDecoration(
+            color: colors.surfaceWarm,
+            borderRadius: AppRadii.xlAll,
+            border: Border.all(color: AppColors.primary200),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                margin: const EdgeInsets.all(AppSpacing.sm),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  borderRadius: AppRadii.lgAll,
+                ),
+                child: Row(
+                  children: [
+                    _Twinkle(
+                      child: AppIcon(
+                        Assets.icons.sparklesBold,
+                        size: AppSizes.iconSm,
+                        color: colors.brand,
+                      ),
                     ),
-                    textStyle: AppTypography.bodyMedium.copyWith(
-                      color: colors.textInverse,
+                    const SizedBox(width: AppSpacing.xs),
+                    Text(
+                      l10n.restaurantAiSummary,
+                      style: AppTypography.labelMedium,
                     ),
-                    child: AppIcon(
-                      Assets.icons.infoCircleBold,
-                      size: AppSizes.iconSm,
-                      color: colors.brand,
+                    const SizedBox(width: AppSpacing.sm),
+                    Tooltip(
+                      message: l10n.restaurantAiDisclaimer,
+                      triggerMode: TooltipTriggerMode.tap,
+                      showDuration: const Duration(seconds: 5),
+                      margin: AppInsets.page,
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceInverse,
+                        borderRadius: AppRadii.mdAll,
+                      ),
+                      textStyle: AppTypography.bodyMedium.copyWith(
+                        color: colors.textInverse,
+                      ),
+                      child: AppIcon(
+                        Assets.icons.infoCircleBold,
+                        size: AppSizes.iconSm,
+                        color: colors.brand,
+                      ),
                     ),
-                  ),
-                  const Spacer(),
-                  trailing ??
-                      (onTap == null
-                          ? const SizedBox.shrink()
-                          : Container(
-                              width: 22,
-                              height: 22,
-                              decoration: BoxDecoration(
-                                color: colors.brandSubtle,
-                                shape: BoxShape.circle,
-                              ),
-                              alignment: Alignment.center,
-                              child: AppIcon(
-                                Assets.icons.altArrowRightLinear,
-                                size: AppSizes.iconXs,
-                                color: colors.brand,
-                              ),
-                            )),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.xs,
-                AppSpacing.md,
-                AppSpacing.md,
-              ),
-              child: Text(
-                summary,
-                maxLines: maxLines,
-                overflow: maxLines == null ? null : TextOverflow.ellipsis,
-                style: AppTypography.caption.copyWith(
-                  color: colors.textPrimary,
+                    const Spacer(),
+                    trailing ??
+                        (onTap == null
+                            ? const SizedBox.shrink()
+                            : Container(
+                                width: 22,
+                                height: 22,
+                                decoration: BoxDecoration(
+                                  color: colors.brandSubtle,
+                                  shape: BoxShape.circle,
+                                ),
+                                alignment: Alignment.center,
+                                child: AppIcon(
+                                  Assets.icons.altArrowRightLinear,
+                                  size: AppSizes.iconXs,
+                                  color: colors.brand,
+                                ),
+                              )),
+                  ],
                 ),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.xs,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                ),
+                child: Text(
+                  summary,
+                  maxLines: maxLines,
+                  overflow: maxLines == null ? null : TextOverflow.ellipsis,
+                  style: AppTypography.caption.copyWith(
+                    color: colors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// One shared rhythm for the AI card's border light and sparkle.
+const _aiCycle = Duration(milliseconds: 3600);
+
+class _AiGlow extends StatefulWidget {
+  const _AiGlow({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_AiGlow> createState() => _AiGlowState();
+}
+
+class _AiGlowState extends State<_AiGlow> with SingleTickerProviderStateMixin {
+  late final AnimationController _orbit = AnimationController(
+    vsync: this,
+    duration: _aiCycle,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _orbit.stop();
+    } else if (!_orbit.isAnimating) {
+      unawaited(_orbit.repeat());
+    }
+  }
+
+  @override
+  void dispose() {
+    _orbit.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      foregroundPainter: _OrbitBorderPainter(
+        orbit: _orbit,
+        color: context.colors.brand,
+        radius: AppRadii.xlAll.topLeft.x,
+      ),
+      child: widget.child,
+    );
+  }
+}
+
+/// A short arc of brand light travelling around a rounded border.
+class _OrbitBorderPainter extends CustomPainter {
+  _OrbitBorderPainter({
+    required this.orbit,
+    required this.color,
+    required this.radius,
+  }) : super(repaint: orbit);
+
+  final Animation<double> orbit;
+  final Color color;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (!orbit.isAnimating && orbit.value == 0) return;
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(
+      rect.deflate(0.75),
+      Radius.circular(radius),
+    );
+    final shader = SweepGradient(
+      transform: GradientRotation(orbit.value * 2 * math.pi),
+      colors: [
+        color.withValues(alpha: 0),
+        color.withValues(alpha: 0.85),
+        color.withValues(alpha: 0),
+        color.withValues(alpha: 0),
+      ],
+      stops: const [0, 0.08, 0.2, 1],
+    ).createShader(rect);
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..shader = shader
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_OrbitBorderPainter old) =>
+      old.color != color || old.radius != radius;
+}
+
+/// Twinkles its child (a little grow and turn) once per cycle.
+class _Twinkle extends StatefulWidget {
+  const _Twinkle({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_Twinkle> createState() => _TwinkleState();
+}
+
+class _TwinkleState extends State<_Twinkle>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _beat = AnimationController(
+    vsync: this,
+    duration: _aiCycle,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _beat.stop();
+    } else if (!_beat.isAnimating) {
+      unawaited(_beat.repeat());
+    }
+  }
+
+  @override
+  void dispose() {
+    _beat.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _beat,
+      builder: (context, child) {
+        // Quiet for most of the cycle, then a quick sparkle.
+        final p = ((_beat.value - 0.78) / 0.22).clamp(0.0, 1.0);
+        final pop = math.sin(p * math.pi);
+        return Transform.rotate(
+          angle: pop * 0.35,
+          child: Transform.scale(scale: 1 + 0.25 * pop, child: child),
+        );
+      },
+      child: widget.child,
     );
   }
 }

@@ -8,5 +8,6 @@
   "searchDeliveryFee": "{fee} teslimat ücreti",
   "searchFreeDelivery": "Ücretsiz teslimat",
   "searchNoResultsTitle": "“{query}” için sonuç yok",
-  "searchNoResultsMessage": "Yazımı kontrol et ya da farklı bir yemek, içecek veya restoran dene."
+  "searchNoResultsMessage": "Yazımı kontrol et ya da farklı bir yemek, içecek veya restoran dene.",
+  "searchResultsCount": "{count} restoran"
 }

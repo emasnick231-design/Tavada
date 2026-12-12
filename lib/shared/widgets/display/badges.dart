@@ -152,16 +152,19 @@ class StatusPill extends StatelessWidget {
     super.key,
     this.background,
     this.foreground,
-  });
+  }) : _inverse = false;
 
-  /// Dark pill used on order tracking.
+  /// High-contrast pill used on order tracking: dark in light mode, light
+  /// in dark mode.
   const StatusPill.dark({required this.label, super.key})
-    : background = AppColors.gray950,
-      foreground = AppColors.white;
+    : background = null,
+      foreground = null,
+      _inverse = true;
 
   final String label;
   final Color? background;
   final Color? foreground;
+  final bool _inverse;
 
   @override
   Widget build(BuildContext context) {
@@ -173,7 +176,9 @@ class StatusPill extends StatelessWidget {
         vertical: 3,
       ),
       decoration: BoxDecoration(
-        color: background ?? colors.surfaceMuted,
+        color:
+            background ??
+            (_inverse ? colors.surfaceInverse : colors.surfaceMuted),
         borderRadius: AppRadii.smAll,
       ),
       child: AnimatedSwitcher(
@@ -182,7 +187,9 @@ class StatusPill extends StatelessWidget {
           label,
           key: ValueKey(label),
           style: AppTypography.labelMedium.copyWith(
-            color: foreground ?? colors.textPrimary,
+            color:
+                foreground ??
+                (_inverse ? colors.textInverse : colors.textPrimary),
           ),
         ),
       ),

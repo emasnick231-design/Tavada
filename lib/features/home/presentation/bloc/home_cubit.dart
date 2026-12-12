@@ -43,13 +43,23 @@ class HomeCubit extends Cubit<HomeState> {
   int _resultsRequest = 0;
   int _loadRequest = 0;
 
-  /// Reloads the feed (refresh, new address or language). Only the newest
+  /// Loads the feed (first open, new address or language). Only the newest
   /// call applies its result, so a slow older feed can't win.
-  Future<void> load() async {
+  Future<void> load() => _load(forceRefresh: false);
+
+  /// Pull to refresh: the same, but skipping anything cached. The feed on
+  /// screen stays put (the pull indicator shows progress) instead of
+  /// turning back into skeletons.
+  Future<void> refresh() => _load(forceRefresh: true);
+
+  Future<void> _load({required bool forceRefresh}) async {
     final request = ++_loadRequest;
-    emit(state.copyWith(status: ViewStatus.loading, failure: null));
+    final inPlace = forceRefresh && state.feed.sections.isNotEmpty;
+    if (!inPlace) {
+      emit(state.copyWith(status: ViewStatus.loading, failure: null));
+    }
     final (feed, options) = await (
-      _repository.getHomeFeed(),
+      _repository.getHomeFeed(forceRefresh: forceRefresh),
       _repository.getFilters(),
     ).wait;
     if (isClosed || request != _loadRequest) return;
@@ -63,7 +73,7 @@ class HomeCubit extends Cubit<HomeState> {
         ),
       ),
     );
-    if (state.isFiltering) await _loadResults();
+    if (state.isFiltering) await _loadResults(forceRefresh: forceRefresh);
   }
 
   void toggleFilters() => emit(state.copyWith(showFilters: !state.showFilters));
@@ -90,11 +100,14 @@ class HomeCubit extends Cubit<HomeState> {
     );
   }
 
-  Future<void> _loadResults() async {
+  Future<void> _loadResults({bool forceRefresh = false}) async {
     if (!state.isFiltering) return resetFilter();
     final request = ++_resultsRequest;
     emit(state.copyWith(resultsStatus: ViewStatus.loading));
-    final result = await _repository.getRestaurants(filter: state.filter);
+    final result = await _repository.getRestaurants(
+      filter: state.filter,
+      forceRefresh: forceRefresh,
+    );
     if (isClosed || request != _resultsRequest) return;
     emit(
       result.fold(

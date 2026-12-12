@@ -8,10 +8,12 @@ import 'package:tavada_eats/features/catalog/domain/entities/review.dart';
 /// Read-only marketplace data shared by Home, Search, Stores, Restaurant and
 /// Orders ("Continue shopping").
 abstract interface class CatalogRepository {
-  FutureResult<HomeFeed> getHomeFeed();
+  /// [forceRefresh] skips cached copies (pull to refresh).
+  FutureResult<HomeFeed> getHomeFeed({bool forceRefresh = false});
 
   FutureResult<List<Restaurant>> getRestaurants({
     RestaurantFilter filter = const RestaurantFilter(),
+    bool forceRefresh = false,
   });
 
   FutureResult<List<Restaurant>> getFeaturedStores();
@@ -36,6 +38,16 @@ abstract interface class CatalogRepository {
   FutureResult<CatalogFilters> getFilters();
 
   FutureResult<ReviewPage> getReviews(String restaurantId, {int page = 1});
+
+  /// Writes the signed-in customer's review of a store, or edits the one
+  /// they already wrote (one review per store).
+  FutureResult<Review> saveReview(
+    String restaurantId, {
+    required int rating,
+    required String comment,
+  });
+
+  FutureResult<Unit> deleteMyReview(String restaurantId);
 
   FutureResult<SearchResults> search(
     String query, {

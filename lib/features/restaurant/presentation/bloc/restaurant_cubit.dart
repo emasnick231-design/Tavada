@@ -50,4 +50,13 @@ class RestaurantCubit extends Cubit<RestaurantState> {
       ),
     );
   }
+
+  /// Re-fetches the store quietly (no loading state): its rating and the
+  /// customer's own review change after they write, edit or delete one, or
+  /// sign in.
+  Future<void> refreshRestaurant() async {
+    final result = await _repository.getRestaurant(restaurantId);
+    if (isClosed) return;
+    result.fold((_) {}, (r) => emit(state.copyWith(restaurant: r)));
+  }
 }

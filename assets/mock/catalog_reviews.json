@@ -21,7 +21,8 @@
    "rating": 5,
    "comment": "Rich flavour, proper palm oil taste, and the meat portions were generous. Arrived hot and well packaged — easily the best jollof I've had in London.",
    "created_at": "2026-10-26T12:10:00Z",
-   "avatar_seed": 1
+   "avatar_seed": 1,
+   "avatar_url": "assets/images/avatars/reviewer_adaeze.jpg"
   },
   {
    "id": "r2",
@@ -30,6 +31,7 @@
    "comment": "The jollof rice was amazing and smoky. Pepper soup was a little hotter than expected, but still enjoyable. Will definitely order again.",
    "created_at": "2026-09-24T19:40:00Z",
    "avatar_seed": 2,
+   "avatar_url": "assets/images/avatars/reviewer_tunde.jpg",
    "restaurant_reply": "Customers praise the authentic taste, generous portions, and rich flavours, especially the egusi, jollof rice, and pounded yam. Thank you for the kind words, Tunde — we'll keep the pepper coming!"
   },
   {
@@ -38,7 +40,8 @@
    "rating": 5,
    "comment": "Everything tasted authentic.",
    "created_at": "2025-10-27T13:00:00Z",
-   "avatar_seed": 3
+   "avatar_seed": 3,
+   "avatar_url": "assets/images/avatars/reviewer_kemi.jpg"
   },
   {
    "id": "r4",
@@ -46,7 +49,8 @@
    "rating": 4,
    "comment": "Great suya and the zobo was refreshing. Delivery took a little longer than the estimate on a Friday night.",
    "created_at": "2026-08-12T20:15:00Z",
-   "avatar_seed": 4
+   "avatar_seed": 4,
+   "avatar_url": "assets/images/avatars/reviewer_james.jpg"
   },
   {
    "id": "r5",
@@ -54,7 +58,8 @@
    "rating": 5,
    "comment": "Halal, delicious and the puff puff were still warm. Lovely touch with the handwritten note!",
    "created_at": "2026-07-03T11:05:00Z",
-   "avatar_seed": 5
+   "avatar_seed": 5,
+   "avatar_url": "assets/images/avatars/reviewer_fatima.jpg"
   },
   {
    "id": "r6",
@@ -63,6 +68,7 @@
    "comment": "Food was good but my plantain was missing. Support sorted it quickly though.",
    "created_at": "2026-06-18T18:30:00Z",
    "avatar_seed": 6,
+   "avatar_url": "assets/images/avatars/reviewer_daniel.jpg",
    "restaurant_reply": "Sorry about the plantain, Daniel! We've added a little extra to your next order."
   },
   {
@@ -71,7 +77,8 @@
    "rating": 5,
    "comment": "The egusi soup reminded me of home. Pounded yam was perfectly smooth.",
    "created_at": "2026-05-09T13:45:00Z",
-   "avatar_seed": 7
+   "avatar_seed": 7,
+   "avatar_url": "assets/images/avatars/reviewer_grace.jpg"
   },
   {
    "id": "r8",
@@ -79,7 +86,8 @@
    "rating": 4,
    "comment": "First time trying Nigerian food — the asun was spicy but brilliant.",
    "created_at": "2026-04-21T19:00:00Z",
-   "avatar_seed": 8
+   "avatar_seed": 8,
+   "avatar_url": "assets/images/avatars/reviewer_oliver.jpg"
   }
  ]
 }

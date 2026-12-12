@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:tavada_eats/core/error/result.dart';
 import 'package:tavada_eats/core/models/money.dart';
 import 'package:tavada_eats/core/models/user_profile.dart';
@@ -50,6 +52,13 @@ class AccountSettingsRepositoryImpl implements AccountSettingsRepository {
   }) => guard(
     () => _remote.updateProfile(firstName: firstName, lastName: lastName),
   );
+
+  @override
+  FutureResult<UserProfile> updateAvatar(Uint8List bytes) =>
+      guard(() => _remote.uploadAvatar(bytes));
+
+  @override
+  FutureResult<UserProfile> removeAvatar() => guard(_remote.removeAvatar);
 
   @override
   FutureResult<Unit> deleteAccount() => guard(() async {
