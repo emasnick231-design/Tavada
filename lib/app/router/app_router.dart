@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tavada_eats/app/router/app_routes.dart';
 import 'package:tavada_eats/app/router/app_transitions.dart';
+import 'package:tavada_eats/app/router/deep_links.dart';
 import 'package:tavada_eats/app/view/app_shell.dart';
 import 'package:tavada_eats/core/error/failure.dart';
 import 'package:tavada_eats/core/l10n/l10n.dart';
@@ -81,12 +82,16 @@ class AppRouter {
     ],
   );
 
+  /// Deep links are mapped first; the guards then run on the result.
   /// Session-driven guards:
   /// 1. Haven't passed the welcome screen → `/welcome`.
   /// 2. No delivery address yet → location onboarding.
   /// 3. Guests on account / order screens → log in (then back).
   /// The splash screen decides for itself after its animation.
   String? _redirect(BuildContext context, GoRouterState state) {
+    final deepLink = DeepLinks.location(state.uri);
+    if (deepLink != null) return deepLink;
+
     final location = state.matchedLocation;
     final session = _session.state;
     if (location == AppRoutes.splash) return null;

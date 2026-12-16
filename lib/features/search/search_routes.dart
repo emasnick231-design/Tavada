@@ -7,7 +7,11 @@ import 'package:tavada_eats/features/search/presentation/pages/search_page.dart'
 final searchRoutes = <RouteBase>[
   GoRoute(
     path: AppRoutes.search,
-    pageBuilder: (context, state) =>
-        AppTransitions.fadeThrough(state, const SearchPage()),
+    pageBuilder: (context, state) => AppTransitions.fadeThrough(
+      state,
+      SearchPage(
+        initialQuery: state.uri.queryParameters[AppRoutes.searchQueryParam],
+      ),
+    ),
   ),
 ];

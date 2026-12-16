@@ -23,7 +23,9 @@ import 'package:tavada_eats/shared/widgets/widgets.dart';
 /// Dish & restaurant search: recent searches + discovery, live suggestions,
 /// then grouped results (restaurant + matching dishes).
 class SearchPage extends StatelessWidget {
-  const SearchPage({super.key});
+  const SearchPage({super.key, this.initialQuery});
+
+  final String? initialQuery;
 
   @override
   Widget build(BuildContext context) {
@@ -33,13 +35,15 @@ class SearchPage extends StatelessWidget {
         unawaited(cubit.loadDiscovery());
         return cubit;
       },
-      child: const _SearchView(),
+      child: _SearchView(initialQuery: initialQuery),
     );
   }
 }
 
 class _SearchView extends StatefulWidget {
-  const _SearchView();
+  const _SearchView({this.initialQuery});
+
+  final String? initialQuery;
 
   @override
   State<_SearchView> createState() => _SearchViewState();
@@ -48,6 +52,13 @@ class _SearchView extends StatefulWidget {
 class _SearchViewState extends State<_SearchView> {
   final _controller = TextEditingController();
   final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    final query = widget.initialQuery?.trim() ?? '';
+    if (query.isNotEmpty) _submit(query);
+  }
 
   @override
   void dispose() {
@@ -85,12 +96,14 @@ class _SearchViewState extends State<_SearchView> {
                 controller: _controller,
                 focusNode: _focus,
                 hint: l10n.searchHint,
-                autofocus: true,
+                autofocus: _controller.text.isEmpty,
                 onChanged: cubit.queryChanged,
                 onSubmitted: _submit,
                 onClear: () => cubit.queryChanged(''),
                 leading: GestureDetector(
-                  onTap: () => context.pop(),
+                  onTap: () => context.canPop()
+                      ? context.pop()
+                      : context.go(AppRoutes.home),
                   child: AppIcon(
                     Assets.icons.arrowLeftLinear,
                     size: AppSizes.iconMd,
