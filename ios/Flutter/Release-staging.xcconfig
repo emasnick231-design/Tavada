@@ -4,3 +4,4 @@
 // Flavor: staging
 APP_DISPLAY_NAME=Tavada Stg
 FLUTTER_FLAVOR=staging
+APP_URL_SCHEME=tavada-stg

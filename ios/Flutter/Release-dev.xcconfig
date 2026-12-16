@@ -4,3 +4,4 @@
 // Flavor: dev
 APP_DISPLAY_NAME=Tavada Dev
 FLUTTER_FLAVOR=dev
+APP_URL_SCHEME=tavada-dev

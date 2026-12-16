@@ -37,16 +37,19 @@ android {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
             resValue("string", "app_name", "Tavada Dev")
+            manifestPlaceholders["appUrlScheme"] = "tavada-dev"
         }
         create("staging") {
             dimension = "environment"
             applicationIdSuffix = ".stg"
             versionNameSuffix = "-stg"
             resValue("string", "app_name", "Tavada Stg")
+            manifestPlaceholders["appUrlScheme"] = "tavada-stg"
         }
         create("prod") {
             dimension = "environment"
             resValue("string", "app_name", "Tavada Eats")
+            manifestPlaceholders["appUrlScheme"] = "tavada"
         }
     }
 

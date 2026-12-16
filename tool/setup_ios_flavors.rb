@@ -8,9 +8,9 @@ require 'fileutils'
 ROOT = File.expand_path('..', __dir__)
 PROJECT_PATH = File.join(ROOT, 'ios', 'Runner.xcodeproj')
 FLAVORS = {
-  'dev' => { bundle_id: 'com.tavadaeats.app.dev', display_name: 'Tavada Dev' },
-  'staging' => { bundle_id: 'com.tavadaeats.app.stg', display_name: 'Tavada Stg' },
-  'prod' => { bundle_id: 'com.tavadaeats.app', display_name: 'Tavada Eats' }
+  'dev' => { bundle_id: 'com.tavadaeats.app.dev', display_name: 'Tavada Dev', url_scheme: 'tavada-dev' },
+  'staging' => { bundle_id: 'com.tavadaeats.app.stg', display_name: 'Tavada Stg', url_scheme: 'tavada-stg' },
+  'prod' => { bundle_id: 'com.tavadaeats.app', display_name: 'Tavada Eats', url_scheme: 'tavada' }
 }.freeze
 BASES = { 'Debug' => 'debug', 'Release' => 'release', 'Profile' => 'release' }.freeze
 
@@ -35,6 +35,8 @@ end
   path = File.join(ROOT, 'ios', 'Flutter', "#{base}.xcconfig")
   content = File.read(path)
   File.write(path, "#{content.rstrip}\nAPP_DISPLAY_NAME=Tavada Eats\n") unless content.include?('APP_DISPLAY_NAME')
+  content = File.read(path)
+  File.write(path, "#{content.rstrip}\nAPP_URL_SCHEME=tavada\n") unless content.include?('APP_URL_SCHEME')
 end
 
 FLAVORS.each do |flavor, cfg|
@@ -49,6 +51,7 @@ FLAVORS.each do |flavor, cfg|
       // Flavor: #{flavor}
       APP_DISPLAY_NAME=#{cfg[:display_name]}
       FLUTTER_FLAVOR=#{flavor}
+      APP_URL_SCHEME=#{cfg[:url_scheme]}
     XC
     ref_path = "Flutter/#{xcconfig_name}"
     file_ref = flutter_group.files.find { |f| [xcconfig_name, ref_path].include?(f.path) } ||
