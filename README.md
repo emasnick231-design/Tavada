@@ -63,6 +63,7 @@ lib/
 │   ├── router/
 │   │   ├── app_router.dart       # GoRouter + redirects (welcome → location → home)
 │   │   ├── app_routes.dart       # every path in one place
+│   │   ├── deep_links.dart       # tavada:// and https links → app routes
 │   │   └── app_transitions.dart
 │   └── view/app_shell.dart       # bottom nav + tab switching
 ├── core/
@@ -142,6 +143,47 @@ Page → Bloc/Cubit → Repository (domain contract)
 ```
 
 Tests mirror the same structure under `test/` (`core/`, `features/<name>/`).
+
+## Deep links
+
+The app opens these links and maps each one onto an existing route:
+
+| Link | Opens | Needs an account |
+|---|---|---|
+| `tavada://restaurant/<id>` | restaurant page, `/restaurant/<id>` | no |
+| `tavada://order/<id>` | order tracking, `/orders/<id>` | yes |
+| `tavada://search?q=<text>` | search results, `/search?q=<text>` | no |
+
+`https://tavada.app/restaurant/<id>`, `/order/<id>` and `/search?q=<text>`
+work the same way. The share button on a restaurant page shares the https
+link. Mapping and validation live in `lib/app/router/deep_links.dart`.
+
+- Each flavour has its own scheme (`tavada`, `tavada-stg`, `tavada-dev`) so
+  all three can be installed side by side.
+- The https links aren't verified App Links / Universal Links since we don't
+  own `tavada.app`. On Android 12+ they open in the browser unless "Open
+  supported links" is on; on iOS they open in Safari.
+- Order links need an account: signed-out users log in first, then land on
+  the order. Anything that doesn't match shows the not-found page.
+
+To try them on the dev flavour: `mide-lagos` is in the mock restaurants, and
+order `17948063` belongs to the demo account above.
+
+```bash
+# Android
+adb shell am start -a android.intent.action.VIEW -d "tavada-dev://restaurant/mide-lagos"
+adb shell am start -a android.intent.action.VIEW -d "tavada-dev://order/17948063"
+adb shell am start -a android.intent.action.VIEW -d "tavada-dev://search?q=jollof"
+adb shell am start -a android.intent.action.VIEW -p com.tavadaeats.app.dev \
+  -d "https://tavada.app/restaurant/mide-lagos"
+
+# iOS simulator
+xcrun simctl openurl booted "tavada-dev://restaurant/mide-lagos"
+xcrun simctl openurl booted "tavada-dev://order/17948063"
+```
+
+For staging or prod, use `tavada-stg://` or `tavada://`, e.g.
+`adb shell am start -a android.intent.action.VIEW -d "tavada://restaurant/mide-lagos"`.
 
 ## Notes
 
