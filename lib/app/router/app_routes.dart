@@ -12,6 +12,9 @@ abstract final class AppRoutes {
   static const splash = '/splash';
   static const welcome = '/welcome';
 
+  // No GoRoute on purpose, so it lands on the not-found page.
+  static const notFound = '/not-found';
+
   // ── Auth ──────────────────────────────────────────────────────────────────
   static const signUpEmail = '/auth/sign-up/email';
   static const signUpPhone = '/auth/sign-up/phone';
@@ -34,6 +37,12 @@ abstract final class AppRoutes {
 
   // ── Discovery ─────────────────────────────────────────────────────────────
   static const search = '/search';
+
+  static String searchFor(String query) => Uri(
+    path: search,
+    queryParameters: {searchQueryParam: query},
+  ).toString();
+  static const searchQueryParam = 'q';
 
   /// "See all" restaurant lists, e.g. `/restaurants?section=places_near_you`.
   static const restaurantList = '/restaurants';
