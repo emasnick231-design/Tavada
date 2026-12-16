@@ -81,9 +81,7 @@ void main() {
       db.transaction<void>(() async => throw StateError('boom')),
       throwsStateError,
     );
-    await db
-        .insert('items', {'id': 'b'})
-        .timeout(const Duration(seconds: 2));
+    await db.insert('items', {'id': 'b'}).timeout(const Duration(seconds: 2));
     expect(await db.collection('items'), hasLength(1));
   });
 

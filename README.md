@@ -1,5 +1,7 @@
 # Tavada Eats
 
+[![CI](https://github.com/emasnick231-design/Tavada/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/emasnick231-design/Tavada/actions/workflows/ci.yml)
+
 Food delivery app for African restaurants, built with Flutter (Android + iOS).
 
 This is a personal project. There's no real backend behind it yet, so the app
