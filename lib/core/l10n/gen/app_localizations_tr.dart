@@ -1616,6 +1616,12 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get restaurantShare => 'Paylaş';
+
+  @override
+  String get restaurantLinkCopied => 'Bağlantı kopyalandı';
+
+  @override
   String get restaurantClosedBanner =>
       'Şu an kapalı. Menüye yine de göz atabilirsin.';
 

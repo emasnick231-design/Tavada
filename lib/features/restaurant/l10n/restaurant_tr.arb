@@ -23,6 +23,8 @@
   "restaurantAddressCopied": "Adres kopyalandı",
   "restaurantMilesAway": "{distance} mil",
   "restaurantShareText": "{name} restoranından Tavada Eats ile sipariş ver",
+  "restaurantShare": "Paylaş",
+  "restaurantLinkCopied": "Bağlantı kopyalandı",
   "restaurantClosedBanner": "Şu an kapalı. Menüye yine de göz atabilirsin.",
   "reviewsTitle": "Yorumlar",
   "reviewsCount": "{count}+ yorum",

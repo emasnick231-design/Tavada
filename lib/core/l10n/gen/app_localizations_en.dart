@@ -1642,6 +1642,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get restaurantShare => 'Share';
+
+  @override
+  String get restaurantLinkCopied => 'Link copied';
+
+  @override
   String get restaurantClosedBanner =>
       'Closed right now. You can still browse the menu.';
 

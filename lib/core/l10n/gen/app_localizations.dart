@@ -2930,6 +2930,18 @@ abstract class AppLocalizations {
   /// **'Order from {name} on Tavada Eats'**
   String restaurantShareText(String name);
 
+  /// No description provided for @restaurantShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get restaurantShare;
+
+  /// No description provided for @restaurantLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get restaurantLinkCopied;
+
   /// No description provided for @restaurantClosedBanner.
   ///
   /// In en, this message translates to:

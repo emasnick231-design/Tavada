@@ -880,6 +880,8 @@
       }
     }
   },
+  "restaurantShare": "Share",
+  "restaurantLinkCopied": "Link copied",
   "restaurantClosedBanner": "Closed right now. You can still browse the menu.",
   "reviewsTitle": "Reviews",
   "reviewsCount": "{count}+ reviews",

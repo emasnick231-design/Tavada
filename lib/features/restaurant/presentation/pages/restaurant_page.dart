@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:tavada_eats/app/router/app_routes.dart';
+import 'package:tavada_eats/app/router/deep_links.dart';
 import 'package:tavada_eats/core/di/injection.dart';
 import 'package:tavada_eats/core/extensions/context_x.dart';
 import 'package:tavada_eats/core/l10n/l10n.dart';
@@ -380,19 +381,7 @@ class _CoverAppBar extends StatelessWidget {
               ),
             ),
             if (!isCollapsed)
-              circle(
-                AppIconButton(
-                  icon: Assets.icons.shareLinear,
-                  variant: variant,
-                  onPressed: () => SharePlus.instance.share(
-                    ShareParams(
-                      text:
-                          '${l10n.restaurantShareText(r.name)}\n'
-                          'tavada:///restaurant/${r.id}',
-                    ),
-                  ),
-                ),
-              ),
+              circle(_ShareButton(restaurant: r, variant: variant)),
             const SizedBox(width: AppSpacing.md),
           ],
           bottom: isCollapsed
@@ -444,6 +433,43 @@ class _CoverAppBar extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _ShareButton extends StatelessWidget {
+  const _ShareButton({required this.restaurant, required this.variant});
+
+  final Restaurant restaurant;
+  final AppIconButtonVariant variant;
+
+  Future<void> _share(BuildContext context) async {
+    final l10n = context.l10n;
+    final link = DeepLinks.restaurant(restaurant.id).toString();
+    // Needed for the iPad popover.
+    final box = context.findRenderObject() as RenderBox?;
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          text: '${l10n.restaurantShareText(restaurant.name)}\n$link',
+          sharePositionOrigin: box == null
+              ? null
+              : box.localToGlobal(Offset.zero) & box.size,
+        ),
+      );
+    } on Exception {
+      await Clipboard.setData(ClipboardData(text: link));
+      if (context.mounted) AppToast.show(context, l10n.restaurantLinkCopied);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppIconButton(
+      icon: Assets.icons.shareLinear,
+      variant: variant,
+      tooltip: context.l10n.restaurantShare,
+      onPressed: () => _share(context),
     );
   }
 }
