@@ -2,38 +2,28 @@
 
 [![CI](https://github.com/emasnick231-design/Tavada/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/emasnick231-design/Tavada/actions/workflows/ci.yml)
 
-Food delivery app for African restaurants, built with Flutter (Android + iOS).
+A food delivery app for African restaurants, built with Flutter.
 
-This is a personal project. There's no real backend behind it yet, so the app
-ships with a mock API (more on that below). That means you can install the APK
-and go through every flow: browse, order, pay, track.
+I built this on my own to have one app where I could do things properly from
+start to finish: the architecture, the tests, the release setup, all of it.
+There's no real backend yet, so the app comes with a mock API built in. You can
+install it and go through everything: browse restaurants, order, pay and track
+the delivery.
 
 <p>
   <img src="docs/screenshots/01-splash.png" width="230" alt="Splash screen">
   <img src="docs/screenshots/02-home.png" width="230" alt="Home feed">
 </p>
 
-## Download
+## Try it
 
-Android: [latest release](https://github.com/emasnick231-design/Tavada/releases/latest).
+Grab the APK from the [latest release](https://github.com/emasnick231-design/Tavada/releases/latest).
 There's no iOS build to download yet.
 
-To log in, either sign up with any email or use `emasnick231@gmail.com` /
-`Password1!`. The OTP is always `1234`.
+You can sign up with any email, or log in with `emasnick231@gmail.com` /
+`Password1!`. The OTP code is always `1234`.
 
-## Stack
-
-- Flutter 3.44, Dart 3.12
-- flutter_bloc + freezed, bloc_concurrency
-- go_router
-- get_it
-- dio, with [dio_policy_cache](https://pub.dev/packages/dio_policy_cache) for HTTP caching
-- fpdart
-- hydrated_bloc (session, settings, basket)
-- flutter_map
-- bloc_test, mocktail, very_good_analysis
-
-## Running it
+## Running it locally
 
 ```bash
 flutter pub get
@@ -41,103 +31,19 @@ flutter pub get
 flutter run --flavor dev -t lib/main_dev.dart
 ```
 
-There are three flavors: `dev`, `staging` and `prod`, each with its own entry
-point in `lib/`. Staging adds extra latency and fails about 8% of requests on
-purpose, which is useful for checking error and retry states.
+There are three flavours, `dev`, `staging` and `prod`. Staging is the fun one:
+it slows requests down and fails about 8% of them on purpose, so I could see
+every error and retry screen before anyone else did. If you want to skip
+onboarding, add `--dart-define=SKIP_ONBOARDING=true`.
 
-`--dart-define=SKIP_ONBOARDING=true` skips onboarding and drops you on the home
-screen.
+## How it's put together
 
-```bash
-flutter analyze
-flutter test
-```
+The code is split by feature (auth, home, restaurant, checkout, orders, profile
+and so on, 14 in total). Each feature has its own folder with its data, domain
+and UI code, and it registers its own routes and dependencies. That way adding
+or changing a feature doesn't mean touching one giant router or DI file.
 
-## Structure
-
-It's organised by feature. Each feature registers its own dependencies and
-routes, so adding one doesn't mean editing a central router or DI file.
-
-```
-lib/
-├── main_dev.dart / main_staging.dart / main_prod.dart
-├── app/
-│   ├── bootstrap.dart            # error zone, logging, storage, DI, runApp
-│   ├── app.dart                  # MaterialApp.router, theme, locale, app-wide blocs
-│   ├── flavor/flavor_config.dart
-│   ├── router/
-│   │   ├── app_router.dart       # GoRouter + redirects (welcome → location → home)
-│   │   ├── app_routes.dart       # every path in one place
-│   │   ├── deep_links.dart       # tavada:// and https links → app routes
-│   │   └── app_transitions.dart
-│   └── view/app_shell.dart       # bottom nav + tab switching
-├── core/
-│   ├── bloc/                     # BlocObserver, event transformers, ViewStatus
-│   ├── di/injection.dart         # get_it setup, calls each feature module
-│   ├── error/                    # AppException → Failure, Result type, guard()
-│   ├── extensions/
-│   ├── l10n/                     # shared strings + merged/generated localizations
-│   ├── logging/
-│   ├── models/                   # Money, GeoPoint, DeliveryAddress, UserProfile
-│   ├── network/
-│   │   ├── api_client.dart       # thin wrapper over Dio
-│   │   ├── dio_factory.dart
-│   │   ├── interceptors/         # auth headers, locale, delivery location
-│   │   └── mock/                 # mock server, routes, persisted fixture DB
-│   ├── session/                  # SessionCubit (user, address)
-│   ├── settings/                 # SettingsCubit (language, haptics)
-│   ├── storage/                  # shared_preferences + secure storage wrappers
-│   ├── theme/                    # tokens, colour scheme, typography, ThemeData
-│   └── utils/                    # formatters, validators, haptics
-├── shared/widgets/
-│   ├── animations/  buttons/  display/  feedback/  inputs/
-│   ├── layout/  map/  media/  sheets/
-│   └── widgets.dart              # barrel file
-└── features/                     # see below
-```
-
-Every feature follows the same layout. `orders` as an example:
-
-```
-features/orders/
-├── data/
-│   ├── datasources/orders_remote_data_source.dart
-│   ├── repositories/orders_repository_impl.dart
-│   └── mock/orders_mock_api.dart        # fake endpoints for demo builds
-├── domain/
-│   ├── entities/order.dart              # freezed + json_serializable
-│   └── repositories/orders_repository.dart
-├── presentation/
-│   ├── bloc/order_cubit.dart
-│   ├── pages/order_tracking_page.dart
-│   ├── pages/order_timeline_page.dart
-│   └── widgets/order_widgets.dart
-├── l10n/orders_en.arb, orders_tr.arb
-├── orders_module.dart                   # get_it registrations + mock routes
-└── orders_routes.dart                   # GoRoutes for this feature
-```
-
-Features that only combine data from others (home, search, stores, basket)
-have just a `presentation/` layer.
-
-| Feature | What it covers |
-|---|---|
-| `onboarding` | splash, welcome screen |
-| `auth` | sign up, log in (email or phone), OTP, forgot / reset password |
-| `location` | location permission, map picker, address search |
-| `catalog` | restaurants, menus, categories, reviews (shared by other features) |
-| `home` | home feed, filters, "see all" lists |
-| `stores` | stores tab |
-| `search` | search with suggestions and recent searches |
-| `restaurant` | restaurant page, menu search, dish options, reviews |
-| `cart` | basket state, persisted across restarts |
-| `basket` | basket tab, ongoing and past orders |
-| `checkout` | delivery / pickup, payment method, gift, instructions, quote |
-| `orders` | placing orders, live tracking, timeline, rating |
-| `profile` | wallet, rewards, account settings, notifications, language |
-| `support` | help articles, support chat |
-
-A request goes through the same layers in every feature:
+A request always takes the same path:
 
 ```mermaid
 flowchart LR
@@ -147,99 +53,76 @@ flowchart LR
   Log --> Server{Real API or<br/>mock interceptor}
 ```
 
-The auth interceptor adds the token, language and delivery location. The
-cache sits after it because all three are part of the cache key.
+The auth interceptor adds the token, language and delivery location to every
+request. The cache comes after it because those three are part of the cache
+key, so two users, or two addresses, never share cached data.
 
-Tests mirror the same structure under `test/` (`core/`, `features/<name>/`).
+The main pieces are flutter_bloc with freezed, go_router, get_it, dio and
+fpdart. State that should survive a restart (session, settings, basket) uses
+hydrated_bloc.
+
+## Some decisions worth explaining
+
+**The mock API sits inside Dio.** I didn't fake the repositories. Requests go
+through the real `ApiClient`, and an interceptor answers them from JSON files in
+`assets/mock`. So the parsing and repository code is the same code that would
+run against a real server. Switching is just `--dart-define=USE_MOCK_API=false`
+plus an `API_BASE_URL`.
+
+**Errors are values, not exceptions.** Repositories return `Either<Failure, T>`,
+so every screen has to handle the failure case. You can't forget it.
+
+**Old responses don't win.** The home feed and reviews keep a request counter,
+so if a slow response comes back after a newer one, it's ignored. Checkout
+ignores a second tap on "Place order", so you can't order twice.
+
+**Caching.** I wrote my own HTTP cache for this app and later pulled it out
+into a package, [dio_policy_cache](https://pub.dev/packages/dio_policy_cache),
+which the app now uses. Each endpoint decides how long its data stays fresh
+(12 hours for things like categories, 5 minutes for menus, 45 seconds for
+search). When you're offline you see the last copy, and everything is wiped
+when you sign out.
+
+**Money is stored in pence**, never as doubles.
 
 ## Deep links
 
-The app opens these links and maps each one onto an existing route:
+`tavada://restaurant/<id>`, `tavada://order/<id>` and `tavada://search?q=...`
+open the app on the right screen. The same paths work on
+`https://tavada.app/...`, and the share button on a restaurant page shares that
+link. If you open an order link while signed out, you log in first and then
+land on the order.
 
-| Link | Opens | Needs an account |
-|---|---|---|
-| `tavada://restaurant/<id>` | restaurant page, `/restaurant/<id>` | no |
-| `tavada://order/<id>` | order tracking, `/orders/<id>` | yes |
-| `tavada://search?q=<text>` | search results, `/search?q=<text>` | no |
+Each flavour has its own scheme (`tavada-dev`, `tavada-stg`, `tavada`) so all
+three can be installed at once. The https links aren't verified App Links
+because I don't own the domain, so on Android 12+ they open in the browser
+unless you turn on "Open supported links".
 
-`https://tavada.app/restaurant/<id>`, `/order/<id>` and `/search?q=<text>`
-work the same way. The share button on a restaurant page shares the https
-link. Mapping and validation live in `lib/app/router/deep_links.dart`.
-
-- Each flavour has its own scheme (`tavada`, `tavada-stg`, `tavada-dev`) so
-  all three can be installed side by side.
-- The https links aren't verified App Links / Universal Links since we don't
-  own `tavada.app`. On Android 12+ they open in the browser unless "Open
-  supported links" is on; on iOS they open in Safari.
-- Order links need an account: signed-out users log in first, then land on
-  the order. Anything that doesn't match shows the not-found page.
-
-To try them on the dev flavour: `mide-lagos` is in the mock restaurants, and
-order `17948063` belongs to the demo account above.
+To try one on the dev build:
 
 ```bash
-# Android
 adb shell am start -a android.intent.action.VIEW -d "tavada-dev://restaurant/mide-lagos"
-adb shell am start -a android.intent.action.VIEW -d "tavada-dev://order/17948063"
-adb shell am start -a android.intent.action.VIEW -d "tavada-dev://search?q=jollof"
-adb shell am start -a android.intent.action.VIEW -p com.tavadaeats.app.dev \
-  -d "https://tavada.app/restaurant/mide-lagos"
-
-# iOS simulator
-xcrun simctl openurl booted "tavada-dev://restaurant/mide-lagos"
 xcrun simctl openurl booted "tavada-dev://order/17948063"
 ```
 
-For staging or prod, use `tavada-stg://` or `tavada://`, e.g.
-`adb shell am start -a android.intent.action.VIEW -d "tavada://restaurant/mide-lagos"`.
+## Tests
 
-## Testing
+There are 191 tests (unit, bloc, widget and a few integration ones), and
+GitHub Actions runs them on every push along with a format check and
+`flutter analyze`.
 
-191 tests across unit, bloc, widget and integration tests (bloc_test and
-mocktail). They run on GitHub Actions on every push to `develop`, together with
-a format check and `flutter analyze`.
+I tried to test the things that actually break in apps like this: double
+submits, a slow response landing after a newer one, signing out while requests
+are still running, deep links for signed-out users, and the cache surviving an
+app restart.
 
-What they cover:
+```bash
+flutter analyze
+flutter test
+```
 
-- Repositories against the real mock API, so a fixture that doesn't match its
-  entity fails in a test instead of at runtime.
-- Blocs, the session and the network layer, including the awkward cases:
-  double submits, a slow response arriving after a newer one, and sign-out
-  while requests are still in flight.
-- Deep links: parsing every link shape, and the redirect from a signed-out link
-  through login to the right page.
-- The HTTP cache wired the way the app uses it: cache hits, reading back from
-  disk after a restart, offline fallback, and clearing on sign-out.
+## Still to do
 
-## Notes
-
-A few decisions that aren't obvious from the folder structure:
-
-- The mock API is a Dio interceptor, not fake repositories. Requests go through
-  the real `ApiClient` and the interceptor answers them from JSON fixtures in
-  `assets/mock`. Repositories and JSON parsing are the same code that would run
-  against a real server, and switching over is `--dart-define=USE_MOCK_API=false`
-  plus `API_BASE_URL`.
-- Repositories return `Either<Failure, T>` instead of throwing, so the UI has
-  to deal with the failure case.
-- Prices are stored in minor units (pence), not doubles.
-- GET responses are cached with
-  [dio_policy_cache](https://pub.dev/packages/dio_policy_cache), a package I
-  pulled out of this app. Each endpoint picks how long its data stays fresh
-  (reference data 12 h, catalog 5 min, search 45 s), the last copy is shown
-  when offline, and everything is cleared on sign-out.
-- The home feed and reviews keep a request counter, so a slow response that
-  comes back after a newer one is ignored instead of overwriting it.
-- Checkout uses `droppable()` on submit, so a double tap can't place two
-  orders. Search is debounced and drops responses from older queries.
-- Strings live next to each feature (`features/*/l10n`) and get merged into the
-  app ARB files by `tool/l10n_merge.dart`. English and Turkish for now.
-
-## Not done yet
-
-- Real backend
-- Google / Apple sign-in (the buttons are there but only show "coming soon")
-- Push notifications
-- Order cancellation
-- Saved addresses
-- iOS release build
+A real backend, Google and Apple sign-in (the buttons are there but say "coming
+soon"), push notifications, cancelling orders, saved addresses and an iOS
+release build.
