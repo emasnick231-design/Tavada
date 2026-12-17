@@ -43,19 +43,17 @@ and so on, 14 in total). Each feature has its own folder with its data, domain
 and UI code, and it registers its own routes and dependencies. That way adding
 or changing a feature doesn't mean touching one giant router or DI file.
 
-A request always takes the same path:
+When a screen needs data, its bloc asks a repository, the repository calls a
+data source, and the data source goes through one `ApiClient` built on Dio.
+Every request then passes through the same steps in order: the auth
+interceptor adds the token, the language and the delivery location; the cache
+checks whether it already has a fresh copy; the logger prints it in debug
+builds; and finally it reaches either the real API or, in demo builds, the mock
+API.
 
-```mermaid
-flowchart LR
-  Page --> Bloc[Bloc / Cubit] --> Repo[Repository]
-  Repo --> DS[Remote data source] --> Api[ApiClient]
-  Api --> Auth[Auth interceptor] --> Cache[Cache interceptor] --> Log[Logger]
-  Log --> Server{Real API or<br/>mock interceptor}
-```
-
-The auth interceptor adds the token, language and delivery location to every
-request. The cache comes after it because those three are part of the cache
-key, so two users, or two addresses, never share cached data.
+The cache comes after auth on purpose. The token, language and location are
+part of the cache key, so two users, or the same user at two addresses, never
+see each other's cached data.
 
 The main pieces are flutter_bloc with freezed, go_router, get_it, dio and
 fpdart. State that should survive a restart (session, settings, basket) uses
