@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio_policy_cache/dio_policy_cache.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,7 +9,6 @@ import 'package:tavada_eats/app/flavor/flavor_config.dart';
 import 'package:tavada_eats/app/router/app_router.dart';
 import 'package:tavada_eats/core/di/injection.dart';
 import 'package:tavada_eats/core/l10n/l10n.dart';
-import 'package:tavada_eats/core/network/cache/response_cache.dart';
 import 'package:tavada_eats/core/session/session_cubit.dart';
 import 'package:tavada_eats/core/session/user_data_vault.dart';
 import 'package:tavada_eats/core/settings/settings_cubit.dart';

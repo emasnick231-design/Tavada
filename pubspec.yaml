@@ -37,6 +37,7 @@ dependencies:
   connectivity_plus: ^7.3.2
   cupertino_ui: ^1.0.2
   dio: ^5.11.1
+  dio_policy_cache: ^0.1.0
   equatable: ^3.0.0
   flutter:
     sdk: flutter

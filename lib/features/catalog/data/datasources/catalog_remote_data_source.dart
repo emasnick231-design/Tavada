@@ -1,5 +1,5 @@
+import 'package:dio_policy_cache/dio_policy_cache.dart';
 import 'package:tavada_eats/core/network/api_client.dart';
-import 'package:tavada_eats/core/network/cache/cache_policy.dart';
 import 'package:tavada_eats/features/catalog/domain/entities/discovery.dart';
 import 'package:tavada_eats/features/catalog/domain/entities/menu.dart';
 import 'package:tavada_eats/features/catalog/domain/entities/restaurant.dart';
@@ -39,7 +39,7 @@ class CatalogRemoteDataSource {
       HomeFeed.fromJson(
         await _client.get<Map<String, dynamic>>(
           CatalogEndpoints.homeFeed,
-          cache: CachePolicy.catalog.refreshed(force: forceRefresh),
+          cache: CachePolicy.standard.refreshed(force: forceRefresh),
         ),
       );
 
@@ -50,7 +50,7 @@ class CatalogRemoteDataSource {
     await _client.get<List<dynamic>>(
       CatalogEndpoints.restaurants,
       query: filter.toQuery(),
-      cache: CachePolicy.catalog.refreshed(force: forceRefresh),
+      cache: CachePolicy.standard.refreshed(force: forceRefresh),
     ),
     Restaurant.fromJson,
   );
@@ -58,7 +58,7 @@ class CatalogRemoteDataSource {
   Future<List<Restaurant>> fetchFeatured() async => _list(
     await _client.get<List<dynamic>>(
       CatalogEndpoints.featured,
-      cache: CachePolicy.catalog,
+      cache: CachePolicy.standard,
     ),
     Restaurant.fromJson,
   );
@@ -66,14 +66,14 @@ class CatalogRemoteDataSource {
   Future<Restaurant> fetchRestaurant(String id) async => Restaurant.fromJson(
     await _client.get<Map<String, dynamic>>(
       CatalogEndpoints.restaurant(id),
-      cache: CachePolicy.catalog,
+      cache: CachePolicy.standard,
     ),
   );
 
   Future<List<MenuSection>> fetchMenu(String id) async => _list(
     await _client.get<List<dynamic>>(
       CatalogEndpoints.menu(id),
-      cache: CachePolicy.catalog,
+      cache: CachePolicy.standard,
     ),
     MenuSection.fromJson,
   );
@@ -82,7 +82,7 @@ class CatalogRemoteDataSource {
       MenuItem.fromJson(
         await _client.get<Map<String, dynamic>>(
           CatalogEndpoints.menuItem(id, itemId),
-          cache: CachePolicy.catalog,
+          cache: CachePolicy.standard,
         ),
       );
 
@@ -93,7 +93,7 @@ class CatalogRemoteDataSource {
     await _client.get<List<dynamic>>(
       CatalogEndpoints.popularItems,
       query: {'restaurant_id': restaurantId, 'limit': limit},
-      cache: CachePolicy.catalog,
+      cache: CachePolicy.standard,
     ),
     MenuItem.fromJson,
   );

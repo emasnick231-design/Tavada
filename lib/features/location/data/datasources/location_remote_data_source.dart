@@ -1,6 +1,6 @@
+import 'package:dio_policy_cache/dio_policy_cache.dart';
 import 'package:tavada_eats/core/models/geo_point.dart';
 import 'package:tavada_eats/core/network/api_client.dart';
-import 'package:tavada_eats/core/network/cache/cache_policy.dart';
 import 'package:tavada_eats/features/location/domain/entities/place.dart';
 
 /// Endpoints owned by the location feature.

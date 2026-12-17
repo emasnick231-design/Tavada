@@ -353,6 +353,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "5.11.1"
+  dio_policy_cache:
+    dependency: "direct main"
+    description:
+      name: dio_policy_cache
+      sha256: d24847aa8e1c19e451cde970945276a072c66a059d2e52d8d981c8b447fca365
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.0"
   dio_web_adapter:
     dependency: transitive
     description:

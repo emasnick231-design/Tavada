@@ -2,6 +2,7 @@ import 'dart:io' show Directory;
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dio_policy_cache/dio_policy_cache.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show basicLocaleListResolution;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -12,9 +13,6 @@ import 'package:tavada_eats/app/flavor/flavor_config.dart';
 import 'package:tavada_eats/app/router/app_router.dart';
 import 'package:tavada_eats/core/l10n/l10n.dart' show supportedAppLocales;
 import 'package:tavada_eats/core/network/api_client.dart';
-import 'package:tavada_eats/core/network/cache/cache_interceptor.dart';
-import 'package:tavada_eats/core/network/cache/cache_store.dart';
-import 'package:tavada_eats/core/network/cache/response_cache.dart';
 import 'package:tavada_eats/core/network/dio_factory.dart';
 import 'package:tavada_eats/core/network/interceptors/auth_interceptor.dart';
 import 'package:tavada_eats/core/network/mock/mock_database.dart';
@@ -109,13 +107,22 @@ Future<void> configureDependencies(FlavorConfig config) async {
     // cache directory at any time, which only costs a network round trip).
     ..registerLazySingleton<ResponseCache>(
       () => ResponseCache(
-        disk: FileCacheStore(
+        persistent: FileCacheStore.lazy(
           () async =>
               Directory('${(await getApplicationCacheDirectory()).path}/http'),
         ),
       ),
     )
-    ..registerLazySingleton<CacheInterceptor>(() => CacheInterceptor(sl()))
+    // Responses differ by language and delivery location, so both are part
+    // of the cache key (the token is hashed in by default).
+    ..registerLazySingleton<CacheInterceptor>(
+      () => CacheInterceptor(
+        sl(),
+        keyBuilder: const CacheKeyBuilder(
+          varyHeaders: ['Accept-Language', AuthInterceptor.locationHeader],
+        ),
+      ),
+    )
     ..registerLazySingleton(
       () => buildDio(
         config: config,

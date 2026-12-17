@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
+import 'package:dio_policy_cache/dio_policy_cache.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:tavada_eats/app/flavor/flavor_config.dart';
-import 'package:tavada_eats/core/network/cache/cache_interceptor.dart';
 import 'package:tavada_eats/core/network/interceptors/auth_interceptor.dart';
 import 'package:tavada_eats/core/network/mock/mock_api_interceptor.dart';
 import 'package:tavada_eats/core/network/mock/mock_server.dart';

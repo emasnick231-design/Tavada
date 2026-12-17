@@ -1,8 +1,8 @@
 import 'dart:io' show SocketException;
 
 import 'package:dio/dio.dart';
+import 'package:dio_policy_cache/dio_policy_cache.dart';
 import 'package:tavada_eats/core/error/app_exception.dart';
-import 'package:tavada_eats/core/network/cache/cache_policy.dart';
 
 /// HTTP client used by every remote data source.
 ///
@@ -31,9 +31,7 @@ class ApiClient {
     () => _dio.get<Object?>(
       path,
       queryParameters: _clean(query),
-      options: cache == null
-          ? null
-          : Options(extra: {CachePolicy.extraKey: cache}),
+      options: cache?.toOptions(),
       cancelToken: cancelToken,
     ),
   );
