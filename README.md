@@ -8,6 +8,11 @@ This is a personal project. There's no real backend behind it yet, so the app
 ships with a mock API (more on that below). That means you can install the APK
 and go through every flow: browse, order, pay, track.
 
+<p>
+  <img src="docs/screenshots/01-splash.png" width="230" alt="Splash screen">
+  <img src="docs/screenshots/02-home.png" width="230" alt="Home feed">
+</p>
+
 ## Download
 
 Android: [latest release](https://github.com/emasnick231-design/Tavada/releases/latest).
@@ -22,7 +27,7 @@ To log in, either sign up with any email or use `emasnick231@gmail.com` /
 - flutter_bloc + freezed, bloc_concurrency
 - go_router
 - get_it
-- dio
+- dio, with [dio_policy_cache](https://pub.dev/packages/dio_policy_cache) for HTTP caching
 - fpdart
 - hydrated_bloc (session, settings, basket)
 - flutter_map
@@ -134,13 +139,16 @@ have just a `presentation/` layer.
 
 A request goes through the same layers in every feature:
 
+```mermaid
+flowchart LR
+  Page --> Bloc[Bloc / Cubit] --> Repo[Repository]
+  Repo --> DS[Remote data source] --> Api[ApiClient]
+  Api --> Auth[Auth interceptor] --> Cache[Cache interceptor] --> Log[Logger]
+  Log --> Server{Real API or<br/>mock interceptor}
 ```
-Page → Bloc/Cubit → Repository (domain contract)
-                       ↓
-                 RepositoryImpl → RemoteDataSource → ApiClient (Dio)
-                                                        ↓
-                                     real API, or MockApiInterceptor in demo builds
-```
+
+The auth interceptor adds the token, language and delivery location. The
+cache sits after it because all three are part of the cache key.
 
 Tests mirror the same structure under `test/` (`core/`, `features/<name>/`).
 
@@ -185,6 +193,24 @@ xcrun simctl openurl booted "tavada-dev://order/17948063"
 For staging or prod, use `tavada-stg://` or `tavada://`, e.g.
 `adb shell am start -a android.intent.action.VIEW -d "tavada://restaurant/mide-lagos"`.
 
+## Testing
+
+191 tests across unit, bloc, widget and integration tests (bloc_test and
+mocktail). They run on GitHub Actions on every push to `develop`, together with
+a format check and `flutter analyze`.
+
+What they cover:
+
+- Repositories against the real mock API, so a fixture that doesn't match its
+  entity fails in a test instead of at runtime.
+- Blocs, the session and the network layer, including the awkward cases:
+  double submits, a slow response arriving after a newer one, and sign-out
+  while requests are still in flight.
+- Deep links: parsing every link shape, and the redirect from a signed-out link
+  through login to the right page.
+- The HTTP cache wired the way the app uses it: cache hits, reading back from
+  disk after a restart, offline fallback, and clearing on sign-out.
+
 ## Notes
 
 A few decisions that aren't obvious from the folder structure:
@@ -197,6 +223,13 @@ A few decisions that aren't obvious from the folder structure:
 - Repositories return `Either<Failure, T>` instead of throwing, so the UI has
   to deal with the failure case.
 - Prices are stored in minor units (pence), not doubles.
+- GET responses are cached with
+  [dio_policy_cache](https://pub.dev/packages/dio_policy_cache), a package I
+  pulled out of this app. Each endpoint picks how long its data stays fresh
+  (reference data 12 h, catalog 5 min, search 45 s), the last copy is shown
+  when offline, and everything is cleared on sign-out.
+- The home feed and reviews keep a request counter, so a slow response that
+  comes back after a newer one is ignored instead of overwriting it.
 - Checkout uses `droppable()` on submit, so a double tap can't place two
   orders. Search is debounced and drops responses from older queries.
 - Strings live next to each feature (`features/*/l10n`) and get merged into the
